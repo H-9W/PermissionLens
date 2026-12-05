@@ -253,6 +253,22 @@
 
 更多细节见 [CHANGELOG.md](CHANGELOG.md) 与 [使用说明.md](使用说明.md)。
 
+真机 `dumpsys gfxinfo` 对比 1.0.3（PELM00 · Android 13 · 1080×2400 · 每页滑动 10 秒）：
+
+<table>
+<tr>
+<th align="left">页面</th>
+<th align="right">掉帧率 1.0.3 → 1.1</th>
+<th align="right">帧耗时中位数</th>
+<th align="left">说明</th>
+</tr>
+<tr><td><b>应用</b></td><td align="right">31.47% → <b>9.18%</b></td><td align="right">34 ms → 20 ms</td><td>379 个应用长列表，DiffUtil 移到单线程算</td></tr>
+<tr><td><b>实时</b></td><td align="right">36.05% → <b>7.11%</b></td><td align="right">34 ms → 19 ms</td><td>每秒一轮刷新，只提交变化的行</td></tr>
+<tr><td><b>应用详情</b></td><td align="right">25.74% → <b>0.70%</b></td><td align="right">32 ms → 8 ms</td><td>整页单列表，只绑定屏内行</td></tr>
+<tr><td><b>权限详情</b></td><td align="right">滚动 3.90%</td><td align="right">热启动 181 ms · 冷启动 260 ms</td><td>标题先出、统计后补</td></tr>
+</table>
+
+
 ## 架构与数据流
 
 五层结构，界面与服务通过轻事件总线通信，采集只读系统命令，写入本地 SQLite。没有任何自建守护进程，也不需要联网。

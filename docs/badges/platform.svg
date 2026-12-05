@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="26" viewBox="0 0 160 26" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC','Helvetica Neue',Arial,sans-serif">
+  <rect x="0.5" y="0.5" width="159" height="25" rx="8" fill="#101B2E" stroke="#26375A"/>
+  <path d="M8,0.5 H49 V25.5 H8 A8,8 0 0 1 8,0.5 Z" fill="#7BE0EA" fill-opacity="0.22" stroke="#7BE0EA" stroke-opacity="0.45"/>
+  <text x="24.5" y="17.5" font-size="12.5" text-anchor="middle" fill="#9FB3D1">平台</text>
+  <text x="104.5" y="17.5" font-size="12.5" text-anchor="middle" fill="#7BE0EA" font-weight="600">Android 8.0+</text>
+</svg>

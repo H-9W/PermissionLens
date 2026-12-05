@@ -1,44 +1,44 @@
-## 权限鉴视 1.0 · 正式版
+## 权限鉴视 1.0.1 · 正式版
 
-第一个正式版本，功能定型。纯 Java + 原生 View，Material 3 界面，**不申请网络权限**。
+这一版只修两个问题，其他与 1.0 一致。`versionCode 2` / `versionName 1.0.1`。
 
-### 能做什么
+### 修了什么
 
-- **看清权限使用**：每条记录写明哪个应用、什么时间、前台还是后台、用了哪个权限、允许还是拒绝。
-- **按应用查**：列出手机上的应用，点进去看到它申请了哪些权限、哪些已授予，可逐条改（允许 / 仅前台 / 拒绝 / 恢复默认）。
-- **按权限查**：同一权限被哪些应用用过、用了几次、最近一次何时、前台后台各多少。
-- **实时看**：打开监控后新记录置顶，1/2/3/5/10 秒刷新可调。
-- **悬浮窗**：在别的应用里也能看到当前应用刚用了什么权限，可拖动、点击收成小球。
-- **状态栏通知**：常驻一条，显示最近一次权限使用。
-- **记录导出**：CSV / JSON，写到手机「下载 / 权限鉴视」。
-- **手机适配**：小米 / Redmi、OPPO / 一加、vivo / iQOO 的自启动、后台限制、应用列表权限，一键跳转对应开关。
+1. **悬浮窗显示的应用和你正在用的应用对不上。**
+   以前浮窗会冒出电话服务、系统界面这类记录，跟你在看的东西没关系。现在先看清你正在打开哪个应用，只显示这个应用的权限使用；换到别的应用后，最多等一个刷新间隔（默认 3 秒）就跟着换。这个应用暂时没用权限时，会显示它最近一次用的是什么、什么时候。
+
+2. **装完新版本后监控莫名变成关闭。**
+   以前开关看着是开着的，后台其实已经停了。现在重新打开应用会把监控和浮窗自动恢复，不用再手动开一遍。
 
 ### 安装
 
-下载 `PermissionLens-1.0.apk`（debug 签名，Android 8.0+，minSdk 26 / targetSdk 35）。
-
 ```bash
-adb install -r PermissionLens-1.0.apk
+adb install -r PermissionLens-1.0.1.apk
 ```
 
-被系统拦截时（HyperOS 提示“安装被用户取消”）可用 Root 安装：
+被系统拦截时（HyperOS 提示「安装被用户取消」）可用 Root 安装：
 
 ```bash
-adb push PermissionLens-1.0.apk /data/local/tmp/q.apk
+adb push PermissionLens-1.0.1.apk /data/local/tmp/q.apk
 adb shell su -c "pm install -r /data/local/tmp/q.apk"
 ```
 
-### 上手三步
-
-1. 给一个高权限通道：Root 管理器里把「权限鉴视」加入超级用户，或安装 Shizuku 后在应用内授权；
-2. 「设置 → 开始实时监控」；
-3. 「应用」页看谁用了什么，「实时」页按时间看，「权限」页看汇总；要改权限就点开应用，在权限右侧点「管控」。
+- 包名 `com.jianji.permissionlens`，覆盖安装可直接升级，数据库与记录保留
+- Android 8.0+（minSdk 26 / targetSdk 35 / compileSdk 36），debug 签名
+- 仍需 Root 或 Shizuku 之一才能读全量应用清单与实时权限记录
 
 ### 校验
 
 ```
-SHA-256 (PermissionLens-1.0.apk)
-87EB784C1845D4CA6CA6E3FBB711476E83B7B2FB542B140F640724AB44049863
+文件：PermissionLens-1.0.1.apk（5,721,195 字节）
+SHA-256: FEB40D5466F60687A01903B42E54D59E7C6E455D5760BB772F6830BB3FDFE8A8
+```
+
+```bash
+# Windows
+certutil -hashfile PermissionLens-1.0.1.apk SHA256
+# macOS / Linux
+shasum -a 256 PermissionLens-1.0.1.apk
 ```
 
 ### 已知限制
@@ -47,4 +47,4 @@ SHA-256 (PermissionLens-1.0.apk)
 - 部分厂商把权限策略上收到安全中心，`appops` 写入会被忽略，界面会显示失败原因。
 - `dumpsys appops` 是状态转储，只有系统实际记录过的操作才有条目；纯系统噪音操作默认折叠。
 
-完整说明见仓库内 `使用说明.md` 与 `设计说明.md`。
+完整说明见仓库内 `使用说明.md`（版本历史一节）与 `设计说明.md`。

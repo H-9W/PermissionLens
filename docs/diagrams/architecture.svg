@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="990" viewBox="0 0 1600 990" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC','Source Han Sans SC','Helvetica Neue',Arial,sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#070E1A"/>
+      <stop offset="0.55" stop-color="#0B1526"/>
+      <stop offset="1" stop-color="#101C33"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4DD6E8"/>
+      <stop offset="1" stop-color="#8AB4FF"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.15" cy="0.05" r="0.7">
+      <stop offset="0" stop-color="#1E5B78" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#0B1526" stop-opacity="0"/>
+    </radialGradient>
+    <marker id="arrDown" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#4DD6E8"/>
+    </marker>
+    <marker id="arrUp" viewBox="0 0 10 10" refX="1.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M10,0 L0,5 L10,10 Z" fill="#4DD6E8"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1600" height="990" fill="url(#bg)"/>
+  <rect x="0" y="0" width="1600" height="990" fill="url(#glow)"/>
+  <g stroke="#22314B" stroke-opacity="0.35" stroke-width="1">
+    <line x1="0" y1="214" x2="1600" y2="214"/>
+    <line x1="0" y1="390" x2="1600" y2="390"/>
+    <line x1="0" y1="656" x2="1600" y2="656"/>
+    <line x1="0" y1="832" x2="1600" y2="832"/>
+  </g>
+
+  <!-- 界面层 -->
+  <rect x="24" y="64" width="1552" height="150" rx="18" fill="#0F1A2C" fill-opacity="0.92" stroke="#1E2C48"/>
+  <text x="56" y="106" font-size="21" font-weight="700" fill="#7BE0EA">界面层</text>
+  <text x="56" y="132" font-size="12" fill="#8CA0BF">Material 3 · 原生 View</text>
+  <g fill="#16233A" stroke="#2A3C60">
+    <rect x="250" y="88" width="248" height="52" rx="12"/>
+    <rect x="510" y="88" width="248" height="52" rx="12"/>
+    <rect x="770" y="88" width="248" height="52" rx="12"/>
+    <rect x="1030" y="88" width="248" height="52" rx="12"/>
+    <rect x="1290" y="88" width="248" height="52" rx="12"/>
+  </g>
+  <g fill="#E8F1FC" font-size="15" text-anchor="middle">
+    <text x="374" y="120">主界面 · 底栏四页签</text>
+    <text x="634" y="120">应用页</text>
+    <text x="894" y="120">实时页</text>
+    <text x="1154" y="120">权限页</text>
+    <text x="1414" y="120">设置页</text>
+  </g>
+  <g fill="#0A1424" stroke="#2A3C60">
+    <rect x="250" y="150" width="200" height="28" rx="14"/>
+    <rect x="460" y="150" width="200" height="28" rx="14"/>
+    <rect x="670" y="150" width="230" height="28" rx="14"/>
+  </g>
+  <g fill="#A9C0DF" font-size="12" text-anchor="middle">
+    <text x="350" y="169">应用详情页</text>
+    <text x="560" y="169">管控底部弹窗</text>
+    <text x="785" y="169">空状态与降级提示</text>
+  </g>
+
+  <!-- 服务层 -->
+  <rect x="24" y="250" width="1552" height="140" rx="18" fill="#0F1A2C" fill-opacity="0.92" stroke="#1E2C48"/>
+  <text x="56" y="292" font-size="21" font-weight="700" fill="#7BE0EA">服务层</text>
+  <text x="56" y="318" font-size="12" fill="#8CA0BF">前台服务 · 常驻</text>
+  <g fill="#16233A" stroke="#2A3C60">
+    <rect x="250" y="274" width="313" height="52" rx="12"/>
+    <rect x="575" y="274" width="313" height="52" rx="12"/>
+    <rect x="900" y="274" width="313" height="52" rx="12"/>
+    <rect x="1225" y="274" width="313" height="52" rx="12"/>
+  </g>
+  <g fill="#E8F1FC" font-size="14.5" text-anchor="middle">
+    <text x="406" y="306">监控服务（SPECIAL_USE）</text>
+    <text x="731" y="306">通知工厂</text>
+    <text x="1056" y="306">悬浮窗管理器</text>
+    <text x="1381" y="306">开机接收器</text>
+  </g>
+  <text x="250" y="352" font-size="11.5" fill="#8CA0BF">Handler 周期 · 单线程采集 · 增量入库 · 通知与浮窗共用「当前应用最近一条敏感记录」</text>
+
+  <!-- 采集层 -->
+  <rect x="24" y="426" width="1024" height="230" rx="18" fill="#0F1A2C" fill-opacity="0.92" stroke="#1E2C48"/>
+  <text x="56" y="468" font-size="21" font-weight="700" fill="#7BE0EA">采集层</text>
+  <text x="56" y="494" font-size="12" fill="#8CA0BF">解析 dumpsys / appops</text>
+  <g fill="#16233A" stroke="#2A3C60">
+    <rect x="250" y="468" width="252" height="48" rx="12"/>
+    <rect x="514" y="468" width="252" height="48" rx="12"/>
+    <rect x="778" y="468" width="252" height="48" rx="12"/>
+    <rect x="250" y="524" width="252" height="48" rx="12"/>
+    <rect x="514" y="524" width="252" height="48" rx="12"/>
+  </g>
+  <g fill="#E8F1FC" font-size="12.5" text-anchor="middle">
+    <text x="376" y="498">应用扫描器</text>
+    <text x="640" y="498">权限状态读取器</text>
+    <text x="904" y="498">权限操作读取器</text>
+    <text x="376" y="554">历史解析器</text>
+    <text x="640" y="554">前台追踪器</text>
+  </g>
+  <text x="250" y="600" font-size="11.5" fill="#8CA0BF">历史解析器：4 条正则剥离 Uid 段 / Package 段 / 操作名行 / 记录行，产出事件 + 每个应用的操作模式表</text>
+  <text x="250" y="622" font-size="11.5" fill="#8CA0BF">前台追踪器：使用情况统计优先，无授权时回退 dumpsys activity activities | grep ResumedActivity</text>
+  <text x="250" y="644" font-size="11.5" fill="#8CA0BF">前后台判定：top / fg → 前台；bg / cch / svc → 后台；带 duration= 表示持续时长</text>
+
+  <!-- 存储层 -->
+  <rect x="1104" y="426" width="472" height="230" rx="18" fill="#0F1A2C" fill-opacity="0.92" stroke="#1E2C48"/>
+  <text x="1136" y="468" font-size="21" font-weight="700" fill="#7BE0EA">存储层</text>
+  <text x="1136" y="494" font-size="12" fill="#8CA0BF">SQLite · 4 张表</text>
+  <rect x="1136" y="468" width="408" height="40" rx="10" fill="#16233A" stroke="#2A3C60"/>
+  <text x="1340" y="493" font-size="13" text-anchor="middle" fill="#E8F1FC">数据库助手 · 权限鉴视.db</text>
+  <g fill="#101B2E" stroke="#2A3C60">
+    <rect x="1136" y="524" width="199" height="38" rx="10"/>
+    <rect x="1345" y="524" width="199" height="38" rx="10"/>
+    <rect x="1136" y="568" width="199" height="38" rx="10"/>
+    <rect x="1345" y="568" width="199" height="38" rx="10"/>
+  </g>
+  <g fill="#C7D8F0" font-size="12" text-anchor="middle">
+    <text x="1235" y="548">应用表</text>
+    <text x="1444" y="548">权限表</text>
+    <text x="1235" y="592">事件表</text>
+    <text x="1444" y="592">管控日志表</text>
+  </g>
+  <text x="1136" y="628" font-size="11.5" fill="#8CA0BF">事件靠唯一指纹幂等插入，应用清单全量替换</text>
+
+  <!-- 壳层 -->
+  <rect x="24" y="692" width="1552" height="140" rx="18" fill="#0F1A2C" fill-opacity="0.92" stroke="#1E2C48"/>
+  <text x="56" y="734" font-size="21" font-weight="700" fill="#7BE0EA">壳层</text>
+  <text x="56" y="760" font-size="12" fill="#8CA0BF">Root / Shizuku 双通道</text>
+  <g fill="#16233A" stroke="#2A3C60">
+    <rect x="250" y="706" width="248" height="56" rx="12"/>
+    <rect x="510" y="706" width="248" height="56" rx="12"/>
+    <rect x="770" y="706" width="248" height="56" rx="12"/>
+    <rect x="1030" y="706" width="248" height="56" rx="12"/>
+    <rect x="1290" y="706" width="248" height="56" rx="12"/>
+  </g>
+  <g fill="#E8F1FC" font-size="14" text-anchor="middle">
+    <text x="374" y="730">通道网关</text>
+    <text x="634" y="730">根权限通道</text>
+    <text x="894" y="730">Shizuku 通道</text>
+    <text x="1154" y="730">进程执行器</text>
+    <text x="1414" y="730">命令守卫</text>
+  </g>
+  <g fill="#8CA0BF" font-size="11" text-anchor="middle">
+    <text x="374" y="750">自动探测 / 降级重试</text>
+    <text x="634" y="750">su -c · uid=0</text>
+    <text x="894" y="750">shell · uid=2000</text>
+    <text x="1154" y="750">读 stdout/stderr · 超时强杀</text>
+    <text x="1414" y="750">包名 / 操作名白名单</text>
+  </g>
+  <text x="250" y="786" font-size="11.5" fill="#8CA0BF">探测失败自动重探并换通道重试一次，连接状态变化广播给界面</text>
+
+  <!-- 系统数据源 -->
+  <rect x="24" y="868" width="1552" height="92" rx="18" fill="#0A1424" fill-opacity="0.92" stroke="#1E2C48"/>
+  <text x="56" y="906" font-size="21" font-weight="700" fill="#5CE0A8">系统</text>
+  <text x="56" y="932" font-size="12" fill="#8CA0BF">无需自建 daemon</text>
+  <g fill="#0C1728" stroke="#2A3C60">
+    <rect x="250" y="888" width="313" height="52" rx="12"/>
+    <rect x="575" y="888" width="313" height="52" rx="12"/>
+    <rect x="900" y="888" width="313" height="52" rx="12"/>
+    <rect x="1225" y="888" width="313" height="52" rx="12"/>
+  </g>
+  <g fill="#9FE8C4" font-size="12.5" text-anchor="middle" font-family="'JetBrains Mono','Cascadia Code',Consolas,'Courier New',monospace">
+    <text x="406" y="920">pm list packages -U -f</text>
+    <text x="731" y="920">dumpsys package &lt;pkg&gt;</text>
+    <text x="1056" y="920">appops get &lt;pkg&gt;</text>
+    <text x="1381" y="920">dumpsys appops</text>
+  </g>
+
+  <!-- 层间连接 -->
+  <line x1="800" y1="218" x2="800" y2="246" stroke="#4DD6E8" stroke-width="2" stroke-opacity="0.85" marker-start="url(#arrUp)" marker-end="url(#arrDown)"/>
+  <text x="816" y="240" font-size="11.5" fill="#8CA0BF">轻事件总线（广播）</text>
+
+  <line x1="640" y1="394" x2="640" y2="422" stroke="#4DD6E8" stroke-width="2" stroke-opacity="0.85" marker-end="url(#arrDown)"/>
+  <text x="656" y="416" font-size="11.5" fill="#8CA0BF">采集调用</text>
+
+  <line x1="1400" y1="394" x2="1400" y2="422" stroke="#5CE0A8" stroke-width="1.6" stroke-opacity="0.8" stroke-dasharray="5 4" marker-end="url(#arrDown)"/>
+  <text x="1280" y="416" font-size="11.5" fill="#8CA0BF">写入事件与日志</text>
+
+  <line x1="1050" y1="500" x2="1100" y2="500" stroke="#4DD6E8" stroke-width="2" stroke-opacity="0.85" marker-start="url(#arrUp)" marker-end="url(#arrDown)"/>
+  <text x="1075" y="490" font-size="11" text-anchor="middle" fill="#8CA0BF">落库</text>
+
+  <line x1="640" y1="660" x2="640" y2="688" stroke="#4DD6E8" stroke-width="2" stroke-opacity="0.85" marker-start="url(#arrUp)" marker-end="url(#arrDown)"/>
+  <text x="656" y="682" font-size="11.5" fill="#8CA0BF">执行命令</text>
+
+  <line x1="800" y1="836" x2="800" y2="864" stroke="#4DD6E8" stroke-width="2" stroke-opacity="0.85" marker-end="url(#arrDown)"/>
+  <text x="816" y="858" font-size="11.5" fill="#8CA0BF">执行 / 读取</text>
+
+  <text x="24" y="984" font-size="11" fill="#6F82A1">实线：调用与读取　虚线：数据落库　所有系统交互经命令守卫校验后再由进程执行器执行</text>
+</svg>

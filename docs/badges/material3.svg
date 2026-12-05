@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="145" height="26" viewBox="0 0 145 26" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC','Helvetica Neue',Arial,sans-serif">
+  <rect x="0.5" y="0.5" width="144" height="25" rx="8" fill="#101B2E" stroke="#26375A"/>
+  <path d="M8,0.5 H49 V25.5 H8 A8,8 0 0 1 8,0.5 Z" fill="#B79CFF" fill-opacity="0.22" stroke="#B79CFF" stroke-opacity="0.45"/>
+  <text x="24.5" y="17.5" font-size="12.5" text-anchor="middle" fill="#9FB3D1">界面</text>
+  <text x="97.0" y="17.5" font-size="12.5" text-anchor="middle" fill="#B79CFF" font-weight="600">Material 3</text>
+</svg>

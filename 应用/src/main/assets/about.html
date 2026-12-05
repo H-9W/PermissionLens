@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>权限鉴视 · 关于</title>
+<style>
+  :root{
+    --bg:#F4F5F7;
+    --card:#FFFFFF;
+    --ink:#0C1116;
+    --sub:#5E6672;
+    --weak:#8B929C;
+    --line:#ECEEF1;
+    --brand:#12A17B;
+    --brand-deep:#0B7A5D;
+    --brand-soft:#E4F5EE;
+    --warm:#E0913C;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink)}
+  body{
+    font-family:-apple-system,"OPPO Sans","HarmonyOS Sans SC","PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+    font-size:15px;line-height:1.62;
+    padding:4px 18px 40px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .hero{
+    position:relative;overflow:hidden;
+    border-radius:26px;padding:24px 22px 22px;
+    background:linear-gradient(135deg,#12A17B 0%,#0E8E77 55%,#0B7A5D 100%);
+    color:#fff;
+    box-shadow:0 8px 24px rgba(11,122,93,.16);
+  }
+  .hero:after{
+    content:"";position:absolute;width:220px;height:220px;right:-90px;top:-110px;
+    border-radius:50%;background:rgba(255,255,255,.12);
+  }
+  .hero:before{
+    content:"";position:absolute;width:150px;height:150px;right:-40px;bottom:-90px;
+    border-radius:50%;background:rgba(255,255,255,.08);
+  }
+  .hero .kicker{font-size:12px;letter-spacing:.12em;opacity:.82;margin-bottom:8px}
+  .hero h1{margin:0;font-size:30px;letter-spacing:-.02em;line-height:1.2}
+  .hero p{margin:10px 0 0;font-size:13.5px;opacity:.9}
+  .hero .pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;position:relative;z-index:1}
+  .pill{font-size:11.5px;padding:5px 11px;border-radius:99px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.22)}
+
+  section{margin-top:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px 18px 8px}
+  h2{font-size:16.5px;margin:0 0 4px;letter-spacing:-.01em}
+  .hint{font-size:12px;color:var(--weak);margin:0 0 10px}
+
+  .item{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+  .item:first-of-type{border-top:0}
+  .num{
+    flex:0 0 26px;height:26px;border-radius:9px;background:var(--brand-soft);color:var(--brand-deep);
+    font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px;
+  }
+  .item b{display:block;font-size:14px;margin-bottom:3px}
+  .item span{display:block;font-size:12.5px;color:var(--sub)}
+  .item span em{font-style:normal;color:var(--ink);font-weight:600}
+
+  .steps{counter-reset:step;padding-bottom:8px}
+  .step{display:flex;gap:12px;padding:10px 0}
+  .step .dot{
+    flex:0 0 22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;
+    font-size:11.5px;display:flex;align-items:center;justify-content:center;margin-top:2px;
+  }
+  .step p{margin:0;font-size:13px;color:var(--sub)}
+  .step p b{color:var(--ink)}
+
+  .note{display:flex;gap:10px;background:#FFF8EC;border:1px solid #F6E4C6;border-radius:16px;padding:12px 14px;margin:10px 0 8px}
+  .note .bar{width:3px;border-radius:3px;background:var(--warm);flex:0 0 3px}
+  .note p{margin:0;font-size:12px;color:#7A5416;line-height:1.6}
+
+  .timeline{padding-bottom:10px}
+  .ver{display:flex;align-items:center;gap:10px;margin:4px 0 10px}
+  .ver .tag{font-size:11px;padding:3px 9px;border-radius:99px;background:var(--brand-soft);color:var(--brand-deep);font-weight:700}
+  .ver .date{font-size:11.5px;color:var(--weak)}
+  .ver h3{margin:0;font-size:17px}
+  ul.clean{margin:0;padding-left:18px}
+  ul.clean li{font-size:12.8px;color:var(--sub);margin:7px 0}
+  ul.clean li b{color:var(--ink)}
+  .foot{text-align:center;font-size:11px;color:var(--weak);margin-top:22px;line-height:1.8}
+  .divider{height:1px;background:var(--line);margin:12px 0}
+</style>
+</head>
+<body>
+
+  <div class="hero">
+    <div class="kicker">权限鉴视</div>
+    <h1>看得清，<br>才管得住。</h1>
+    <p>本机运行 · 不联网 · 不收集任何数据</p>
+    <div class="pills">
+      <span class="pill">版本 1.1</span>
+      <span class="pill">全新界面</span>
+      <span class="pill">Root / Shizuku 双通道</span>
+    </div>
+  </div>
+
+  <section>
+    <div class="card">
+      <h2>这一版，主要解决“卡”</h2>
+      <p class="hint">不是换一层皮，是把页面怎么加载、怎么刷新重新做了一遍。</p>
+
+      <div class="item">
+        <div class="num">01</div>
+        <div>
+          <b>点应用不再等</b>
+          <span>应用详情以前在滚动容器里又套一个长列表，一打开要把几十上百行全部量一遍。现在整页只有一条列表，只处理屏幕里的几行，<em>打开就能看到内容</em>。</span>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="num">02</div>
+        <div>
+          <b>三个页面不再“一卡一卡”</b>
+          <span>以前每来一条记录、每刷新一次，列表就把所有行重新画一遍。现在只更新真正变了的那几行，<em>滚动时不再被后台刷新拽住</em>。</span>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="num">03</div>
+        <div>
+          <b>看旧记录时，不会被顶走</b>
+          <span>「实时」页停在上面时新记录照常出现；你正在往下翻旧记录时，新记录先攒着，顶部只显示“有 N 条新记录”，<em>点一下再回到最新</em>。</span>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="num">04</div>
+        <div>
+          <b>「权限」页能自己排</b>
+          <span>按次数、按最近使用、按名称三种顺序，点一下立刻换，不用等重新统计。</span>
+        </div>
+      </div>
+
+      <div class="item">
+        <div class="num">05</div>
+        <div>
+          <b>切走的页面不再偷偷干活</b>
+          <span>只有你正在看的页面才刷新，其余页面歇着，把手机的资源留给采集和前台。</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <h2>整套界面重新做过</h2>
+      <p class="hint">换的不是一层皮：配色、圆角、字号、图标、底栏和每个页面的结构都重新排过。</p>
+      <div class="item">
+        <div class="num">A</div>
+        <div><b>更大的标题，更轻的分隔</b><span>页面标题加粗收紧，卡片之间留白更均匀，一屏能看到更多关键信息。</span></div>
+      </div>
+      <div class="item">
+        <div class="num">B</div>
+        <div><b>列表不再是“一张张厚卡片”</b><span>去掉每条都套一层卡片和阴影，改成扁平圆角行，滑动更轻，视觉也更干净。</span></div>
+      </div>
+      <div class="item">
+        <div class="num">C</div>
+        <div><b>底部四个图标重画</b><span>应用、实时、权限、设置改成统一的线性图标，选中时用品牌绿，和系统底栏的气质一致。</span></div>
+      </div>
+      <div class="item">
+        <div class="num">D</div>
+        <div><b>说明页用网页排版</b><span>就是你现在看的这一页。说明文字长，用网页排版更稳、更好读，也不会拖慢设置页。</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card steps">
+      <h2>怎么用</h2>
+      <p class="hint">第一次用，按这四步走一遍就行。</p>
+      <div class="step"><div class="dot">1</div><p><b>先授权。</b>到「设置 → 授权通道」，Root 或 Shizuku 任选一个，点“检测授权”。</p></div>
+      <div class="step"><div class="dot">2</div><p><b>开监控。</b>打开“开始实时监控”，之后系统里的权限调用会自动记录。</p></div>
+      <div class="step"><div class="dot">3</div><p><b>看应用。</b>「应用」页点任意一个应用，能看到它申请了什么、给了什么，还能逐条改。</p></div>
+      <div class="step"><div class="dot">4</div><p><b>看汇总。</b>「权限」页按权限聚合，「实时」页按时间倒序，两页显示同一个更新时间。</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <h2>隐私与数据</h2>
+      <div class="item">
+        <div class="num">✓</div>
+        <div><b>记录只在这台手机里</b><span>应用不申请网络权限，也不会上传任何内容。导出的表格保存在「下载 / 权限鉴视」，卸载应用会一起删掉。</span></div>
+      </div>
+      <div class="item">
+        <div class="num">✓</div>
+        <div><b>“后台运行”不等于“用了权限”</b><span>它只说明进程还活着。真正用过哪些权限，要看下面的使用记录。</span></div>
+      </div>
+      <div class="note">
+        <div class="bar"></div>
+        <p>如果只显示很少应用，通常是还没授权 Root / Shizuku；小米、Redmi 还需要在应用管理里允许“获取应用列表”。监控被系统清掉时，到「手机适配」打开自启动、关闭电池优化。</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card timeline">
+      <h2>版本历史</h2>
+      <p class="hint">只保留当前版本，避免旧说明和新界面对不上。</p>
+      <div class="ver">
+        <h3>1.1</h3>
+        <span class="tag">当前版本</span>
+      </div>
+      <ul class="clean">
+        <li><b>重做四个页面：</b>应用、实时、权限、设置全部换成新的布局与字号，从字体、间距到图标都重新画过。</li>
+        <li><b>两级详情页重写：</b>应用详情和权限详情都改成一条列表，打开就有内容，滚动不再顿。</li>
+        <li><b>底栏重做：</b>图标和文字贴在一起，选中时只给图标垫一层浅绿胶囊。</li>
+        <li><b>后台运行独立成页：</b>不再用弹窗盖住列表，点开就是完整一页。</li>
+        <li><b>列表刷新改造：</b>只更新变化的行，应用、实时、权限三页都不再整屏重画。</li>
+        <li><b>实时页防打断：</b>翻旧记录时新记录先攒着，点顶部提示再回最新。</li>
+        <li><b>权限页排序：</b>按次数、最近使用、名称随时切换。</li>
+      </ul>
+      <div class="divider"></div>
+      <p class="hint" style="margin-bottom:6px">上一个版本 1.0.3 做的“两页时间对齐、后台运行、一键校准、手机适配修复”都还在，没有回退。</p>
+    </div>
+  </section>
+
+  <div class="foot">
+    权限鉴视 · 本机权限使用查看与管控<br>
+    所有数据保存在本机，不联网，不上传
+  </div>
+
+</body>
+</html>

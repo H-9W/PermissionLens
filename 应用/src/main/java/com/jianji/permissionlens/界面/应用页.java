@@ -9,6 +9,7 @@ import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.EditText;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -19,7 +20,6 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
-import com.google.android.material.textfield.TextInputEditText;
 import com.jianji.permissionlens.R;
 import com.jianji.permissionlens.采集.应用扫描器;
 import com.jianji.permissionlens.壳层.通道网关;
@@ -55,6 +55,7 @@ public class 应用页 extends Fragment implements 轻事件总线.监听器, �
     private boolean 正在加载;
     private long 上次刷新时间;
     private ExecutorService 后台;
+    private final Runnable 过滤任务 = this::应用过滤;
 
     @Nullable
     @Override
@@ -86,7 +87,7 @@ public class 应用页 extends Fragment implements 轻事件总线.监听器, �
         空状态 = 视图.findViewById(R.id.apps_empty);
         加载中 = 视图.findViewById(R.id.apps_loading);
 
-        TextInputEditText 搜索 = 视图.findViewById(R.id.apps_search);
+        EditText 搜索 = 视图.findViewById(R.id.apps_search);
         搜索.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence 文本, int 起, int 数, int 减) {
@@ -99,7 +100,9 @@ public class 应用页 extends Fragment implements 轻事件总线.监听器, �
             @Override
             public void afterTextChanged(Editable 文本) {
                 关键字 = 文本 == null ? "" : 文本.toString().trim();
-                应用过滤();
+                // 打字时每敲一下就全表过滤会发涩，等手停一下再算
+                主线程.removeCallbacks(过滤任务);
+                主线程.postDelayed(过滤任务, 120);
             }
         });
 
@@ -112,24 +115,20 @@ public class 应用页 extends Fragment implements 轻事件总线.监听器, �
         String[] 名称 = {"全部", "用户应用", "系统应用", "敏感权限", "用过权限"};
         for (int 序号 = 0; 序号 < 名称.length; 序号++) {
             final int 索引 = 序号;
-            Chip 芯片 = new Chip(requireContext());
-            芯片.setText(名称[序号]);
-            芯片.setCheckable(true);
-            芯片.setChecked(序号 == 0);
+            Chip 芯片 = com.jianji.permissionlens.工具.芯片工具.建(requireContext(), 名称[序号]);
             芯片.setTag(序号);
             芯片.setOnClickListener(视图 -> {
-                if (!芯片.isChecked()) {
-                    芯片.setChecked(true);
-                }
                 当前筛选 = 索引;
+                com.jianji.permissionlens.工具.芯片工具.设选中(组, 索引);
                 应用过滤();
             });
             组.addView(芯片);
         }
+        com.jianji.permissionlens.工具.芯片工具.设选中(组, 0);
     }
 
     private void 刷新() {
-        if (!isAdded() || 正在加载) {
+        if (!isAdded() || !isVisible() || 正在加载) {
             return;
         }
         正在加载 = true;
@@ -219,7 +218,8 @@ public class 应用页 extends Fragment implements 轻事件总线.监听器, �
     }
 
     private void 安排刷新() {
-        if (待刷新) {
+        // 页面没显示就不刷，省下的 CPU 留给采集和正在看的页面
+        if (待刷新 || !isVisible()) {
             return;
         }
         待刷新 = true;
@@ -254,7 +254,7 @@ public class 应用页 extends Fragment implements 轻事件总线.监听器, �
 
     @Override
     public void 页面显示() {
-        if (适配器 != null && 全部数据.isEmpty()) {
+        if (适配器 != null) {
             刷新();
         }
     }

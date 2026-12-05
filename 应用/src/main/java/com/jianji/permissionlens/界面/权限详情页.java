@@ -3,33 +3,30 @@ package com.jianji.permissionlens.界面;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.widget.ImageView;
-import android.widget.LinearLayout;
-import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.jianji.permissionlens.R;
 import com.jianji.permissionlens.工具.界面工具;
-import com.jianji.permissionlens.工具.图标缓存;
 import com.jianji.permissionlens.工具.权限词典;
-import com.jianji.permissionlens.工具.时间格式;
 import com.jianji.permissionlens.模型.权限应用用量;
 import com.jianji.permissionlens.存储.事件数据器;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
  * 权限详情页（二级页）：某个权限到底被谁用过。
  *
- * 例如在「权限」页点「精确位置」，这里就列出哪些应用拿过位置、各几次、
- * 第一次和最近一次分别是什么时候、是前台还是后台。
+ * 打开时先用标题、说明和上一次的统计把首屏画出来，再去库里补最新数字，
+ * 不会出现“白屏等一会儿才出内容”。列表只有一条 RecyclerView，滚动时不重排全部行。
  */
 public class 权限详情页 extends AppCompatActivity {
 
@@ -37,16 +34,23 @@ public class 权限详情页 extends AppCompatActivity {
     public static final String 参数_中文名 = "中文名";
     public static final String 参数_说明 = "说明";
 
+    private static final long 缓存有效期 = 30_000L;
+    private static final Map<String, 缓存项> 缓存表 = new HashMap<>();
+
+    private static class 缓存项 {
+        final List<权限应用用量> 列表;
+        final long 时刻;
+
+        缓存项(List<权限应用用量> 列表, long 时刻) {
+            this.列表 = 列表;
+            this.时刻 = 时刻;
+        }
+    }
+
     private String 权限名 = "";
     private String 中文名 = "";
     private String 说明 = "";
-
-    private TextView 标题文本;
-    private TextView 原始文本;
-    private TextView 说明文本;
-    private TextView 统计文本;
-    private TextView 副标题;
-    private LinearLayout 容器;
+    private 权限详情适配器 适配器;
     private ExecutorService 后台;
 
     @Override
@@ -72,19 +76,35 @@ public class 权限详情页 extends AppCompatActivity {
         Toolbar 工具栏 = findViewById(R.id.perm_detail_toolbar);
         工具栏.setNavigationOnClickListener(视图 -> finish());
         界面工具.留出系统栏(工具栏, true, false, 界面工具.转像素(this, 4));
-        界面工具.留出系统栏(findViewById(R.id.perm_detail_scroll), false, true,
-                界面工具.转像素(this, 12));
 
-        标题文本 = findViewById(R.id.perm_detail_title);
-        原始文本 = findViewById(R.id.perm_detail_raw);
-        说明文本 = findViewById(R.id.perm_detail_desc);
-        统计文本 = findViewById(R.id.perm_detail_stats);
-        副标题 = findViewById(R.id.perm_detail_subtitle);
-        容器 = findViewById(R.id.perm_detail_container);
+        RecyclerView 列表 = findViewById(R.id.perm_detail_list);
+        列表.setLayoutManager(new LinearLayoutManager(this));
+        列表.setHasFixedSize(true);
+        列表.setItemAnimator(null);
+        界面工具.留出系统栏(列表, false, true, 界面工具.转像素(this, 12));
 
-        标题文本.setText(中文名);
-        原始文本.setText(权限名);
-        说明文本.setText(TextUtils.isEmpty(说明) ? "系统自定义权限，暂无中文说明" : 说明);
+        适配器 = new 权限详情适配器();
+        适配器.设置点击(项 -> {
+            Intent 意图 = new Intent(this, 应用详情页.class);
+            意图.putExtra(应用详情页.参数_包名, 项.包名);
+            意图.putExtra("名称", 项.名称);
+            startActivity(意图);
+        });
+        列表.setAdapter(适配器);
+
+        // 第一帧：标题、说明、上次的统计先出来
+        权限详情适配器.汇总 首屏 = new 权限详情适配器.汇总();
+        首屏.中文名 = 中文名;
+        首屏.权限名 = 权限名;
+        首屏.说明 = TextUtils.isEmpty(说明) ? "系统自定义权限，暂无中文说明" : 说明;
+        缓存项 旧 = 取缓存(权限名);
+        if (旧 != null) {
+            填入统计(首屏, 旧.列表);
+            首屏.已加载 = true;
+            适配器.提交(首屏, 旧.列表);
+        } else {
+            适配器.提交(首屏, null);
+        }
 
         后台 = Executors.newSingleThreadExecutor();
         加载();
@@ -108,15 +128,24 @@ public class 权限详情页 extends AppCompatActivity {
             } catch (Throwable 异常) {
                 列表 = new ArrayList<>();
             }
+            写缓存(当前权限名, 列表);
             final List<权限应用用量> 结果 = 列表;
             if (isFinishing() || isDestroyed()) {
                 return;
             }
-            runOnUiThread(() -> 渲染(结果));
+            runOnUiThread(() -> {
+                权限详情适配器.汇总 汇总 = new 权限详情适配器.汇总();
+                汇总.中文名 = 中文名;
+                汇总.权限名 = 权限名;
+                汇总.说明 = TextUtils.isEmpty(说明) ? "系统自定义权限，暂无中文说明" : 说明;
+                填入统计(汇总, 结果);
+                汇总.已加载 = true;
+                适配器.提交(汇总, 结果);
+            });
         });
     }
 
-    private void 渲染(List<权限应用用量> 列表) {
+    private static void 填入统计(权限详情适配器.汇总 汇总, List<权限应用用量> 列表) {
         int 总次数 = 0;
         int 前台 = 0;
         int 后台次数 = 0;
@@ -133,61 +162,24 @@ public class 权限详情页 extends AppCompatActivity {
                 最晚 = 项.最晚时间;
             }
         }
-        if (列表.isEmpty()) {
-            最早 = 0;
+        汇总.总次数 = 总次数;
+        汇总.应用数 = 列表.size();
+        汇总.前台次数 = 前台;
+        汇总.后台次数 = 后台次数;
+        汇总.最早 = 列表.isEmpty() || 最早 == Long.MAX_VALUE ? 0 : 最早;
+        汇总.最晚 = 最晚;
+    }
+
+    private static synchronized 缓存项 取缓存(String 权限名) {
+        缓存项 项 = 缓存表.get(权限名);
+        if (项 == null || System.currentTimeMillis() - 项.时刻 > 缓存有效期) {
+            return null;
         }
+        return 项;
+    }
 
-        StringBuilder 统计 = new StringBuilder();
-        统计.append("一共 ").append(总次数).append(" 次 · ");
-        统计.append(列表.size()).append(" 个应用用过\n");
-        统计.append("前台 ").append(前台).append(" 次 · 后台 ").append(后台次数).append(" 次\n");
-        if (最晚 > 0) {
-            统计.append("第一次 ").append(时间格式.显示(最早))
-                    .append("（").append(时间格式.相对(最早)).append("）\n");
-            统计.append("最近一次 ").append(时间格式.显示(最晚))
-                    .append("（").append(时间格式.相对(最晚)).append("）");
-        } else {
-            统计.append("还没有使用记录");
-        }
-        统计文本.setText(统计.toString());
-        副标题.setText(列表.isEmpty()
-                ? "还没有应用用过这个权限"
-                : "按使用次数从多到少排列，点一个应用可以看它的全部权限");
-
-        容器.removeAllViews();
-        LayoutInflater 布局器 = LayoutInflater.from(this);
-        for (权限应用用量 项 : 列表) {
-            View 行 = 布局器.inflate(R.layout.item_perm_app, 容器, false);
-            TextView 名称 = 行.findViewById(R.id.perm_app_name);
-            TextView 元信息 = 行.findViewById(R.id.perm_app_meta);
-            TextView 时间 = 行.findViewById(R.id.perm_app_time);
-            TextView 次数 = 行.findViewById(R.id.perm_app_count);
-            ImageView 图标 = 行.findViewById(R.id.perm_app_icon);
-
-            名称.setText(项.名称);
-            元信息.setText("前台 " + 项.前台次数 + " 次 · 后台 " + 项.后台次数 + " 次");
-            时间.setText("第一次 " + 时间格式.相对(项.最早时间)
-                    + " · 最近 " + 时间格式.相对(项.最晚时间));
-            次数.setText(项.次数 + " 次");
-            图标缓存.异步取(this, 项.包名, 图标);
-
-            行.setOnClickListener(视图 -> {
-                Intent 意图 = new Intent(this, 应用详情页.class);
-                意图.putExtra(应用详情页.参数_包名, 项.包名);
-                意图.putExtra("名称", 项.名称);
-                startActivity(意图);
-            });
-            容器.addView(行);
-        }
-
-        if (列表.isEmpty()) {
-            TextView 空 = new TextView(this);
-            空.setText("这个权限暂时没有使用记录。开启实时监控后，有人用了就会出现在这里。");
-            空.setTextSize(13f);
-            空.setTextColor(getColor(R.color.文本次级));
-            空.setPadding(0, 界面工具.转像素(this, 10), 0, 0);
-            容器.addView(空);
-        }
+    private static synchronized void 写缓存(String 权限名, List<权限应用用量> 列表) {
+        缓存表.put(权限名, new 缓存项(new ArrayList<>(列表), System.currentTimeMillis()));
     }
 
     @Override

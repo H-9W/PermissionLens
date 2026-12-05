@@ -349,36 +349,38 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
     private void 初始化优先组() {
         String[] 选项 = {"自动", "Root", "Shizuku"};
         String 当前 = 偏好.通道优先();
-        for (String 项 : 选项) {
-            Chip 芯片 = new Chip(requireContext());
-            芯片.setText(项);
-            芯片.setCheckable(true);
-            芯片.setChecked(项.equals(当前));
+        int 当前索引 = 0;
+        for (int 序号 = 0; 序号 < 选项.length; 序号++) {
+            final int 索引 = 序号;
+            String 项 = 选项[序号];
+            if (项.equals(当前)) {
+                当前索引 = 索引;
+            }
+            Chip 芯片 = com.jianji.permissionlens.工具.芯片工具.建(requireContext(), 项);
             芯片.setOnClickListener(视图 -> {
-                if (!芯片.isChecked()) {
-                    芯片.setChecked(true);
-                }
                 偏好.设通道优先(项);
                 通道网关.根通道().清除缓存();
                 通道网关.后台探测();
+                com.jianji.permissionlens.工具.芯片工具.设选中(优先组, 索引);
                 刷新通道状态();
             });
             优先组.addView(芯片);
         }
+        com.jianji.permissionlens.工具.芯片工具.设选中(优先组, 当前索引);
     }
 
     private void 初始化间隔组() {
         int[] 选项 = {1, 2, 3, 5, 10};
         int 当前 = 偏好.刷新间隔();
-        for (int 项 : 选项) {
-            Chip 芯片 = new Chip(requireContext());
-            芯片.setText(项 + " 秒");
-            芯片.setCheckable(true);
-            芯片.setChecked(项 == 当前);
+        int 当前索引 = 0;
+        for (int 序号 = 0; 序号 < 选项.length; 序号++) {
+            final int 索引 = 序号;
+            int 项 = 选项[序号];
+            if (项 == 当前) {
+                当前索引 = 索引;
+            }
+            Chip 芯片 = com.jianji.permissionlens.工具.芯片工具.建(requireContext(), 项 + " 秒");
             芯片.setOnClickListener(视图 -> {
-                if (!芯片.isChecked()) {
-                    芯片.setChecked(true);
-                }
                 偏好.设刷新间隔(项);
                 // 通知正在运行的服务立刻按新间隔重排，不需要重启服务
                 轻事件总线.发布(轻事件总线.设置变化, 项);
@@ -386,80 +388,57 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
                 if (监控服务.是否运行中()) {
                     监控服务.立即刷新(requireContext());
                 }
+                com.jianji.permissionlens.工具.芯片工具.设选中(间隔组, 索引);
                 界面工具.提示(requireContext(), "刷新间隔已改为 " + 项 + " 秒");
             });
             间隔组.addView(芯片);
         }
+        com.jianji.permissionlens.工具.芯片工具.设选中(间隔组, 当前索引);
     }
 
     private void 初始化保留组() {
         int[] 选项 = {1, 3, 7, 15, 30};
         int 当前 = 偏好.保留天数();
-        for (int 项 : 选项) {
-            Chip 芯片 = new Chip(requireContext());
-            芯片.setText(项 + " 天");
-            芯片.setCheckable(true);
-            芯片.setChecked(项 == 当前);
+        int 当前索引 = 0;
+        for (int 序号 = 0; 序号 < 选项.length; 序号++) {
+            final int 索引 = 序号;
+            int 项 = 选项[序号];
+            if (项 == 当前) {
+                当前索引 = 索引;
+            }
+            Chip 芯片 = com.jianji.permissionlens.工具.芯片工具.建(requireContext(), 项 + " 天");
             芯片.setOnClickListener(视图 -> {
-                if (!芯片.isChecked()) {
-                    芯片.setChecked(true);
-                }
                 偏好.设保留天数(项);
                 事件数据器.清理(System.currentTimeMillis() - (long) 项 * 86_400_000L);
+                com.jianji.permissionlens.工具.芯片工具.设选中(保留组, 索引);
                 刷新数据摘要();
                 界面工具.提示(requireContext(), "保留期已设为 " + 项 + " 天，过期记录已清理");
             });
             保留组.addView(芯片);
         }
+        com.jianji.permissionlens.工具.芯片工具.设选中(保留组, 当前索引);
     }
 
     private void 初始化关于(View 视图) {
         TextView 关于 = 视图.findViewById(R.id.set_about);
-        关于.setText("权限鉴视 1.0.3\n\n"
-                + "它是干什么的？\n"
-                + "手机上每个应用都会用到相机、麦克风、位置、通讯录这些权限。"
-                + "这个工具帮你把这些使用情况看清楚：哪个应用、在什么时候、在前台还是后台、用了哪个权限、"
-                + "是允许了还是被拒绝了。看到不放心的，可以直接在这里改掉。\n\n"
-                + "怎么用？\n"
-                + "1. 先在「设置」里给一次权限（Root 或 Shizuku 任选一个），这样才读得到系统记录；\n"
-                + "2. 打开「开始实时监控」，之后就会自动记录；\n"
-                + "3. 回到「应用」看每个应用用了什么，点进去能一条条改；\n"
-                + "4. 「实时」按时间倒序排列，最新的在最上面。\n\n"
-                + "关于隐私\n"
-                + "所有记录只存在你自己的手机里，这个应用不联网，也不会上传任何东西。"
-                + "导出的表格保存在手机的「下载 / 权限鉴视」文件夹。卸载应用，记录会一起删掉。\n\n"
-                + "看不到全部应用？\n"
-                + "在小米 / Redmi 上，需要到应用管理里允许「获取应用列表」；"
-                + "其他手机如果只显示很少应用，通常是还没授权 Root 或 Shizuku。\n\n"
-                + "监控自己停了？\n"
-                + "多是系统为了省电清掉了后台。到「手机适配」里把自启动和后台运行打开，再关闭电池优化就好。");
+        if (关于 != null) {
+            关于.setText("权限鉴视 1.1");
+        }
+        View 卡片 = 视图.findViewById(R.id.set_about_card);
+        if (卡片 != null) {
+            卡片.setOnClickListener(视图对象 -> {
+                try {
+                    startActivity(new Intent(requireContext(), 关于页.class));
+                } catch (Throwable 异常) {
+                    界面工具.提示(requireContext(), "打不开说明页，请稍后再试");
+                }
+            });
+        }
     }
 
-    /** 版本历史：最新一版在最上面，全部用大白话，不出现技术名词。 */
+    /** 说明和版本历史都搬到了独立的 HTML 页面，这里不再重复排版。 */
     private void 初始化版本历史(View 视图) {
-        TextView 历史 = 视图.findViewById(R.id.set_version_history);
-        if (历史 == null) {
-            return;
-        }
-        历史.setText("版本 1.0.3（当前版本）\n\n"
-                + "这一版只做一件事：让你看到的每个数字都对得上，点哪里都有反应。\n\n"
-                + "1.「实时」和「权限」不再一个快一个慢。\n"
-                + "   以前设了 1 秒刷新，「权限」页可能慢好几秒，看着像两份数据。"
-                + "现在两页用的是同一次读到的数据，标题下面写着同一个更新时间，可以直接对着看。\n\n"
-                + "2.「实时」页多了「后台运行」。\n"
-                + "   顶部卡片会告诉你，现在还有几个第三方应用、几个系统应用在后台活着，点开能看是哪些。"
-                + "它只说明这些应用还在运行，不代表它们用了权限。\n\n"
-                + "3. 数据可以自己校准了。\n"
-                + "   设置 → 数据 → 「一键校准数据」：把系统里的记录全部重新读一遍，"
-                + "再修掉对不上的旧记录，最后告诉你原来多少条、现在多少条。\n\n"
-                + "4.「手机适配」里的按钮真的能打开了。\n"
-                + "   自启动、关闭电池优化、应用列表、悬浮窗，以前点了没反应甚至闪退，"
-                + "现在会直接跳到手机里对应的开关；手机确实没有这一项时，也会明确告诉你去哪里手动开。\n\n"
-                + "5. 悬浮窗更顺手了。\n"
-                + "   出现、收起、换内容都有平滑过渡，不再硬蹦；展开 5 秒自动收成小球，点一下再展开。\n\n"
-                + "6. Root 和 Shizuku 都更稳。\n"
-                + "   一轮只读一次系统，哪条通道通就用哪条，读失败会自动换另一条再试，"
-                + "不会因为一次失败就说“没授权”。");
+        // 保留空实现，兼容旧布局里的占位控件
     }
 
     /** 打开开关后检查一下浮窗到底有没有出来，没出来就说清楚原因。 */
@@ -671,6 +650,10 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
     @Override
     public void onResume() {
         super.onResume();
+        // 被切走的页面不做后台刷新，等真正显示出来再算（页面显示会再调一次）
+        if (!isVisible()) {
+            return;
+        }
         同步开关();
         刷新数据摘要();
         if (System.currentTimeMillis() - 上次通道刷新 > 5000) {

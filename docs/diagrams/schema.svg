@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480 830" width="1480" height="830">
+<rect width="1480" height="830" fill="#0B1220"/>
+<defs><linearGradient id="hd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14454A"/><stop offset="1" stop-color="#0E2A3A"/></linearGradient></defs>
+<rect x="50" y="118" width="430" height="277" rx="14" fill="#121C2E" stroke="#22304A"/>
+<path d="M50 132 a14 14 0 0 1 14 -14 h402 a14 14 0 0 1 14 14 v40 h-430 z" fill="url(#hd)"/>
+<text x="70" y="153" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="19" font-weight="700" fill="#E6EDF7">应用表</text>
+<text x="70" y="194" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="14.5" fill="#E6EDF7">包名</text>
+<text x="460" y="194" text-anchor="end" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="13" fill="#8CA0BC">TEXT</text>
+<rect x="109" y="182" width="26" height="16" rx="4" fill="#2DD4BF" opacity="0.16"/>
+<text x="122" y="193.5" text-anchor="middle" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="10.5" font-weight="700" fill="#2DD4BF">PK</text>
+<text x="70" y="221" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="14.5" fill="#E6EDF7">名称</text>
+<text x="460" y="221" text-anchor="end" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="13" fill="#8CA0BC">TEXT</text>
+<text x="70" y="248" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="14.5" fill="#E6EDF7">版本名</text>
+<text x="460" y="248" text-anchor="end" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="13" fill="#8CA0BC">TEXT</text>
+<text x="70" y="275" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="14.5" fill="#E6EDF7">系统应用</text>
+<text x="460" y="275" text-anchor="end" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="13" fill="#8CA0BC">INTEGER</text>
+<text x="70" y="302" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="14.5" fill="#E6EDF7">权限总数 / 已授予数</text>
+<text x="460" y="302" text-anchor="end" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="13" fill="#8CA0BC">INTEGER</text>
+<text x="70" y="329" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="14.5" fill="#E6EDF7">最近使用时间</text>
+<text x="460" y="329" text-anchor="end" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="13" fill="#8CA0BC">INTEGER</text>
+<text x="70" y="356" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="14.5" fill="#E6EDF7">采集时间</text>
+<text x="460" y="356" text-anchor="end" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="13" fill="#8CA0BC">INTEGER</text>
+<text x="70" y="381" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" fill="#8CA0BC">共 14 列 · 实测 379 行</text>
+<rect x="600" y="118" width="470" height="277" rx="14" fill="#121C2E" stroke="#22304A"/>
+<path d="M600 132 a14 14 0 0 1 14 -14 h442 a14 14 0 0 1 14 14 v40 h-470 z" fill="url(#hd)"/>
+<text x="620" y="153" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="19" font-weight="700" fill="#E6EDF7">权限表</text>
+<text x="620" y="194" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="14.5" fill="#E6EDF7">包名</text>
+<text x="1050" y="194" text-anchor="end" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="13" fill="#8CA0BC">TEXT</text>
+<rect x="659" y="182" width="48" height="16" rx="4" fill="#8CA0BC" opacity="0.16"/>
+<text x="683" y="193.5" text-anchor="middle" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="10.5" font-weight="700" fill="#8CA0BC">PK·FK</text>
+<text x="620" y="221" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="14.5" fill="#E6EDF7">权限名</text>
+<text x="1050" y="221" text-anchor="end" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="13" fill="#8CA0BC">TEXT</text>
+<rect x="674" y="209" width="26" height="16" rx="4" fill="#2DD4BF" opacity="0.16"/>
+<text x="686" y="220.5" text-anchor="middle" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="10.5" font-weight="700" fill="#2DD4BF">PK</text>
+<text x="620" y="248" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="14.5" fill="#E6EDF7">中文名 / 分组</text>
+<text x="1050" y="248" text-anchor="end" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="13" fill="#8CA0BC">TEXT</text>
+<text x="620" y="275" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="14.5" fill="#E6EDF7">已声明 / 已授予 / 仅前台</text>
+<text x="1050" y="275" text-anchor="end" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="13" fill="#8CA0BC">INTEGER</text>
+<text x="620" y="302" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="14.5" fill="#E6EDF7">系统固定 / 允许管控</text>
+<text x="1050" y="302" text-anchor="end" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="13" fill="#8CA0BC">INTEGER</text>
+<text x="620" y="329" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="14.5" fill="#E6EDF7">操作模式 / 操作名</text>
+<text x="1050" y="329" text-anchor="end" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="13" fill="#8CA0BC">TEXT</text>
+<text x="620" y="356" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="14.5" fill="#E6EDF7">最近使用时间</text>
+<text x="1050" y="356" text-anchor="end" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="13" fill="#8CA0BC">INTEGER</text>
+<text x="620" y="381" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" fill="#8CA0BC">联合主键 (包名, 权限名)</text>
+<rect x="50" y="500" width="560" height="304" rx="14" fill="#121C2E" stroke="#22304A"/>
+<path d="M50 514 a14 14 0 0 1 14 -14 h532 a14 14 0 0 1 14 14 v40 h-560 z" fill="url(#hd)"/>
+<text x="70" y="535" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="19" font-weight="700" fill="#E6EDF7">事件表</text>
+<text x="70" y="576" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="14.5" fill="#E6EDF7">编号</text>
+<text x="590" y="576" text-anchor="end" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="13" fill="#8CA0BC">INTEGER</text>
+<rect x="109" y="564" width="26" height="16" rx="4" fill="#2DD4BF" opacity="0.16"/>
+<text x="122" y="575.5" text-anchor="middle" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="10.5" font-weight="700" fill="#2DD4BF">PK</text>
+<text x="70" y="603" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="14.5" fill="#E6EDF7">时间</text>
+<text x="590" y="603" text-anchor="end" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="13" fill="#8CA0BC">INTEGER</text>
+<text x="70" y="630" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="14.5" fill="#E6EDF7">包名</text>
+<text x="590" y="630" text-anchor="end" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="13" fill="#8CA0BC">TEXT</text>
+<rect x="109" y="618" width="26" height="16" rx="4" fill="#F0B429" opacity="0.16"/>
+<text x="122" y="629.5" text-anchor="middle" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="10.5" font-weight="700" fill="#F0B429">FK</text>
+<text x="70" y="657" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="14.5" fill="#E6EDF7">权限名 / 权限中文</text>
+<text x="590" y="657" text-anchor="end" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="13" fill="#8CA0BC">TEXT</text>
+<text x="70" y="684" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="14.5" fill="#E6EDF7">前台 / 前后台已判定</text>
+<text x="590" y="684" text-anchor="end" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="13" fill="#8CA0BC">INTEGER</text>
+<text x="70" y="711" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="14.5" fill="#E6EDF7">结果 / 来源</text>
+<text x="590" y="711" text-anchor="end" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="13" fill="#8CA0BC">TEXT</text>
+<text x="70" y="738" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="14.5" fill="#E6EDF7">原始行</text>
+<text x="590" y="738" text-anchor="end" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="13" fill="#8CA0BC">TEXT</text>
+<text x="70" y="765" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="14.5" fill="#E6EDF7">指纹</text>
+<text x="590" y="765" text-anchor="end" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="13" fill="#8CA0BC">TEXT</text>
+<rect x="109" y="753" width="26" height="16" rx="4" fill="#F0B429" opacity="0.16"/>
+<text x="122" y="764.5" text-anchor="middle" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="10.5" font-weight="700" fill="#F0B429">UQ</text>
+<text x="70" y="790" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" fill="#8CA0BC">5 个索引 · 指纹幂等 · 实测 7,486 行</text>
+<rect x="700" y="512" width="400" height="223" rx="14" fill="#121C2E" stroke="#22304A"/>
+<path d="M700 526 a14 14 0 0 1 14 -14 h372 a14 14 0 0 1 14 14 v40 h-400 z" fill="url(#hd)"/>
+<text x="720" y="547" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="19" font-weight="700" fill="#E6EDF7">管控日志表</text>
+<text x="720" y="588" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="14.5" fill="#E6EDF7">编号</text>
+<text x="1080" y="588" text-anchor="end" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="13" fill="#8CA0BC">INTEGER</text>
+<rect x="759" y="576" width="26" height="16" rx="4" fill="#2DD4BF" opacity="0.16"/>
+<text x="772" y="587.5" text-anchor="middle" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="10.5" font-weight="700" fill="#2DD4BF">PK</text>
+<text x="720" y="615" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="14.5" fill="#E6EDF7">时间</text>
+<text x="1080" y="615" text-anchor="end" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="13" fill="#8CA0BC">INTEGER</text>
+<text x="720" y="642" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="14.5" fill="#E6EDF7">包名</text>
+<text x="1080" y="642" text-anchor="end" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="13" fill="#8CA0BC">TEXT</text>
+<rect x="759" y="630" width="26" height="16" rx="4" fill="#F0B429" opacity="0.16"/>
+<text x="772" y="641.5" text-anchor="middle" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="10.5" font-weight="700" fill="#F0B429">FK</text>
+<text x="720" y="669" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="14.5" fill="#E6EDF7">目标 / 动作</text>
+<text x="1080" y="669" text-anchor="end" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="13" fill="#8CA0BC">TEXT</text>
+<text x="720" y="696" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="14.5" fill="#E6EDF7">结果 / 说明</text>
+<text x="1080" y="696" text-anchor="end" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="13" fill="#8CA0BC">TEXT</text>
+<text x="720" y="721" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="12.5" fill="#8CA0BC">每次写入权限都留痕</text>
+<path d="M480 200 H591" fill="none" stroke="#0F9E8E" stroke-width="2" stroke-dasharray="7 6"/>
+<path d="M589 195.5 L597 200 L589 204.5 Z" fill="#0F9E8E"/>
+<circle cx="480" cy="200" r="4" fill="#2DD4BF"/>
+<text x="540.0" y="191" text-anchor="middle" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="11.5" fill="#2DD4BF">包名 1 : N</text>
+<path d="M265 395 V491" fill="none" stroke="#0F9E8E" stroke-width="2" stroke-dasharray="7 6"/>
+<path d="M260.5 489 L265 497 L269.5 489 Z" fill="#0F9E8E"/>
+<circle cx="265" cy="395" r="4" fill="#2DD4BF"/>
+<text x="275" y="447.5" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="11.5" fill="#2DD4BF">包名 1 : N</text>
+<path d="M900 395 V503" fill="none" stroke="#0F9E8E" stroke-width="2" stroke-dasharray="7 6"/>
+<path d="M895.5 501 L900 509 L904.5 501 Z" fill="#0F9E8E"/>
+<circle cx="900" cy="395" r="4" fill="#2DD4BF"/>
+<text x="910" y="453.5" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="11.5" fill="#2DD4BF">包名 1 : N</text>
+<path d="M610 640 H691" fill="none" stroke="#0F9E8E" stroke-width="2" stroke-dasharray="7 6"/>
+<path d="M689 635.5 L697 640 L689 644.5 Z" fill="#0F9E8E"/>
+<circle cx="610" cy="640" r="4" fill="#2DD4BF"/>
+<text x="655.0" y="631" text-anchor="middle" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="11.5" fill="#2DD4BF">包名</text>
+<text x="50" y="62" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="26" font-weight="700" fill="#E6EDF7">本地数据模型 · 权限鉴视.db</text>
+<text x="50" y="92" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="15" fill="#8CA0BC">4 张表全部落本地 SQLite，卸载即删；同一事件靠「指纹」唯一键去重，重复采集不会写两遍。</text>
+<rect x="700" y="762" width="26" height="16" rx="4" fill="#2DD4BF" opacity="0.16"/>
+<text x="713" y="774" text-anchor="middle" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="10.5" font-weight="700" fill="#2DD4BF">PK</text>
+<text x="736" y="774" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="13" fill="#8CA0BC">主键</text>
+<rect x="850" y="762" width="26" height="16" rx="4" fill="#F0B429" opacity="0.16"/>
+<text x="863" y="774" text-anchor="middle" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="10.5" font-weight="700" fill="#F0B429">FK</text>
+<text x="886" y="774" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="13" fill="#8CA0BC">外键</text>
+<rect x="1000" y="762" width="26" height="16" rx="4" fill="#F0B429" opacity="0.16"/>
+<text x="1013" y="774" text-anchor="middle" font-family="Cascadia Mono, Consolas, SFMono-Regular, monospace" font-size="10.5" font-weight="700" fill="#F0B429">UQ</text>
+<text x="1036" y="774" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="13" fill="#8CA0BC">唯一键</text>
+</svg>

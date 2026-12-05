@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="116" height="26" viewBox="0 0 116 26" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC','Helvetica Neue',Arial,sans-serif">
+  <rect x="0.5" y="0.5" width="115" height="25" rx="8" fill="#101B2E" stroke="#26375A"/>
+  <path d="M8,0.5 H49 V25.5 H8 A8,8 0 0 1 8,0.5 Z" fill="#F0B429" fill-opacity="0.22" stroke="#F0B429" stroke-opacity="0.45"/>
+  <text x="24.5" y="17.5" font-size="12.5" text-anchor="middle" fill="#9FB3D1">体积</text>
+  <text x="82.5" y="17.5" font-size="12.5" text-anchor="middle" fill="#F0B429" font-weight="600">5.8 MB</text>
+</svg>

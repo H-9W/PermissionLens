@@ -1,7 +1,9 @@
 package com.jianji.permissionlens.界面;
 
-import android.graphics.Color;
+import android.content.Context;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -21,8 +23,15 @@ import com.jianji.permissionlens.模型.应用信息;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
-/** 应用列表适配器。用 DiffUtil 局部刷新，滚动和筛选都不会整屏闪。 */
+/**
+ * 应用列表适配器。
+ *
+ * 1.1：差异计算挪到后台线程，主线程只做最后的局部刷新；
+ * 徽标背景只建一次，滚动时不再每个条目都新建 Drawable。
+ */
 public class 应用适配器 extends RecyclerView.Adapter<应用适配器.条目> {
 
     public interface 点击监听 {
@@ -31,6 +40,11 @@ public class 应用适配器 extends RecyclerView.Adapter<应用适配器.条目
 
     private final List<应用信息> 数据 = new ArrayList<>();
     private final 点击监听 监听;
+    private final ExecutorService 差异线程 = Executors.newSingleThreadExecutor();
+    private final Handler 主线程 = new Handler(Looper.getMainLooper());
+    private int 版本;
+    private GradientDrawable 第三方背景;
+    private GradientDrawable 系统背景;
 
     public 应用适配器(点击监听 监听) {
         this.监听 = 监听;
@@ -38,38 +52,47 @@ public class 应用适配器 extends RecyclerView.Adapter<应用适配器.条目
     }
 
     public void 提交(List<应用信息> 列表) {
-        List<应用信息> 新数据 = 列表 == null ? new ArrayList<>() : new ArrayList<>(列表);
-        DiffUtil.DiffResult 差异 = DiffUtil.calculateDiff(new DiffUtil.Callback() {
-            @Override
-            public int getOldListSize() {
-                return 数据.size();
-            }
+        final List<应用信息> 新数据 = 列表 == null ? new ArrayList<>() : new ArrayList<>(列表);
+        final List<应用信息> 旧数据 = new ArrayList<>(数据);
+        final int 本次版本 = ++版本;
+        差异线程.execute(() -> {
+            DiffUtil.DiffResult 差异 = DiffUtil.calculateDiff(new DiffUtil.Callback() {
+                @Override
+                public int getOldListSize() {
+                    return 旧数据.size();
+                }
 
-            @Override
-            public int getNewListSize() {
-                return 新数据.size();
-            }
+                @Override
+                public int getNewListSize() {
+                    return 新数据.size();
+                }
 
-            @Override
-            public boolean areItemsTheSame(int 旧位置, int 新位置) {
-                return Objects.equals(数据.get(旧位置).包名, 新数据.get(新位置).包名);
-            }
+                @Override
+                public boolean areItemsTheSame(int 旧位置, int 新位置) {
+                    return Objects.equals(旧数据.get(旧位置).包名, 新数据.get(新位置).包名);
+                }
 
-            @Override
-            public boolean areContentsTheSame(int 旧位置, int 新位置) {
-                应用信息 甲 = 数据.get(旧位置);
-                应用信息 乙 = 新数据.get(新位置);
-                return Objects.equals(甲.名称, 乙.名称)
-                        && 甲.系统应用 == 乙.系统应用
-                        && 甲.权限总数 == 乙.权限总数
-                        && 甲.已授予数 == 乙.已授予数
-                        && 甲.最近使用时间 == 乙.最近使用时间
-                        && Objects.equals(甲.最近使用摘要, 乙.最近使用摘要);
-            }
-        }, true);
-        数据.clear();
-        数据.addAll(新数据);
-        差异.dispatchUpdatesTo(this);
+                @Override
+                public boolean areContentsTheSame(int 旧位置, int 新位置) {
+                    应用信息 甲 = 旧数据.get(旧位置);
+                    应用信息 乙 = 新数据.get(新位置);
+                    return Objects.equals(甲.名称, 乙.名称)
+                            && 甲.系统应用 == 乙.系统应用
+                            && 甲.权限总数 == 乙.权限总数
+                            && 甲.已授予数 == 乙.已授予数
+                            && 甲.最近使用时间 == 乙.最近使用时间
+                            && Objects.equals(甲.最近使用摘要, 乙.最近使用摘要);
+                }
+            }, false);
+            主线程.post(() -> {
+                if (本次版本 != 版本) {
+                    return;
+                }
+                数据.clear();
+                数据.addAll(新数据);
+                差异.dispatchUpdatesTo(this);
+            });
+        });
     }
 
     public int 数量() {
@@ -96,30 +119,45 @@ public class 应用适配器 extends RecyclerView.Adapter<应用适配器.条目
         持有.包名.setText(应用.包名);
 
         StringBuilder 说明 = new StringBuilder();
-        说明.append(应用.身份文案());
+        // 「第三方 / 系统」右边已经有胶囊了，这里不再重复
         if (应用.权限总数 > 0) {
-            说明.append(" · 已授予 ").append(应用.已授予数).append("/").append(应用.权限总数).append(" 项");
+            说明.append("已授予 ").append(应用.已授予数).append("/").append(应用.权限总数).append(" 项");
         }
         if (应用.最近使用时间 > 0) {
-            说明.append(" · ").append(时间格式.相对(应用.最近使用时间)).append("用过 ")
+            if (说明.length() > 0) {
+                说明.append(" · ");
+            }
+            说明.append(时间格式.相对(应用.最近使用时间)).append("用过 ")
                     .append(应用.最近使用摘要);
         }
-        持有.说明.setText(说明.toString());
+        持有.说明.setText(说明.length() == 0 ? "还没有权限记录" : 说明.toString());
 
         图标缓存.异步取(持有.图标.getContext(), 应用.包名, 持有.图标);
 
-        GradientDrawable 背景 = new GradientDrawable();
-        背景.setCornerRadius(界面工具.转像素(持有.徽标.getContext(), 20));
-        背景.setColor(应用.系统应用 ? Color.parseColor("#E8EAF6") : Color.parseColor("#E0F2F1"));
-        持有.徽标.setBackground(背景);
+        持有.徽标.setBackground(取徽标背景(持有.徽标.getContext(), 应用.系统应用));
         持有.徽标.setText(应用.系统应用 ? "系统" : "第三方");
-        持有.徽标.setTextColor(Color.parseColor("#1F2A37"));
 
         持有.根.setOnClickListener(视图 -> {
             if (监听 != null) {
                 监听.点击(应用);
             }
         });
+    }
+
+    private GradientDrawable 取徽标背景(Context 上下文, boolean 系统应用) {
+        GradientDrawable 已有 = 系统应用 ? 系统背景 : 第三方背景;
+        if (已有 != null) {
+            return 已有;
+        }
+        GradientDrawable 背景 = new GradientDrawable();
+        背景.setCornerRadius(界面工具.转像素(上下文, 20));
+        背景.setColor(系统应用 ? 0xFFE9EDF7 : 0xFFE2F4EE);
+        if (系统应用) {
+            系统背景 = 背景;
+        } else {
+            第三方背景 = 背景;
+        }
+        return 背景;
     }
 
     @Override

@@ -1,17 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- 启动图标 -->
     <color name="ic_launcher_background">#0E4A44</color>
-    <color name="品牌色">#1F6F63</color>
-    <color name="品牌色深">#0E4A44</color>
-    <color name="强调色">#B8862B</color>
-    <color name="前后台_前台">#2E7D32</color>
-    <color name="前后台_后台">#B26A00</color>
-    <color name="结果_允许">#1B7F4B</color>
-    <color name="结果_拒绝">#B3261E</color>
-    <color name="徽标_已授予">#E3F2E7</color>
-    <color name="徽标_仅前台">#FFF3DC</color>
-    <color name="徽标_已拒绝">#FDE7E6</color>
-    <color name="徽标_未申请">#ECEFF1</color>
-    <color name="文本次级">#5F6B70</color>
-    <color name="分隔线">#1F000000</color>
+
+    <!-- 品牌色：偏青的绿，接近 ColorOS 15 的系统强调色 -->
+    <color name="品牌色">#12A17B</color>
+    <color name="品牌色深">#0B7A5D</color>
+    <color name="品牌色浅">#E4F5EE</color>
+    <color name="强调色">#E0913C</color>
+
+    <!-- 页面与卡片 -->
+    <color name="页面背景">#F4F5F7</color>
+    <color name="卡片背景">#FFFFFF</color>
+    <color name="卡片背景次">#F2F3F5</color>
+    <color name="卡片描边">#ECEEF1</color>
+    <color name="搜索框底">#FFFFFF</color>
+    <color name="搜索框边">#E7E9EC</color>
+    <color name="分隔线">#EDEFF2</color>
+    <color name="底栏背景">#FFFFFF</color>
+
+    <!-- 文字 -->
+    <color name="文本主">#0C1116</color>
+    <color name="文本次级">#5E6672</color>
+    <color name="文本弱">#8B929C</color>
+    <color name="文本反白">#FFFFFF</color>
+
+    <!-- 状态色 -->
+    <color name="状态_允许">#1E9E62</color>
+    <color name="状态_允许底">#E4F5EC</color>
+    <color name="状态_仅前台">#9A6414</color>
+    <color name="状态_仅前台底">#FDF0DC</color>
+    <color name="状态_拒绝">#C4453D</color>
+    <color name="状态_拒绝底">#FBE7E5</color>
+    <color name="状态_未申请">#5E6672</color>
+    <color name="状态_未申请底">#EFF1F4</color>
+    <color name="状态_系统固定">#3A4C86</color>
+    <color name="状态_系统固定底">#E8ECF8</color>
+
+    <color name="前后台_前台">#1E9E62</color>
+    <color name="前后台_后台">#B87413</color>
+    <color name="结果_允许">#1E9E62</color>
+    <color name="结果_拒绝">#C4453D</color>
+
+    <color name="徽标_已授予">#E4F5EC</color>
+    <color name="徽标_仅前台">#FDF0DC</color>
+    <color name="徽标_已拒绝">#FBE7E5</color>
+    <color name="徽标_未申请">#EFF1F4</color>
+
+    <color name="导航未选中">#8B929C</color>
 </resources>

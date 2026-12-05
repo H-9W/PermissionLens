@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="页边距">20dp</dimen>
+    <dimen name="卡片圆角">24dp</dimen>
+    <dimen name="列表项圆角">18dp</dimen>
+    <dimen name="卡片间距">10dp</dimen>
+    <dimen name="卡片内边距">18dp</dimen>
+    <dimen name="大标题字号">30sp</dimen>
+</resources>

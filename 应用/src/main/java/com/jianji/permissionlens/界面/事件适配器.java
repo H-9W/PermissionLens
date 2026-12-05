@@ -64,10 +64,11 @@ public class 事件适配器 extends RecyclerView.Adapter<事件适配器.条目
         notifyItemRangeInserted(0, 列表.size());
         int 超出 = 数据.size() - 上限;
         if (超出 > 0) {
+            int 起点 = 数据.size() - 超出;
             for (int 序号 = 0; 序号 < 超出; 序号++) {
                 数据.remove(数据.size() - 1);
             }
-            notifyItemRangeRemoved(数据.size(), 超出);
+            notifyItemRangeRemoved(起点, 超出);
         }
     }
 

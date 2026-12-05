@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/expand_text"
+    style="@style/样式_列表项"
+    android:layout_width="match_parent"
+    android:layout_height="46dp"
+    android:layout_marginTop="2dp"
+    android:layout_marginBottom="4dp"
+    android:gravity="center"
+    android:text="显示全部权限"
+    android:textColor="@color/品牌色"
+    android:textSize="12.5sp"
+    android:textStyle="bold" />

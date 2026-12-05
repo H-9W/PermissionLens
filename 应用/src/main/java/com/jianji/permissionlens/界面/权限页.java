@@ -40,6 +40,8 @@ public class 权限页 extends Fragment implements 轻事件总线.监听器, �
     private long 上次采集完成时刻;
     private long 上次采集用时;
     private ExecutorService 后台;
+    private final List<权限汇总> 最近结果 = new ArrayList<>();
+    private int 当前排序;
 
     @Nullable
     @Override
@@ -60,8 +62,47 @@ public class 权限页 extends Fragment implements 轻事件总线.监听器, �
         this.列表 = 列表;
         副标题 = 视图.findViewById(R.id.perms_subtitle);
         空状态 = 视图.findViewById(R.id.perms_empty);
+        初始化排序(视图.findViewById(R.id.perms_chips));
         轻事件总线.订阅(this);
         刷新();
+    }
+
+    /** 排序只改顺序、不重查数据库：点一下立刻生效。 */
+    private void 初始化排序(com.google.android.material.chip.ChipGroup 组) {
+        if (组 == null) {
+            return;
+        }
+        String[] 名称 = {"按次数", "最近使用", "名称"};
+        for (int 序号 = 0; 序号 < 名称.length; 序号++) {
+            final int 索引 = 序号;
+            com.google.android.material.chip.Chip 芯片 =
+                    com.jianji.permissionlens.工具.芯片工具.建(requireContext(), 名称[序号]);
+            芯片.setChecked(序号 == 0);
+            芯片.setOnClickListener(视图 -> {
+                当前排序 = 索引;
+                com.jianji.permissionlens.工具.芯片工具.设选中(组, 索引);
+                提交排序结果();
+            });
+            组.addView(芯片);
+        }
+        com.jianji.permissionlens.工具.芯片工具.设选中(组, 0);
+    }
+
+    private void 提交排序结果() {
+        List<权限汇总> 排序后 = new ArrayList<>(最近结果);
+        排序后.sort((甲, 乙) -> {
+            if (当前排序 == 1) {
+                return Long.compare(乙.最近时间, 甲.最近时间);
+            }
+            if (当前排序 == 2) {
+                String 甲名 = 甲.中文名 == null ? "" : 甲.中文名;
+                String 乙名 = 乙.中文名 == null ? "" : 乙.中文名;
+                return 甲名.compareTo(乙名);
+            }
+            return Integer.compare(乙.总次数, 甲.总次数);
+        });
+        适配器.提交(排序后);
+        空状态.setVisibility(排序后.isEmpty() ? View.VISIBLE : View.GONE);
     }
 
     private void 刷新() {
@@ -88,8 +129,9 @@ public class 权限页 extends Fragment implements 轻事件总线.监听器, �
                 return;
             }
             requireActivity().runOnUiThread(() -> {
-                适配器.提交(结果);
-                空状态.setVisibility(结果.isEmpty() ? View.VISIBLE : View.GONE);
+                最近结果.clear();
+                最近结果.addAll(结果);
+                提交排序结果();
                 副标题.setText(结果.isEmpty()
                         ? "按权限查看谁在用、用了多少次"
                         : ("按权限汇总 · 共 " + 结果.size() + " 项 · " + 更新时间文案()));

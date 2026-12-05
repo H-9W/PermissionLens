@@ -1,13 +1,98 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <style name="主题_权限鉴视" parent="Theme.Material3.DayNight.NoActionBar">
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <style name="主题_权限鉴视" parent="Theme.Material3.Light.NoActionBar">
         <item name="colorPrimary">@color/品牌色</item>
         <item name="colorOnPrimary">#FFFFFF</item>
-        <item name="colorPrimaryContainer">@color/品牌色深</item>
+        <item name="colorPrimaryContainer">@color/品牌色浅</item>
+        <item name="colorOnPrimaryContainer">@color/品牌色深</item>
+        <item name="colorSecondary">@color/品牌色</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="colorSecondaryContainer">@color/品牌色浅</item>
+        <item name="colorOnSecondaryContainer">@color/品牌色深</item>
+        <item name="colorTertiary">@color/品牌色</item>
+        <item name="colorSurface">@color/卡片背景</item>
+        <item name="colorOnSurface">@color/文本主</item>
+        <item name="colorSurfaceVariant">@color/卡片背景次</item>
+        <item name="colorOnSurfaceVariant">@color/文本次级</item>
+        <item name="colorOutline">@color/卡片描边</item>
+        <item name="colorOutlineVariant">@color/分隔线</item>
+        <item name="colorError">@color/状态_拒绝</item>
+        <item name="android:colorBackground">@color/页面背景</item>
+        <item name="android:windowBackground">@color/页面背景</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:windowLightStatusBar">?attr/isLightTheme</item>
-        <item name="android:windowLightNavigationBar">?attr/isLightTheme</item>
-        <item name="android:windowBackground">?attr/colorSurface</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
+    </style>
+
+    <!-- 页面大标题：ColorOS 那种又大又紧的字 -->
+    <style name="文本_大标题">
+        <item name="android:textSize">30sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/文本主</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="文本_卡片标题">
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/文本主</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <style name="文本_正文">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/文本主</item>
+    </style>
+
+    <style name="文本_次要">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/文本次级</item>
+    </style>
+
+    <style name="文本_弱">
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">@color/文本弱</item>
+    </style>
+
+    <!-- 列表：白底大圆角，按下有水波纹，不带阴影 -->
+    <style name="样式_卡片">
+        <item name="android:background">@drawable/bg_card</item>
+    </style>
+
+    <style name="样式_列表项">
+        <item name="android:background">@drawable/bg_row</item>
+        <item name="android:foreground">?attr/selectableItemBackground</item>
+    </style>
+
+    <style name="样式_胶囊标签">
+        <item name="android:background">@drawable/bg_pill</item>
+        <item name="android:paddingStart">9dp</item>
+        <item name="android:paddingEnd">9dp</item>
+        <item name="android:paddingTop">3dp</item>
+        <item name="android:paddingBottom">3dp</item>
+        <item name="android:textSize">10sp</item>
+        <item name="android:textColor">@color/文本次级</item>
+    </style>
+
+    <style name="样式_筛选芯片" parent="Widget.Material3.Chip.Filter">
+        <item name="chipBackgroundColor">@color/chip_bg</item>
+        <item name="android:textColor">@color/chip_text</item>
+        <item name="android:textSize">13sp</item>
+        <item name="chipMinHeight">34dp</item>
+        <item name="chipStrokeWidth">0dp</item>
+        <item name="chipCornerRadius">100dp</item>
+        <item name="ensureMinTouchTargetSize">false</item>
+        <item name="checkedIconVisible">false</item>
+    </style>
+
+    <style name="样式_底栏指示器" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/品牌色浅</item>
+        <item name="android:width">52dp</item>
+        <item name="android:height">30dp</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Material3.Corner.Full</item>
     </style>
 </resources>

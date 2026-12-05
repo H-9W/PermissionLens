@@ -3,55 +3,64 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/colorSurface"
+    android:background="@color/页面背景"
     android:orientation="vertical"
-    android:paddingStart="20dp"
-    android:paddingEnd="20dp"
-    android:paddingTop="16dp">
+    android:paddingStart="@dimen/页边距"
+    android:paddingEnd="@dimen/页边距"
+    android:paddingTop="14dp">
 
     <TextView
+        style="@style/文本_大标题"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="应用"
-        android:textColor="?attr/colorOnSurface"
-        android:textSize="28sp"
-        android:textStyle="bold" />
+        android:text="应用" />
 
     <TextView
         android:id="@+id/apps_subtitle"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:text="正在读取应用清单…"
-        android:textColor="?attr/colorOnSurfaceVariant"
-        android:textSize="13sp" />
-
-    <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/apps_search_box"
-        style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
-        android:hint="搜索应用名或包名"
-        app:boxCornerRadiusBottomEnd="28dp"
-        app:boxCornerRadiusBottomStart="28dp"
-        app:boxCornerRadiusTopEnd="28dp"
-        app:boxCornerRadiusTopStart="28dp"
-        app:startIconDrawable="@drawable/ic_search">
+        android:layout_marginTop="6dp"
+        android:lineSpacingExtra="2dp"
+        android:text="正在读取应用清单…"
+        android:textColor="@color/文本次级"
+        android:textSize="12.5sp" />
 
-        <com.google.android.material.textfield.TextInputEditText
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="14dp"
+        android:background="@drawable/bg_search">
+
+        <ImageView
+            android:layout_width="19dp"
+            android:layout_height="19dp"
+            android:layout_gravity="start|center_vertical"
+            android:layout_marginStart="17dp"
+            android:contentDescription="搜索"
+            android:src="@drawable/ic_search"
+            app:tint="@color/文本弱" />
+
+        <EditText
             android:id="@+id/apps_search"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
+            android:background="@null"
+            android:hint="搜索应用名或包名"
             android:imeOptions="actionSearch"
             android:inputType="text"
-            android:maxLines="1" />
-    </com.google.android.material.textfield.TextInputLayout>
+            android:maxLines="1"
+            android:paddingStart="46dp"
+            android:paddingEnd="18dp"
+            android:textColor="@color/文本主"
+            android:textColorHint="@color/文本弱"
+            android:textSize="14sp" />
+    </FrameLayout>
 
     <HorizontalScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
+        android:clipToPadding="false"
         android:scrollbars="none">
 
         <com.google.android.material.chip.ChipGroup
@@ -66,7 +75,7 @@
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="10dp"
         android:layout_weight="1">
 
         <androidx.recyclerview.widget.RecyclerView
@@ -74,7 +83,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
-            android:paddingBottom="12dp" />
+            android:paddingBottom="14dp" />
 
         <TextView
             android:id="@+id/apps_empty"
@@ -82,16 +91,17 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:gravity="center"
-            android:lineSpacingExtra="4dp"
+            android:lineSpacingExtra="5dp"
             android:text="还没有应用数据\n到「设置」里授权 Root 或 Shizuku 后会自动读取"
-            android:textColor="?attr/colorOnSurfaceVariant"
+            android:textColor="@color/文本次级"
             android:textSize="14sp"
             android:visibility="gone" />
 
         <ProgressBar
             android:id="@+id/apps_loading"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center" />
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_gravity="center"
+            android:indeterminateTint="@color/品牌色" />
     </FrameLayout>
 </LinearLayout>

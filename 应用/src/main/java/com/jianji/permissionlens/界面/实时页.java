@@ -51,6 +51,7 @@ public class 实时页 extends Fragment implements 轻事件总线.监听器, �
     private TextView 空状态;
     private TextView 后台标题;
     private TextView 后台说明;
+    private TextView 新记录徽标;
     private com.jianji.permissionlens.采集.后台运行读取器.结果 后台结果;
     private MaterialButton 暂停按钮;
     private boolean 已暂停;
@@ -61,6 +62,9 @@ public class 实时页 extends Fragment implements 轻事件总线.监听器, �
     private long 上次加载时间;
     private long 上次采集完成时刻;
     private long 上次采集用时;
+    private final List<权限事件> 待插入 = new ArrayList<>();
+    private String 上次状态文本 = "";
+    private boolean 用户已下滑;
 
     @Nullable
     @Override
@@ -87,10 +91,36 @@ public class 实时页 extends Fragment implements 轻事件总线.监听器, �
         // 固定高度 + 关条目动画：新记录直接出现，不会逐条弹动导致卡顿
         列表.setHasFixedSize(true);
         列表.setItemAnimator(null);
+        // 只有用户自己往下翻过，才把新记录攒起来；停在顶部时直接插入，
+        // 这样刚进页面永远不会冒出「有新记录」挡住第一行。
+        列表.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrolled(RecyclerView 视图, int 横, int 纵) {
+                RecyclerView.LayoutManager 管理器 = 视图.getLayoutManager();
+                if (!(管理器 instanceof LinearLayoutManager)) {
+                    return;
+                }
+                boolean 下滑 = ((LinearLayoutManager) 管理器)
+                        .findFirstVisibleItemPosition() > 0;
+                用户已下滑 = 下滑;
+                if (!下滑 && !待插入.isEmpty()) {
+                    刷新待插入();
+                }
+            }
+        });
         this.列表 = 列表;
 
         状态文本 = 视图.findViewById(R.id.live_status);
         空状态 = 视图.findViewById(R.id.live_empty);
+        新记录徽标 = 视图.findViewById(R.id.live_new_badge);
+        if (新记录徽标 != null) {
+            新记录徽标.setOnClickListener(视图对象 -> {
+                if (列表 != null) {
+                    列表.scrollToPosition(0);
+                }
+                刷新待插入();
+            });
+        }
         暂停按钮 = 视图.findViewById(R.id.live_toggle);
         暂停按钮.setOnClickListener(视图对象 -> {
             if (!监控服务.是否运行中()) {
@@ -133,20 +163,17 @@ public class 实时页 extends Fragment implements 轻事件总线.监听器, �
         String[] 名称 = {"全部", "前台", "后台", "被拒绝", "含噪音"};
         for (int 序号 = 0; 序号 < 名称.length; 序号++) {
             final int 索引 = 序号;
-            Chip 芯片 = new Chip(requireContext());
-            芯片.setText(名称[序号]);
-            芯片.setCheckable(true);
+            Chip 芯片 = com.jianji.permissionlens.工具.芯片工具.建(requireContext(), 名称[序号]);
             芯片.setChecked(序号 == 0);
             芯片.setOnClickListener(视图 -> {
-                if (!芯片.isChecked()) {
-                    芯片.setChecked(true);
-                }
                 当前筛选 = 索引;
+                com.jianji.permissionlens.工具.芯片工具.设选中(组, 索引);
                 适配器.提交(过滤(缓存事件));
                 更新空状态();
             });
             组.addView(芯片);
         }
+        com.jianji.permissionlens.工具.芯片工具.设选中(组, 0);
     }
 
     private void 加载历史() {
@@ -154,6 +181,9 @@ public class 实时页 extends Fragment implements 轻事件总线.监听器, �
             return;
         }
         加载中 = true;
+        // 重新读库会把这些记录一起读回来，先清掉待插入，避免同一条出现两次
+        待插入.clear();
+        更新新记录徽标();
         上次加载时间 = System.currentTimeMillis();
         后台.execute(() -> {
             List<权限事件> 列表;
@@ -181,6 +211,9 @@ public class 实时页 extends Fragment implements 轻事件总线.监听器, �
                     已见指纹.add(事件.指纹());
                 }
                 已加载 = true;
+                待插入.clear();
+                用户已下滑 = false;
+                更新新记录徽标();
                 适配器.设置名称表(名称表);
                 适配器.提交(过滤(缓存事件));
                 更新空状态();
@@ -239,8 +272,12 @@ public class 实时页 extends Fragment implements 轻事件总线.监听器, �
                 ? " · 更新于 " + new java.text.SimpleDateFormat("HH:mm:ss",
                 java.util.Locale.US).format(new java.util.Date(上次采集完成时刻))
                 : "";
-        状态文本.setText(通道 + " · " + 状态 + 时间 + (已暂停 ? " · 已暂停" : "")
-                + " · " + 缓存事件.size() + " 条");
+        String 全文 = 通道 + " · " + 状态 + 时间 + (已暂停 ? " · 已暂停" : "")
+                + " · " + 缓存事件.size() + " 条";
+        if (!全文.equals(上次状态文本)) {
+            上次状态文本 = 全文;
+            状态文本.setText(全文);
+        }
         if (暂停按钮 != null) {
             暂停按钮.setText(运行 ? (已暂停 ? "继续" : "暂停") : "开始监控");
         }
@@ -280,41 +317,8 @@ public class 实时页 extends Fragment implements 轻事件总线.监听器, �
         if (!isAdded()) {
             return;
         }
-        if (后台结果 == null) {
-            工具提示("还在读取，稍等一下就有了");
-            return;
-        }
-        StringBuilder 内容 = new StringBuilder();
-        if (后台结果.第三方.isEmpty()) {
-            内容.append("第三方应用：没有在后台运行的\n");
-        } else {
-            内容.append("第三方应用（").append(后台结果.第三方数量()).append(" 个）：\n");
-            for (com.jianji.permissionlens.采集.后台运行读取器.应用进程 应用
-                    : 后台结果.第三方) {
-                内容.append("· ").append(应用.名称);
-                if (应用.进程数 > 1) {
-                    内容.append("（").append(应用.进程数).append(" 个进程）");
-                }
-                内容.append("\n");
-            }
-        }
-        内容.append("\n系统应用（").append(后台结果.系统数量()).append(" 个）");
-        if (!后台结果.系统.isEmpty()) {
-            内容.append("：\n");
-            for (int 序号 = 0; 序号 < Math.min(12, 后台结果.系统.size()); 序号++) {
-                内容.append("· ").append(后台结果.系统.get(序号).名称).append("\n");
-            }
-            if (后台结果.系统.size() > 12) {
-                内容.append("· 其余 ").append(后台结果.系统.size() - 12).append(" 个省略\n");
-            }
-        }
-        内容.append("\n这一项统计的是“进程还活着”，不是“用过权限”。")
-                .append("你正在用的应用和本应用不算在后台里。");
-        new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
-                .setTitle("后台运行情况")
-                .setMessage(内容.toString().trim())
-                .setPositiveButton("知道了", null)
-                .show();
+        // 不再用弹窗：弹窗盖住列表、内容又长，改成独立的二级页面
+        startActivity(new android.content.Intent(requireContext(), 后台运行页.class));
     }
 
     @Override
@@ -326,6 +330,7 @@ public class 实时页 extends Fragment implements 轻事件总线.监听器, �
         if (需要加载) {
             加载历史();
         }
+        刷新待插入();
     }
 
     @Override
@@ -373,7 +378,41 @@ public class 实时页 extends Fragment implements 轻事件总线.监听器, �
         while (缓存事件.size() > 400) {
             缓存事件.remove(缓存事件.size() - 1);
         }
+        // 用户正在翻旧记录时才攒着，顶部出现一条提示，免得每来一条就把位置顶下去。
+        if (用户已下滑) {
+            待插入.addAll(0, 待展示);
+            while (待插入.size() > 100) {
+                待插入.remove(待插入.size() - 1);
+            }
+            更新新记录徽标();
+            刷新状态();
+            return;
+        }
         适配器.头部插入(待展示);
+        更新空状态();
+        刷新状态();
+    }
+
+    private void 更新新记录徽标() {
+        if (新记录徽标 == null) {
+            return;
+        }
+        if (待插入.isEmpty()) {
+            新记录徽标.setVisibility(View.GONE);
+        } else {
+            新记录徽标.setText("有 " + 待插入.size() + " 条新记录，点这里查看");
+            新记录徽标.setVisibility(View.VISIBLE);
+        }
+    }
+
+    private void 刷新待插入() {
+        if (待插入.isEmpty() || 适配器 == null) {
+            更新新记录徽标();
+            return;
+        }
+        适配器.头部插入(new ArrayList<>(待插入));
+        待插入.clear();
+        更新新记录徽标();
         更新空状态();
         刷新状态();
     }
@@ -384,6 +423,7 @@ public class 实时页 extends Fragment implements 轻事件总线.监听器, �
         if (!已加载 || System.currentTimeMillis() - 上次加载时间 > 1000) {
             加载历史();
         }
+        刷新待插入();
     }
 
     @Override

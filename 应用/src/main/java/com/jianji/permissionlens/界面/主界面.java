@@ -3,17 +3,19 @@ package com.jianji.permissionlens.界面;
 import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.graphics.Typeface;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
 
-import com.google.android.material.bottomnavigation.BottomNavigationView;
-import com.google.android.material.color.DynamicColors;
 import com.jianji.permissionlens.R;
 import com.jianji.permissionlens.工具.偏好;
 import com.jianji.permissionlens.工具.界面工具;
@@ -23,18 +25,31 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * 主界面：Material 3 四页签容器。
+ * 主界面：四个页签的容器。
  *
- * 页面首次进入时才创建，之后切换用 show/hide 复用已有视图，不再每次重建布局、
- * 重查数据库。切换用同步提交（commitNow），并强制统一可见性，
- * 保证任何时刻只有一个页面在显示，不会出现两个页面叠在一起。
+ * 底栏是自绘的：图标下面紧挨着文字，选中时只给图标垫一层浅绿胶囊。
+ * 没有用 BottomNavigationView，是因为它自带的指示器会把图标和文字顶得很开。
  */
 public class 主界面 extends AppCompatActivity {
 
+    private static final int 页_应用 = 1;
+    private static final int 页_实时 = 2;
+    private static final int 页_权限 = 3;
+    private static final int 页_设置 = 4;
+
     private final Map<Integer, Fragment> 页面缓存 = new LinkedHashMap<>();
     private Fragment 当前页面;
-    private BottomNavigationView 底栏;
-    private int 当前编号 = View.NO_ID;
+    private View 底栏;
+    private int 当前编号;
+
+    private final int[] 页签编号 = {页_应用, 页_实时, 页_权限, 页_设置};
+    private final int[] 页签容器 = {R.id.tab_apps, R.id.tab_live, R.id.tab_perms, R.id.tab_settings};
+    private final int[] 页签图标框 = {R.id.tab_apps_box, R.id.tab_live_box,
+            R.id.tab_perms_box, R.id.tab_settings_box};
+    private final int[] 页签图标 = {R.id.tab_apps_icon, R.id.tab_live_icon,
+            R.id.tab_perms_icon, R.id.tab_settings_icon};
+    private final int[] 页签文字 = {R.id.tab_apps_text, R.id.tab_live_text,
+            R.id.tab_perms_text, R.id.tab_settings_text};
 
     /** 页面可实现该接口，在被切换显示出来时收到一次回调。 */
     public interface 可回到顶部 {
@@ -49,50 +64,76 @@ public class 主界面 extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle 状态) {
         super.onCreate(状态);
-        DynamicColors.applyToActivityIfAvailable(this);
+        // 不跟随系统取色：这一版的绿色是设计的一部分，不能被壁纸颜色改掉
         界面工具.开启沉浸式(this);
         setContentView(R.layout.activity_main);
 
         底栏 = findViewById(R.id.bottom_nav);
-        底栏.setItemHorizontalTranslationEnabled(false);
 
-        // 只让内容区让出状态栏，底部导航自己让出手势条，避免两层 padding 叠加
+        // 只让内容区让出状态栏，底栏自己让出手势条，避免两层 padding 叠加
         View 页面容器 = findViewById(R.id.page_container);
         界面工具.留出系统栏(页面容器, true, false, 0);
         界面工具.留出系统栏(底栏, false, true, 界面工具.转像素(this, 4));
 
         // 系统重建界面时会自动把上次的页面加回来，先接管它们，避免再建一份导致两页重叠
         接管已恢复页面();
+        初始化页签();
 
-        底栏.setOnItemSelectedListener(项 -> {
-            显示页面(项.getItemId());
-            return true;
-        });
-        底栏.setOnItemReselectedListener(项 -> {
-            Fragment 页面 = 页面缓存.get(项.getItemId());
-            if (页面 instanceof 可回到顶部) {
-                ((可回到顶部) 页面).回到顶部();
-            }
-        });
-
-        int 初始页面 = 当前编号 != View.NO_ID ? 当前编号 : R.id.nav_apps;
+        int 初始页面 = 当前编号 != 0 ? 当前编号 : 页_应用;
         Intent 意图 = getIntent();
-        if (意图 != null && "实时".equals(意图.getStringExtra("页面"))) {
-            初始页面 = R.id.nav_live;
+        if (意图 != null) {
+            String 指定 = 意图.getStringExtra("页面");
+            if ("实时".equals(指定)) {
+                初始页面 = 页_实时;
+            } else if ("权限".equals(指定)) {
+                初始页面 = 页_权限;
+            } else if ("设置".equals(指定)) {
+                初始页面 = 页_设置;
+            } else if ("应用".equals(指定)) {
+                初始页面 = 页_应用;
+            }
         }
-        if (当前编号 != 初始页面) {
-            底栏.setSelectedItemId(初始页面);
+        选中(初始页面);
+        if (当前页面 == null || 当前编号 != 初始页面) {
             显示页面(初始页面);
         } else {
-            // 已经恢复出上次的页面：只做一次可见性校正，不再重建
-            Fragment 目标 = 页面缓存.get(当前编号);
-            if (目标 != null) {
-                当前页面 = 目标;
-                统一可见性(目标);
-            }
+            统一可见性(当前页面);
         }
         申请通知权限();
         恢复监控();
+    }
+
+    private void 初始化页签() {
+        for (int 序号 = 0; 序号 < 页签编号.length; 序号++) {
+            final int 编号 = 页签编号[序号];
+            findViewById(页签容器[序号]).setOnClickListener(视图 -> {
+                if (编号 == 当前编号) {
+                    Fragment 页面 = 页面缓存.get(编号);
+                    if (页面 instanceof 可回到顶部) {
+                        ((可回到顶部) 页面).回到顶部();
+                    }
+                    return;
+                }
+                选中(编号);
+                显示页面(编号);
+            });
+        }
+    }
+
+    /** 只改底栏本身：选中项图标变绿、垫胶囊、文字加粗，其余恢复灰色。 */
+    private void 选中(int 编号) {
+        int 选中色 = getColor(R.color.品牌色);
+        int 普通色 = getColor(R.color.导航未选中);
+        for (int 序号 = 0; 序号 < 页签编号.length; 序号++) {
+            boolean 选中 = 页签编号[序号] == 编号;
+            FrameLayout 框 = findViewById(页签图标框[序号]);
+            框.setBackgroundResource(选中 ? R.drawable.bg_nav_pill : 0);
+            ImageView 图标 = findViewById(页签图标[序号]);
+            图标.setColorFilter(选中 ? 选中色 : 普通色);
+            TextView 文字 = findViewById(页签文字[序号]);
+            文字.setTextColor(选中 ? 选中色 : 普通色);
+            文字.setTypeface(Typeface.DEFAULT, 选中 ? Typeface.BOLD : Typeface.NORMAL);
+        }
     }
 
     /** 上次开着监控/悬浮窗，更新或重启后自动把服务拉回来，别让开关显示开着却什么都不动。 */
@@ -120,21 +161,24 @@ public class 主界面 extends AppCompatActivity {
             } catch (NumberFormatException 忽略) {
                 continue;
             }
+            if (编号 < 页_应用 || 编号 > 页_设置) {
+                continue;
+            }
             页面缓存.put(编号, 页面);
-            if (当前编号 == View.NO_ID || 页面.isVisible()) {
+            if (当前编号 == 0 || 页面.isVisible()) {
                 当前编号 = 编号;
             }
         }
     }
 
     private Fragment 创建页面(int 编号) {
-        if (编号 == R.id.nav_live) {
+        if (编号 == 页_实时) {
             return new 实时页();
         }
-        if (编号 == R.id.nav_perms) {
+        if (编号 == 页_权限) {
             return new 权限页();
         }
-        if (编号 == R.id.nav_settings) {
+        if (编号 == 页_设置) {
             return new 设置页();
         }
         return new 应用页();
@@ -191,8 +235,9 @@ public class 主界面 extends AppCompatActivity {
     @Override
     public void onBackPressed() {
         // 非首页时，返回键回首页，而不是直接退出
-        if (当前编号 != R.id.nav_apps && 当前编号 != View.NO_ID) {
-            底栏.setSelectedItemId(R.id.nav_apps);
+        if (当前编号 != 页_应用 && 当前编号 != 0) {
+            选中(页_应用);
+            显示页面(页_应用);
             return;
         }
         super.onBackPressed();
@@ -201,9 +246,23 @@ public class 主界面 extends AppCompatActivity {
     @Override
     protected void onNewIntent(Intent 意图) {
         super.onNewIntent(意图);
-        if (意图 != null && "实时".equals(意图.getStringExtra("页面"))) {
-            底栏.setSelectedItemId(R.id.nav_live);
-            显示页面(R.id.nav_live);
+        if (意图 == null) {
+            return;
+        }
+        String 指定 = 意图.getStringExtra("页面");
+        int 编号 = 0;
+        if ("实时".equals(指定)) {
+            编号 = 页_实时;
+        } else if ("权限".equals(指定)) {
+            编号 = 页_权限;
+        } else if ("设置".equals(指定)) {
+            编号 = 页_设置;
+        } else if ("应用".equals(指定)) {
+            编号 = 页_应用;
+        }
+        if (编号 != 0) {
+            选中(编号);
+            显示页面(编号);
         }
     }
 

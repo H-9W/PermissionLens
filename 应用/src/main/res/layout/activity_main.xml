@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/main_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/colorSurface"
+    android:background="@color/页面背景"
     android:orientation="vertical">
 
     <FrameLayout
@@ -13,11 +12,170 @@
         android:layout_height="0dp"
         android:layout_weight="1" />
 
-    <com.google.android.material.bottomnavigation.BottomNavigationView
+    <!-- 自绘底栏：图标和文字紧挨着，选中时只给图标垫一层浅绿胶囊 -->
+    <LinearLayout
         android:id="@+id/bottom_nav"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?attr/colorSurface"
-        app:labelVisibilityMode="labeled"
-        app:menu="@menu/menu_bottom" />
+        android:background="@drawable/bg_bottom_bar"
+        android:orientation="horizontal"
+        android:paddingTop="5dp"
+        android:paddingBottom="3dp">
+
+        <LinearLayout
+            android:id="@+id/tab_apps"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingTop="3dp"
+            android:paddingBottom="3dp">
+
+            <FrameLayout
+                android:id="@+id/tab_apps_box"
+                android:layout_width="46dp"
+                android:layout_height="28dp">
+
+                <ImageView
+                    android:id="@+id/tab_apps_icon"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="应用"
+                    android:src="@drawable/ic_apps"
+                    android:tint="@color/导航未选中" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/tab_apps_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:includeFontPadding="false"
+                android:text="应用"
+                android:textColor="@color/导航未选中"
+                android:textSize="10.5sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/tab_live"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingTop="3dp"
+            android:paddingBottom="3dp">
+
+            <FrameLayout
+                android:id="@+id/tab_live_box"
+                android:layout_width="46dp"
+                android:layout_height="28dp">
+
+                <ImageView
+                    android:id="@+id/tab_live_icon"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="实时"
+                    android:src="@drawable/ic_live"
+                    android:tint="@color/导航未选中" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/tab_live_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:includeFontPadding="false"
+                android:text="实时"
+                android:textColor="@color/导航未选中"
+                android:textSize="10.5sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/tab_perms"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingTop="3dp"
+            android:paddingBottom="3dp">
+
+            <FrameLayout
+                android:id="@+id/tab_perms_box"
+                android:layout_width="46dp"
+                android:layout_height="28dp">
+
+                <ImageView
+                    android:id="@+id/tab_perms_icon"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="权限"
+                    android:src="@drawable/ic_perms"
+                    android:tint="@color/导航未选中" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/tab_perms_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:includeFontPadding="false"
+                android:text="权限"
+                android:textColor="@color/导航未选中"
+                android:textSize="10.5sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/tab_settings"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingTop="3dp"
+            android:paddingBottom="3dp">
+
+            <FrameLayout
+                android:id="@+id/tab_settings_box"
+                android:layout_width="46dp"
+                android:layout_height="28dp">
+
+                <ImageView
+                    android:id="@+id/tab_settings_icon"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="设置"
+                    android:src="@drawable/ic_settings"
+                    android:tint="@color/导航未选中" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/tab_settings_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:includeFontPadding="false"
+                android:text="设置"
+                android:textColor="@color/导航未选中"
+                android:textSize="10.5sp" />
+        </LinearLayout>
+    </LinearLayout>
 </LinearLayout>

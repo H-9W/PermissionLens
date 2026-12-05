@@ -49,6 +49,9 @@ public class 实时页 extends Fragment implements 轻事件总线.监听器, �
 
     private TextView 状态文本;
     private TextView 空状态;
+    private TextView 后台标题;
+    private TextView 后台说明;
+    private com.jianji.permissionlens.采集.后台运行读取器.结果 后台结果;
     private MaterialButton 暂停按钮;
     private boolean 已暂停;
     private int 当前筛选;
@@ -56,6 +59,8 @@ public class 实时页 extends Fragment implements 轻事件总线.监听器, �
     private boolean 已加载;
     private boolean 加载中;
     private long 上次加载时间;
+    private long 上次采集完成时刻;
+    private long 上次采集用时;
 
     @Nullable
     @Override
@@ -112,6 +117,14 @@ public class 实时页 extends Fragment implements 轻事件总线.监听器, �
         });
 
         初始化筛选(视图.findViewById(R.id.live_chips));
+        后台标题 = 视图.findViewById(R.id.live_bg_title);
+        后台说明 = 视图.findViewById(R.id.live_bg_detail);
+        View 后台卡片 = 视图.findViewById(R.id.live_bg_card);
+        if (后台卡片 != null) {
+            后台卡片.setOnClickListener(视图对象 -> 显示后台明细());
+        }
+        // 刚打开页面时，先用上一轮的结果把卡片填上，不用等下一轮采集
+        显示后台(com.jianji.permissionlens.采集.后台运行读取器.最近结果());
         轻事件总线.订阅(this);
         加载历史();
     }
@@ -214,8 +227,19 @@ public class 实时页 extends Fragment implements 轻事件总线.监听器, �
         }
         boolean 运行 = 监控服务.是否运行中();
         String 通道 = 通道网关.状态文本();
-        String 状态 = 运行 ? "监控中 · 每 " + 偏好.刷新间隔() + " 秒刷新" : "未开始监控";
-        状态文本.setText(通道 + " · " + 状态 + (已暂停 ? " · 已暂停" : "")
+        long 设定 = Math.max(1000L, 偏好.刷新间隔() * 1000L);
+        String 节奏 = "每 " + 偏好.刷新间隔() + " 秒刷新";
+        if (上次采集用时 > 设定 + 200L) {
+            // 读系统记录本身要花时间时，如实说出来，不假装是 1 秒
+            节奏 += "（一轮约 " + String.format(java.util.Locale.US, "%.0f",
+                    上次采集用时 / 1000.0) + " 秒）";
+        }
+        String 状态 = 运行 ? "监控中 · " + 节奏 : "未开始监控";
+        String 时间 = 上次采集完成时刻 > 0
+                ? " · 更新于 " + new java.text.SimpleDateFormat("HH:mm:ss",
+                java.util.Locale.US).format(new java.util.Date(上次采集完成时刻))
+                : "";
+        状态文本.setText(通道 + " · " + 状态 + 时间 + (已暂停 ? " · 已暂停" : "")
                 + " · " + 缓存事件.size() + " 条");
         if (暂停按钮 != null) {
             暂停按钮.setText(运行 ? (已暂停 ? "继续" : "暂停") : "开始监控");
@@ -227,13 +251,78 @@ public class 实时页 extends Fragment implements 轻事件总线.监听器, �
         }
     }
 
+    /** 后台运行卡片：一眼看到“还有谁在后台活着”，点开看全部。 */
+    private void 显示后台(com.jianji.permissionlens.采集.后台运行读取器.结果 结果) {
+        if (结果 == null || 后台标题 == null) {
+            return;
+        }
+        后台结果 = 结果;
+        后台标题.setText("后台运行 · 第三方 " + 结果.第三方数量()
+                + " 个 / 系统 " + 结果.系统数量() + " 个");
+        if (结果.第三方.isEmpty()) {
+            后台说明.setText("现在没有第三方应用在后台运行，点开看系统应用");
+            return;
+        }
+        StringBuilder 文本 = new StringBuilder("第三方：");
+        for (int 序号 = 0; 序号 < Math.min(4, 结果.第三方.size()); 序号++) {
+            if (序号 > 0) {
+                文本.append("、");
+            }
+            文本.append(结果.第三方.get(序号).名称);
+        }
+        if (结果.第三方.size() > 4) {
+            文本.append(" 等");
+        }
+        后台说明.setText(文本 + "（点开看全部）");
+    }
+
+    private void 显示后台明细() {
+        if (!isAdded()) {
+            return;
+        }
+        if (后台结果 == null) {
+            工具提示("还在读取，稍等一下就有了");
+            return;
+        }
+        StringBuilder 内容 = new StringBuilder();
+        if (后台结果.第三方.isEmpty()) {
+            内容.append("第三方应用：没有在后台运行的\n");
+        } else {
+            内容.append("第三方应用（").append(后台结果.第三方数量()).append(" 个）：\n");
+            for (com.jianji.permissionlens.采集.后台运行读取器.应用进程 应用
+                    : 后台结果.第三方) {
+                内容.append("· ").append(应用.名称);
+                if (应用.进程数 > 1) {
+                    内容.append("（").append(应用.进程数).append(" 个进程）");
+                }
+                内容.append("\n");
+            }
+        }
+        内容.append("\n系统应用（").append(后台结果.系统数量()).append(" 个）");
+        if (!后台结果.系统.isEmpty()) {
+            内容.append("：\n");
+            for (int 序号 = 0; 序号 < Math.min(12, 后台结果.系统.size()); 序号++) {
+                内容.append("· ").append(后台结果.系统.get(序号).名称).append("\n");
+            }
+            if (后台结果.系统.size() > 12) {
+                内容.append("· 其余 ").append(后台结果.系统.size() - 12).append(" 个省略\n");
+            }
+        }
+        内容.append("\n这一项统计的是“进程还活着”，不是“用过权限”。")
+                .append("你正在用的应用和本应用不算在后台里。");
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                .setTitle("后台运行情况")
+                .setMessage(内容.toString().trim())
+                .setPositiveButton("知道了", null)
+                .show();
+    }
+
     @Override
     public void onResume() {
         super.onResume();
         刷新状态();
-        // 只在第一次进入或数据为空且距上次加载超过 5 秒时才查库，避免每次切页都重新读一遍
-        boolean 需要加载 = !已加载 || (缓存事件.isEmpty()
-                && System.currentTimeMillis() - 上次加载时间 > 5000);
+        // 切回页面超过 1 秒就重新读一次，保证和「权限」页看的是同一时刻的数据
+        boolean 需要加载 = !已加载 || System.currentTimeMillis() - 上次加载时间 > 1000;
         if (需要加载) {
             加载历史();
         }
@@ -243,6 +332,21 @@ public class 实时页 extends Fragment implements 轻事件总线.监听器, �
     public void 收到(String 主题, Object 数据) {
         if (轻事件总线.通道状态变化.equals(主题)) {
             刷新状态();
+            return;
+        }
+        if (轻事件总线.采集完成.equals(主题) && 数据 instanceof long[]) {
+            long[] 信息 = (long[]) 数据;
+            上次采集完成时刻 = 信息[0];
+            if (信息.length > 1) {
+                上次采集用时 = 信息[1];
+            }
+            刷新状态();
+            return;
+        }
+        if (轻事件总线.后台检测完成.equals(主题)) {
+            if (数据 instanceof com.jianji.permissionlens.采集.后台运行读取器.结果) {
+                显示后台((com.jianji.permissionlens.采集.后台运行读取器.结果) 数据);
+            }
             return;
         }
         if (!轻事件总线.有新事件.equals(主题) || 已暂停) {
@@ -277,7 +381,7 @@ public class 实时页 extends Fragment implements 轻事件总线.监听器, �
     @Override
     public void 页面显示() {
         刷新状态();
-        if (!已加载 || System.currentTimeMillis() - 上次加载时间 > 30000) {
+        if (!已加载 || System.currentTimeMillis() - 上次加载时间 > 1000) {
             加载历史();
         }
     }

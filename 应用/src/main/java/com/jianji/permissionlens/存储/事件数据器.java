@@ -123,6 +123,90 @@ public class 事件数据器 {
         库.delete("事件表", null, null);
     }
 
+    /** 校准用：把存成英文操作名的中文列，按最新词典重译一遍。 */
+    public static int 修正权限中文() {
+        SQLiteDatabase 库 = 数据库助手.取().getWritableDatabase();
+        List<String> 待修 = new ArrayList<>();
+        Cursor 游标 = 库.rawQuery("SELECT DISTINCT 操作名 FROM 事件表 "
+                + "WHERE 权限中文 IS NULL OR 权限中文='' OR 权限中文=操作名", null);
+        try {
+            while (游标.moveToNext()) {
+                待修.add(文本(游标, 0));
+            }
+        } finally {
+            游标.close();
+        }
+        int 条数 = 0;
+        for (String 操作名 : 待修) {
+            String 中文 = 权限词典.操作中文(操作名);
+            if (中文.isEmpty() || 中文.equals(操作名)) {
+                continue;
+            }
+            ContentValues 值 = new ContentValues();
+            值.put("权限中文", 中文);
+            条数 += 库.update("事件表", 值, "操作名=?", new String[]{操作名});
+        }
+        return 条数;
+    }
+
+    /** 校准用：删掉明显不成立的记录（没有包名/权限名、结果不认识、时间无效）。 */
+    public static int 修正异常记录() {
+        SQLiteDatabase 库 = 数据库助手.取().getWritableDatabase();
+        return 库.delete("事件表", "包名 IS NULL OR 包名='' OR 权限名 IS NULL OR 权限名='' "
+                + "OR 时间 IS NULL OR 时间<=0 "
+                + "OR (结果<>'允许' AND 结果<>'拒绝' AND 结果<>'忽略')", null);
+    }
+
+    /** 校准用：早期记录没判定前后台，从原始行里的标记重新判定一次。 */
+    public static int 修正前后台() {
+        SQLiteDatabase 库 = 数据库助手.取().getWritableDatabase();
+        java.util.regex.Pattern 方括号 = java.util.regex.Pattern.compile("\\[([^\\]]+)\\]");
+        int 修正条数 = 0;
+        库.beginTransaction();
+        try {
+            Cursor 游标 = 库.rawQuery("SELECT 编号, 原始行 FROM 事件表 "
+                    + "WHERE 前后台已判定=0 OR 前后台已判定 IS NULL LIMIT 20000", null);
+            List<long[]> 前台编号 = new ArrayList<>();
+            List<long[]> 后台编号 = new ArrayList<>();
+            try {
+                while (游标.moveToNext()) {
+                    long 编号 = 游标.getLong(0);
+                    String 原始 = 文本(游标, 1).toLowerCase();
+                    java.util.regex.Matcher 匹配 = 方括号.matcher(原始);
+                    if (!匹配.find()) {
+                        continue;
+                    }
+                    String 标记 = 匹配.group(1);
+                    if (标记.contains("top") || 标记.contains("fg")) {
+                        前台编号.add(new long[]{编号});
+                    } else if (标记.contains("bg") || 标记.contains("cch")
+                            || 标记.contains("svc") || 标记.contains("pers")
+                            || 标记.contains("uid")) {
+                        后台编号.add(new long[]{编号});
+                    }
+                }
+            } finally {
+                游标.close();
+            }
+            for (long[] 项 : 前台编号) {
+                ContentValues 值 = new ContentValues();
+                值.put("前台", 1);
+                值.put("前后台已判定", 1);
+                修正条数 += 库.update("事件表", 值, "编号=?", new String[]{String.valueOf(项[0])});
+            }
+            for (long[] 项 : 后台编号) {
+                ContentValues 值 = new ContentValues();
+                值.put("前台", 0);
+                值.put("前后台已判定", 1);
+                修正条数 += 库.update("事件表", 值, "编号=?", new String[]{String.valueOf(项[0])});
+            }
+            库.setTransactionSuccessful();
+        } finally {
+            库.endTransaction();
+        }
+        return 修正条数;
+    }
+
     /**
      * 一次分组查询算出所有统计，避免三次全表扫描（数据量大时权限页会明显变卡）。
      */
@@ -251,7 +335,14 @@ public class 事件数据器 {
         }
     }
 
+    private static Map<String, String> 名称缓存;
+    private static long 名称缓存时刻;
+
     private static Map<String, String> 应用名称表() {
+        long 现在 = System.currentTimeMillis();
+        if (名称缓存 != null && 现在 - 名称缓存时刻 < 10_000L) {
+            return 名称缓存;
+        }
         Map<String, String> 名称表 = new HashMap<>();
         SQLiteDatabase 库 = 数据库助手.取().getReadableDatabase();
         Cursor 游标 = 库.rawQuery("SELECT 包名, 名称 FROM 应用表", null);
@@ -262,6 +353,8 @@ public class 事件数据器 {
         } finally {
             游标.close();
         }
+        名称缓存 = 名称表;
+        名称缓存时刻 = 现在;
         return 名称表;
     }
 

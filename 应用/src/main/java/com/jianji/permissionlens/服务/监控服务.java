@@ -21,6 +21,8 @@ import com.jianji.permissionlens.模型.权限事件;
 import com.jianji.permissionlens.采集.历史解析器;
 import com.jianji.permissionlens.采集.前台追踪器;
 import com.jianji.permissionlens.采集.应用扫描器;
+import com.jianji.permissionlens.采集.后台运行读取器;
+import com.jianji.permissionlens.采集.快照采集器;
 import com.jianji.permissionlens.壳层.执行结果;
 import com.jianji.permissionlens.壳层.通道网关;
 import com.jianji.permissionlens.存储.应用数据器;
@@ -51,7 +53,10 @@ public class 监控服务 extends Service {
     private static volatile boolean 运行中;
 
     private final Handler 主线程 = new Handler(Looper.getMainLooper());
-    private final ExecutorService 后台 = Executors.newSingleThreadExecutor();
+    /** 采集专用线程：永远只跑“读系统记录”这一件事，不被别的活插队。 */
+    private final ExecutorService 采集线程 = Executors.newSingleThreadExecutor();
+    /** 辅助线程：看前台应用、按需刷新等轻活，和采集分开，免得拖慢刷新节奏。 */
+    private final ExecutorService 辅助线程 = Executors.newSingleThreadExecutor();
     private final AtomicBoolean 采集中 = new AtomicBoolean(false);
     private final 轻事件总线.监听器 设置监听 = (主题, 数据) -> {
         if (轻事件总线.设置变化.equals(主题)) {
@@ -74,6 +79,15 @@ public class 监控服务 extends Service {
     private boolean 前台检查已启动;
     private String 上次前台查询结果 = "";
     private long 上次前台查询时刻;
+    private volatile long 上次采集开始时刻;
+    private volatile long 上次采集用时毫秒;
+    private long 本轮开始时刻;
+    private long 上次后台检测时刻;
+    private long 上次后台推送时刻;
+    private String 上次后台签名 = "";
+    private Map<String, String> 名称缓存;
+    private Map<String, Boolean> 系统缓存;
+    private long 名称缓存时刻;
 
     public static void 启动(Context 上下文) {
         Intent 意图 = new Intent(上下文, 监控服务.class);
@@ -246,7 +260,7 @@ public class 监控服务 extends Service {
         if (采集中.get()) {
             return;
         }
-        后台.execute(() -> {
+        辅助线程.execute(() -> {
             try {
                 String 包名 = 取当前前台包名();
                 if (包名.isEmpty() || 包名.equals(当前前台包名)) {
@@ -281,11 +295,16 @@ public class 监控服务 extends Service {
     }
 
     private void 排期下一次() {
-        long 间隔 = Math.max(1000L, 偏好.刷新间隔() * 1000L);
-        下次采集时刻 = SystemClock.elapsedRealtime() + 间隔;
+        long 设定间隔 = Math.max(1000L, 偏好.刷新间隔() * 1000L);
+        // 按“固定节奏”补差：本轮花了多久，就只补剩下的时间。
+        // 这样设 1 秒就是稳稳的 1 秒一次，而不是“1 秒 + 读完的耗时”越拖越慢。
+        long 本轮耗时 = 本轮开始时刻 > 0
+                ? System.currentTimeMillis() - 本轮开始时刻 : 0;
+        long 实际间隔 = Math.max(300L, 设定间隔 - 本轮耗时);
+        下次采集时刻 = SystemClock.elapsedRealtime() + 实际间隔;
         主线程.removeCallbacks(循环任务);
         if (!已停止) {
-            主线程.postDelayed(循环任务, 间隔);
+            主线程.postDelayed(循环任务, 实际间隔);
         }
     }
 
@@ -293,7 +312,8 @@ public class 监控服务 extends Service {
         if (!采集中.compareAndSet(false, true)) {
             return;
         }
-        后台.execute(() -> {
+        本轮开始时刻 = System.currentTimeMillis();
+        采集线程.execute(() -> {
             try {
                 执行采集();
             } catch (Throwable 异常) {
@@ -305,6 +325,7 @@ public class 监控服务 extends Service {
     }
 
     private void 执行采集() {
+        上次采集开始时刻 = System.currentTimeMillis();
         if (!通道网关.可用()) {
             // 让网关在后台重新探测一次，用户刚授权时下一轮就能恢复，不需要重装/重启
             通道网关.后台探测();
@@ -313,9 +334,22 @@ public class 监控服务 extends Service {
         }
         刷新应用清单();
 
-        // 先搞清楚用户此刻在哪个应用里，悬浮窗/通知只报这个应用的事，
-        // 不能再把电话服务、系统界面这类后台进程的记录当成“你正在用的应用”
-        当前前台包名 = 取当前前台包名();
+        // 一次 shell 拿回三段数据：当前前台应用、全部权限记录、正在运行的进程。
+        // 同一个快照里的数据，两个页面看到的时间与内容才能对得上。
+        快照采集器.快照 快照 = 快照采集器.采集(30_000);
+        if (!快照.成功) {
+            刷新通知("读取失败：" + 快照.错误);
+            轻事件总线.发布(轻事件总线.采集完成,
+                    new long[]{System.currentTimeMillis(), 快照.耗时毫秒});
+            return;
+        }
+
+        String 前台 = 快照采集器.解析前台包名(快照.前台输出, getPackageName());
+        if (!前台.isEmpty()) {
+            当前前台包名 = 前台;
+        } else if (当前前台包名.isEmpty()) {
+            当前前台包名 = 取当前前台包名();
+        }
 
         long 现在 = System.currentTimeMillis();
         long 起点;
@@ -325,13 +359,7 @@ public class 监控服务 extends Service {
             起点 = 现在 - 首次回填毫秒;
         }
 
-        执行结果 结果 = 通道网关.执行("dumpsys appops", 25000);
-        if (!结果.成功()) {
-            刷新通知("读取失败：" + 结果.摘要());
-            return;
-        }
-
-        历史解析器.结果 解析结果 = 历史解析器.解析(结果.标准输出, 起点);
+        历史解析器.结果 解析结果 = 历史解析器.解析(快照.权限输出, 起点);
         for (Map.Entry<String, Map<String, String>> 项 : 解析结果.各应用操作模式.entrySet()) {
             try {
                 权限数据器.刷新操作状态(项.getKey(), 项.getValue());
@@ -349,10 +377,58 @@ public class 监控服务 extends Service {
             }
         }
 
+        检查后台运行(快照.进程输出, 现在);
+
         偏好.设上次解析时间(现在);
         偏好.设已回填(true);
         清理过期();
         刷新通知摘要(解析结果.事件列表);
+
+        上次采集用时毫秒 = System.currentTimeMillis() - 上次采集开始时刻;
+        if (上次采集用时毫秒 > 5000) {
+            // 只有明显变慢时才留一行日志，方便排查“为什么刷新变慢了”
+            android.util.Log.i("权限鉴视", "采集偏慢 用时=" + 上次采集用时毫秒
+                    + "ms 事件=" + 解析结果.事件列表.size() + " 条");
+        }
+        轻事件总线.发布(轻事件总线.采集完成,
+                new long[]{System.currentTimeMillis(), 上次采集用时毫秒});
+    }
+
+    /** 后台运行检测：是否还有别的应用在后台活着，系统应用和第三方分开报。 */
+    private void 检查后台运行(String 进程输出, long 现在) {
+        if (进程输出 == null || 进程输出.trim().isEmpty()) {
+            return;
+        }
+        // 两秒内的重复快照直接跳过，避免 1 秒间隔时反复解析同一份进程表
+        if (现在 - 上次后台检测时刻 < 1200L) {
+            return;
+        }
+        上次后台检测时刻 = 现在;
+        try {
+            // 名称表/系统标记一分钟取一次就够，避免每秒采集时反复查库，拖慢别的页面
+            if (名称缓存 == null || 现在 - 名称缓存时刻 > 60_000L) {
+                名称缓存 = 应用数据器.名称表();
+                系统缓存 = 应用数据器.系统应用表();
+                名称缓存时刻 = 现在;
+            }
+            后台运行读取器.结果 结果 = 后台运行读取器.解析(进程输出,
+                    名称缓存, 系统缓存, getPackageName(), 当前前台包名);
+            StringBuilder 签名 = new StringBuilder();
+            签名.append(结果.第三方数量()).append('/').append(结果.系统数量());
+            for (int 序号 = 0; 序号 < Math.min(6, 结果.第三方.size()); 序号++) {
+                签名.append('/').append(结果.第三方.get(序号).包名);
+            }
+            后台运行读取器.记住(结果);
+            // 内容变了立刻推；没变也每 10 秒推一次，保证刚打开的页面能马上看到数字
+            if (!签名.toString().equals(上次后台签名)
+                    || 现在 - 上次后台推送时刻 > 10_000L) {
+                上次后台签名 = 签名.toString();
+                上次后台推送时刻 = 现在;
+                轻事件总线.发布(轻事件总线.后台检测完成, 结果);
+            }
+        } catch (Throwable 忽略) {
+            // 进程表解析失败不影响权限记录
+        }
     }
 
     private List<权限事件> 筛选重点(List<权限事件> 列表) {
@@ -655,7 +731,8 @@ public class 监控服务 extends Service {
             悬浮窗 = null;
         }
         主线程.removeCallbacksAndMessages(null);
-        后台.shutdownNow();
+        采集线程.shutdownNow();
+        辅助线程.shutdownNow();
         super.onDestroy();
         轻事件总线.发布(轻事件总线.监控状态变化, false);
     }

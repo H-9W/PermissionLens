@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.jianji.permissionlens.R;
+import com.jianji.permissionlens.工具.偏好;
 import com.jianji.permissionlens.工具.轻事件总线;
 import com.jianji.permissionlens.模型.权限汇总;
 import com.jianji.permissionlens.存储.事件数据器;
@@ -36,6 +37,8 @@ public class 权限页 extends Fragment implements 轻事件总线.监听器, �
     private boolean 待刷新;
     private boolean 正在刷新;
     private long 上次刷新时间;
+    private long 上次采集完成时刻;
+    private long 上次采集用时;
     private ExecutorService 后台;
 
     @Nullable
@@ -62,7 +65,12 @@ public class 权限页 extends Fragment implements 轻事件总线.监听器, �
     }
 
     private void 刷新() {
-        if (!isAdded() || 正在刷新) {
+        if (!isAdded()) {
+            return;
+        }
+        if (正在刷新) {
+            // 上一轮还在算，等它结束再补一次，保证最后一次数据一定显示出来
+            安排刷新();
             return;
         }
         正在刷新 = true;
@@ -82,10 +90,24 @@ public class 权限页 extends Fragment implements 轻事件总线.监听器, �
             requireActivity().runOnUiThread(() -> {
                 适配器.提交(结果);
                 空状态.setVisibility(结果.isEmpty() ? View.VISIBLE : View.GONE);
-                副标题.setText(结果.isEmpty() ? "按权限查看谁在用、用了多少次"
-                        : ("按权限汇总 · 共 " + 结果.size() + " 项有记录 · 点一项看明细"));
+                副标题.setText(结果.isEmpty()
+                        ? "按权限查看谁在用、用了多少次"
+                        : ("按权限汇总 · 共 " + 结果.size() + " 项 · " + 更新时间文案()));
             });
         });
+    }
+
+    /** 和「实时」页用同一个采集时间，两页显示的时刻不会各说各话。 */
+    private String 更新时间文案() {
+        long 时刻 = 上次采集完成时刻 > 0 ? 上次采集完成时刻 : 上次刷新时间;
+        String 文本 = "更新于 " + new java.text.SimpleDateFormat("HH:mm:ss",
+                java.util.Locale.US).format(new java.util.Date(时刻));
+        long 设定 = Math.max(1000L, 偏好.刷新间隔() * 1000L);
+        if (上次采集用时 > 设定 + 200L) {
+            文本 += "（一轮约 " + String.format(java.util.Locale.US, "%.0f",
+                    上次采集用时 / 1000.0) + " 秒）";
+        }
+        return 文本;
     }
 
     /** 点某一项权限，进到二级页看是哪些应用在用、各用了几次、最早和最晚一次。 */
@@ -101,21 +123,37 @@ public class 权限页 extends Fragment implements 轻事件总线.监听器, �
     }
 
     private void 安排刷新() {
-        if (待刷新) {
+        // 页面没显示就不算：省下来的 CPU 留给采集，两个页面才不会互相拖慢
+        if (!页面可见() || 待刷新) {
             return;
         }
         待刷新 = true;
         主线程.postDelayed(() -> {
             待刷新 = false;
-            if (isAdded()) {
+            if (isAdded() && 页面可见()) {
                 刷新();
             }
-        }, 2500);
+        }, 600);
+    }
+
+    private boolean 页面可见() {
+        return 列表 != null && 列表.isShown() && isResumed();
     }
 
     @Override
     public void 收到(String 主题, Object 数据) {
-        if (轻事件总线.有新事件.equals(主题)) {
+        if (轻事件总线.采集完成.equals(主题) && 数据 instanceof long[]) {
+            long[] 信息 = (long[]) 数据;
+            上次采集完成时刻 = 信息[0];
+            if (信息.length > 1) {
+                上次采集用时 = 信息[1];
+            }
+            安排刷新();
+            return;
+        }
+        if (轻事件总线.有新事件.equals(主题)
+                || 轻事件总线.请求刷新.equals(主题)
+                || 轻事件总线.应用清单已更新.equals(主题)) {
             安排刷新();
         }
     }
@@ -123,20 +161,18 @@ public class 权限页 extends Fragment implements 轻事件总线.监听器, �
     @Override
     public void onResume() {
         super.onResume();
-        // 统计要全表聚合，切回来时不要每次都算，至少隔 8 秒
-        if (适配器 != null && System.currentTimeMillis() - 上次刷新时间 > 8000) {
+        // 不再按 8 秒节流：切回来就按当前数据重算一次，和「实时」页同一时刻的数据
+        if (适配器 != null && System.currentTimeMillis() - 上次刷新时间 > 1200) {
             刷新();
         }
     }
 
     @Override
     public void 页面显示() {
-        if (适配器 != null && System.currentTimeMillis() - 上次刷新时间 > 8000) {
+        if (适配器 != null && System.currentTimeMillis() - 上次刷新时间 > 1000) {
             刷新();
         }
-    }
-
-    @Override
+    }    @Override
     public void 回到顶部() {
         if (列表 != null) {
             列表.scrollToPosition(0);

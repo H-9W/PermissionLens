@@ -24,6 +24,7 @@ import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.button.MaterialButton;
 import com.jianji.permissionlens.R;
 import com.jianji.permissionlens.采集.应用扫描器;
+import com.jianji.permissionlens.采集.校准器;
 import com.jianji.permissionlens.壳层.通道网关;
 import com.jianji.permissionlens.工具.偏好;
 import com.jianji.permissionlens.工具.表格导出;
@@ -55,6 +56,7 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
     private ChipGroup 间隔组;
     private ChipGroup 保留组;
     private boolean 同步中;
+    private boolean 校准中;
     private long 上次通道刷新;
     private ExecutorService 后台;
     private final Handler 主线程 = new Handler(Looper.getMainLooper());
@@ -142,6 +144,11 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
         MaterialButton 重扫 = 视图.findViewById(R.id.set_rescan);
         重扫.setOnClickListener(按钮 -> 重新扫描());
 
+        MaterialButton 校准 = 视图.findViewById(R.id.set_calibrate);
+        if (校准 != null) {
+            校准.setOnClickListener(按钮 -> 执行校准(校准));
+        }
+
         MaterialButton 导出CSV = 视图.findViewById(R.id.set_export_csv);
         导出CSV.setOnClickListener(按钮 -> 导出记录(true));
 
@@ -157,32 +164,110 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
     private void 绑定厂商适配(View 视图) {
         TextView 状态 = 视图.findViewById(R.id.set_vendor_status);
         TextView 说明 = 视图.findViewById(R.id.set_vendor_hint);
-        if (状态 != null) {
-            状态.setText("当前手机：" + 系统适配.厂商名());
-        }
         if (说明 != null) {
             说明.setText(系统适配.适配说明());
         }
+        if (状态 != null) {
+            刷新厂商状态(状态);
+        }
         MaterialButton 自启动 = 视图.findViewById(R.id.set_autostart);
         自启动.setOnClickListener(按钮 -> {
-            if (!系统适配.打开自启动(requireContext())) {
-                界面工具.提示(requireContext(), "这台手机没有单独的开关，已打开应用详情页");
+            int 结果 = 系统适配.打开自启动(requireContext());
+            if (结果 == 系统适配.打开_应用详情) {
+                界面工具.提示(requireContext(), 系统适配.应用详情提示("自启动"));
+            } else if (结果 == 系统适配.打开_失败) {
+                界面工具.提示(requireContext(), "这台手机没有可打开的自启动页，请到系统设置里手动允许后台运行");
             }
         });
         MaterialButton 电池 = 视图.findViewById(R.id.set_battery);
         电池.setOnClickListener(按钮 -> {
-            if (!系统适配.打开后台限制(requireContext())) {
-                界面工具.提示(requireContext(), "没能打开设置，请手动到「电池」里关闭限制");
+            int 结果 = 系统适配.打开后台限制(requireContext());
+            if (结果 == 系统适配.打开_应用详情) {
+                界面工具.提示(requireContext(), 系统适配.应用详情提示("关闭电池优化"));
+            } else if (结果 == 系统适配.打开_失败) {
+                界面工具.提示(requireContext(), "没能打开电池设置，请手动到系统「电池」里允许本应用后台运行");
+            }
+            if (状态 != null) {
+                主线程.postDelayed(() -> {
+                    if (isAdded() && 状态 != null) {
+                        刷新厂商状态(状态);
+                    }
+                }, 1800);
             }
         });
         MaterialButton 应用列表 = 视图.findViewById(R.id.set_applist);
         应用列表.setOnClickListener(按钮 -> {
-            if (!系统适配.打开应用列表权限(requireContext())) {
-                界面工具.提示(requireContext(), "没能打开设置，请手动到应用管理里允许");
+            int 结果 = 系统适配.打开应用列表权限(requireContext());
+            if (结果 == 系统适配.打开_应用详情) {
+                界面工具.提示(requireContext(), "已打开应用信息页；小米 / Redmi 请在「权限」里允许「获取应用列表」");
+            } else if (结果 == 系统适配.打开_失败) {
+                界面工具.提示(requireContext(), "没能打开设置，请手动到应用管理里允许「获取应用列表」");
             }
         });
         MaterialButton 悬浮窗 = 视图.findViewById(R.id.set_overlay_perm);
-        悬浮窗.setOnClickListener(按钮 -> 系统适配.打开悬浮窗设置(requireContext()));
+        悬浮窗.setOnClickListener(按钮 -> {
+            int 结果 = 系统适配.打开悬浮窗设置(requireContext());
+            if (结果 == 系统适配.打开_失败) {
+                界面工具.提示(requireContext(), "没能打开悬浮窗设置，请到系统设置里允许「显示在其他应用上层」");
+            }
+        });
+    }
+
+    private void 刷新厂商状态(TextView 状态) {
+        boolean 已豁免 = 系统适配.已忽略电池优化(requireContext());
+        状态.setText("当前手机：" + 系统适配.厂商名() + "\n"
+                + (已豁免 ? "电池优化：已经允许本应用后台运行 ✓"
+                : "电池优化：系统仍可能清掉后台，建议点「关闭电池优化」允许一次"));
+    }
+
+    /** 一键校准：全部重新读一遍，然后用一句话告诉用户“原来多少条、现在多少条”。 */
+    private void 执行校准(MaterialButton 按钮) {
+        if (!isAdded() || 校准中) {
+            return;
+        }
+        校准中 = true;
+        按钮.setEnabled(false);
+        MaterialAlertDialogBuilder 对话框 = new MaterialAlertDialogBuilder(requireContext())
+                .setTitle("正在校准")
+                .setMessage("正在重新读取系统里的权限记录，请稍候…\n期间不要关闭应用。")
+                .setCancelable(false);
+        androidx.appcompat.app.AlertDialog 进度 = 对话框.show();
+        后台.execute(() -> {
+            校准器.结果 结果;
+            try {
+                结果 = 校准器.执行(requireContext());
+            } catch (Throwable 异常) {
+                结果 = new 校准器.结果();
+                结果.有错误 = true;
+                结果.错误 = 异常.getMessage();
+            }
+            final 校准器.结果 最终结果 = 结果;
+            if (!isAdded()) {
+                return;
+            }
+            主线程.post(() -> {
+                校准中 = false;
+                按钮.setEnabled(true);
+                try {
+                    进度.dismiss();
+                } catch (Throwable 忽略) {
+                    // 页面已经关掉时忽略
+                }
+                if (!isAdded()) {
+                    return;
+                }
+                new MaterialAlertDialogBuilder(requireContext())
+                        .setTitle(最终结果.有错误 ? "校准未完成" : "校准完成")
+                        .setMessage(最终结果.说明())
+                        .setPositiveButton("知道了", null)
+                        .show();
+                刷新数据摘要();
+                // 让「实时」「权限」两页立刻按新数据重画
+                轻事件总线.发布(轻事件总线.采集完成,
+                        new long[]{System.currentTimeMillis(), 最终结果.耗时毫秒});
+                轻事件总线.发布(轻事件总线.应用清单已更新, 最终结果.应用数);
+            });
+        });
     }
 
     private void 绑定开关() {
@@ -330,7 +415,7 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
 
     private void 初始化关于(View 视图) {
         TextView 关于 = 视图.findViewById(R.id.set_about);
-        关于.setText("权限鉴视 1.0.2\n\n"
+        关于.setText("权限鉴视 1.0.3\n\n"
                 + "它是干什么的？\n"
                 + "手机上每个应用都会用到相机、麦克风、位置、通讯录这些权限。"
                 + "这个工具帮你把这些使用情况看清楚：哪个应用、在什么时候、在前台还是后台、用了哪个权限、"
@@ -356,40 +441,25 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
         if (历史 == null) {
             return;
         }
-        历史.setText("版本 1.0.2（当前版本）\n\n"
-                + "这一版加了三样东西，都跟“看得更清楚、不挡视线”有关。\n\n"
-                + "1. 悬浮窗变成半透明的。\n"
-                + "   现在能透出下面的内容，不会糊住整个屏幕；展开 5 秒会自动收成一个小圆球，"
-                + "点一下再展开，也能拖着放到顺手的位置。\n\n"
-                + "2. 「权限」页能点开了。\n"
-                + "   在「权限」页点任意一项（比如精确位置），会进到下一页：哪些应用用过、各用了几次、"
-                + "第一次和最近一次是什么时候、是前台还是后台。再点某个应用，还能直接看它的全部权限。\n\n"
-                + "3. 英文权限名旁边有中文了。\n"
-                + "   有些系统权限只给英文名，现在下面会跟一句中文说明，告诉你它到底能干什么。\n\n"
-                + "顺手做的：\n"
-                + "· 换到别的应用时，浮窗 2 秒内跟上，不再停留在上一个应用。\n"
-                + "· 点开应用详情更快：先用手上的记录把页面画出来，再补系统里的最新状态。\n\n"
-                + "————————\n\n"
-                + "版本 1.0.1\n\n"
-                + "浮窗只显示你正在用的那个应用；重新打开应用会自动恢复监控和浮窗。\n\n"
-                + "————————\n\n"
-                + "版本 1.0 · 正式版\n\n"
-                + "这是正式发布的第一个版本，功能已经定下来。\n\n"
-                + "它能做什么：\n"
-                + "· 看清权限使用：每条记录都写明是哪个应用、什么时间、前台还是后台、用了哪个权限、允许还是拒绝。\n"
-                + "· 按应用查：列出手机上的应用，点进去能看到它申请了哪些权限、哪些已经给了，可以一条条改。\n"
-                + "· 按权限查：同一个权限被哪些应用用过、用了几次、最近一次是什么时候。\n"
-                + "· 实时看：打开监控后，新记录按时间排在最上面，隔几秒自动刷新。\n"
-                + "· 悬浮窗：在别的应用里也能看到你当前这个应用刚刚用了什么权限，可以拖动，点一下收成小球。\n"
-                + "· 状态栏通知：常驻一条，显示最近一次权限使用。\n"
-                + "· 记录导出：CSV 和 JSON，存放在手机的「下载 / 权限鉴视」里。\n"
-                + "· 手机适配：小米 / Redmi、OPPO / 一加、vivo / iQOO 的自启动、后台限制、应用列表权限，点一下就能到对应开关。\n"
-                + "· 隐私：不联网，记录只存在本机，卸载应用就一起删掉。\n\n"
-                + "第一次用：\n"
-                + "1. 先给一次权限，Root 或 Shizuku 二选一；\n"
-                + "2. 打开「开始实时监控」；\n"
-                + "3. 「应用」页看谁用了什么，「实时」页按时间看，「权限」页看汇总；\n"
-                + "4. 想改哪个应用的权限，点开它，在权限右边点「管控」。");
+        历史.setText("版本 1.0.3（当前版本）\n\n"
+                + "这一版只做一件事：让你看到的每个数字都对得上，点哪里都有反应。\n\n"
+                + "1.「实时」和「权限」不再一个快一个慢。\n"
+                + "   以前设了 1 秒刷新，「权限」页可能慢好几秒，看着像两份数据。"
+                + "现在两页用的是同一次读到的数据，标题下面写着同一个更新时间，可以直接对着看。\n\n"
+                + "2.「实时」页多了「后台运行」。\n"
+                + "   顶部卡片会告诉你，现在还有几个第三方应用、几个系统应用在后台活着，点开能看是哪些。"
+                + "它只说明这些应用还在运行，不代表它们用了权限。\n\n"
+                + "3. 数据可以自己校准了。\n"
+                + "   设置 → 数据 → 「一键校准数据」：把系统里的记录全部重新读一遍，"
+                + "再修掉对不上的旧记录，最后告诉你原来多少条、现在多少条。\n\n"
+                + "4.「手机适配」里的按钮真的能打开了。\n"
+                + "   自启动、关闭电池优化、应用列表、悬浮窗，以前点了没反应甚至闪退，"
+                + "现在会直接跳到手机里对应的开关；手机确实没有这一项时，也会明确告诉你去哪里手动开。\n\n"
+                + "5. 悬浮窗更顺手了。\n"
+                + "   出现、收起、换内容都有平滑过渡，不再硬蹦；展开 5 秒自动收成小球，点一下再展开。\n\n"
+                + "6. Root 和 Shizuku 都更稳。\n"
+                + "   一轮只读一次系统，哪条通道通就用哪条，读失败会自动换另一条再试，"
+                + "不会因为一次失败就说“没授权”。");
     }
 
     /** 打开开关后检查一下浮窗到底有没有出来，没出来就说清楚原因。 */

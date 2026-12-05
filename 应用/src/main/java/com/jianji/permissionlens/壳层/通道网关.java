@@ -18,6 +18,7 @@ public class 通道网关 {
     private static volatile 通道接口 当前通道;
     private static volatile 通道接口 上次成功通道;
     private static volatile String 状态文本 = "尚未检测";
+    private static volatile String 上次广播状态 = "";
     private static volatile int 连续失败次数;
     private static volatile long 上次刷新时间;
     private static Context 上下文;
@@ -62,6 +63,10 @@ public class 通道网关 {
     /** 后台重新探测，界面不会卡。 */
     public static void 后台探测() {
         if (正在探测) {
+            return;
+        }
+        // 短时间内重复触发（例如页面连续 onResume）直接复用上一次结果，别反复起 su
+        if (System.currentTimeMillis() - 上次刷新时间 < 800 && 当前通道 != null) {
             return;
         }
         正在探测 = true;
@@ -112,7 +117,12 @@ public class 通道网关 {
             }
         }
         上次刷新时间 = System.currentTimeMillis();
-        轻事件总线.发布(轻事件总线.通道状态变化, 状态文本);
+        // 状态没变就不要反复广播，否则每个页面都会被无意义地重画一遍
+        String 新状态 = 状态文本;
+        if (!新状态.equals(上次广播状态)) {
+            上次广播状态 = 新状态;
+            轻事件总线.发布(轻事件总线.通道状态变化, 新状态);
+        }
         return 当前通道;
     }
 

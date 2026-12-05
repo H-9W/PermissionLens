@@ -91,6 +91,17 @@ public class 悬浮窗管理器 {
 
             窗口管理.addView(根视图, 参数);
             已添加 = true;
+            // 进场动效：从略小、略低的位置轻轻浮上来，不再“啪”地一下出现
+            卡片.setAlpha(0f);
+            卡片.setScaleX(0.9f);
+            卡片.setScaleY(0.9f);
+            卡片.setTranslationY(10 * 上下文.getResources().getDisplayMetrics().density);
+            卡片.animate()
+                    .alpha(1f).scaleX(1f).scaleY(1f).translationY(0f)
+                    .setDuration(240)
+                    .setInterpolator(new android.view.animation.DecelerateInterpolator())
+                    .start();
+            小球.setVisibility(View.GONE);
             // 卡片先亮 5 秒打个招呼，然后自动收成小球，不长期占屏
             重置自动收起();
             return true;
@@ -119,6 +130,10 @@ public class 悬浮窗管理器 {
             return;
         }
         根视图.post(() -> {
+            boolean 内容变了 = false;
+            if (权限文本 != null && !权限名.equals(String.valueOf(权限文本.getText()))) {
+                内容变了 = true;
+            }
             if (应用文本 != null) {
                 应用文本.setText(应用名);
             }
@@ -127,6 +142,15 @@ public class 悬浮窗管理器 {
             }
             if (标签文本 != null) {
                 标签文本.setText(标签);
+            }
+            if (内容变了 && !折叠 && 权限文本 != null) {
+                // 内容换了才做一次轻微的淡入，避免每一轮刷新都闪
+                权限文本.setAlpha(0.35f);
+                权限文本.setTranslationX(4 * 上下文.getResources().getDisplayMetrics().density);
+                权限文本.animate().alpha(1f).translationX(0f)
+                        .setDuration(180)
+                        .setInterpolator(new android.view.animation.DecelerateInterpolator())
+                        .start();
             }
             // 注意：内容更新不重置收起计时。否则监控每 3 秒刷一次，卡片永远收不起来，
             // 又会变成挡住整个屏幕。只有用户点开/拖动时才重新计时。
@@ -144,12 +168,38 @@ public class 悬浮窗管理器 {
         }
         主线程.removeCallbacks(自动收起任务);
         折叠 = true;
-        卡片.setVisibility(View.GONE);
+        float 密度 = 上下文.getResources().getDisplayMetrics().density;
+        // 卡片先轻轻缩小淡出，再换成小球，动作是连贯的
+        卡片.animate()
+                .alpha(0f)
+                .scaleX(0.72f)
+                .scaleY(0.72f)
+                .translationY(6 * 密度)
+                .setDuration(150)
+                .setInterpolator(new android.view.animation.AccelerateInterpolator())
+                .withEndAction(() -> {
+                    if (!折叠) {
+                        return;
+                    }
+                    卡片.setVisibility(View.GONE);
+                    卡片.setAlpha(1f);
+                    卡片.setScaleX(1f);
+                    卡片.setScaleY(1f);
+                    卡片.setTranslationY(0f);
+                })
+                .start();
         小球.setVisibility(View.VISIBLE);
-        小球.setAlpha(0.92f);
-        小球.setScaleX(0.8f);
-        小球.setScaleY(0.8f);
-        小球.animate().scaleX(1f).scaleY(1f).setDuration(180).start();
+        小球.setAlpha(0f);
+        小球.setScaleX(0.5f);
+        小球.setScaleY(0.5f);
+        小球.animate()
+                .alpha(0.95f)
+                .scaleX(1f)
+                .scaleY(1f)
+                .setStartDelay(90)
+                .setDuration(260)
+                .setInterpolator(new android.view.animation.OvershootInterpolator(1.6f))
+                .start();
     }
 
     private void 展开() {
@@ -157,13 +207,38 @@ public class 悬浮窗管理器 {
             return;
         }
         折叠 = false;
-        小球.setVisibility(View.GONE);
+        float 密度 = 上下文.getResources().getDisplayMetrics().density;
+        小球.animate()
+                .alpha(0f)
+                .scaleX(0.6f)
+                .scaleY(0.6f)
+                .setDuration(130)
+                .withEndAction(() -> {
+                    if (折叠) {
+                        return;
+                    }
+                    小球.setVisibility(View.GONE);
+                    小球.setAlpha(0.95f);
+                    小球.setScaleX(1f);
+                    小球.setScaleY(1f);
+                })
+                .start();
         卡片.setVisibility(View.VISIBLE);
         // 小球被拖到屏幕边角时，展开的卡片可能有一半跑到屏幕外，这里先把它挪回可视范围
         收敛到屏幕内();
         卡片.setAlpha(0f);
-        卡片.setTranslationY(界面边距());
-        卡片.animate().alpha(1f).translationY(0f).setDuration(180).start();
+        卡片.setScaleX(0.86f);
+        卡片.setScaleY(0.86f);
+        卡片.setTranslationY(8 * 密度);
+        卡片.animate()
+                .alpha(1f)
+                .scaleX(1f)
+                .scaleY(1f)
+                .translationY(0f)
+                .setStartDelay(60)
+                .setDuration(220)
+                .setInterpolator(new android.view.animation.DecelerateInterpolator())
+                .start();
         重置自动收起();
     }
 
@@ -213,8 +288,13 @@ public class 悬浮窗管理器 {
                 起始X = 参数.x;
                 起始Y = 参数.y;
                 移动过 = false;
-                // 手指按着的时候别自动收起
+                // 手指按着的时候别自动收起；同时轻轻放大一点，给出“抓住了”的反馈
                 主线程.removeCallbacks(自动收起任务);
+                if (视图 == 卡片) {
+                    卡片.animate().scaleX(1.02f).scaleY(1.02f).setDuration(90).start();
+                } else {
+                    小球.animate().scaleX(1.12f).scaleY(1.12f).setDuration(90).start();
+                }
                 return true;
             case MotionEvent.ACTION_MOVE:
                 int 偏移X = (int) (事件.getRawX() - 按下X);
@@ -231,6 +311,11 @@ public class 悬浮窗管理器 {
                 }
                 return true;
             case MotionEvent.ACTION_UP:
+                if (视图 == 卡片) {
+                    卡片.animate().scaleX(1f).scaleY(1f).setDuration(120).start();
+                } else {
+                    小球.animate().scaleX(1f).scaleY(1f).setDuration(120).start();
+                }
                 if (!移动过) {
                     if (视图 == 卡片 && !折叠) {
                         折叠();

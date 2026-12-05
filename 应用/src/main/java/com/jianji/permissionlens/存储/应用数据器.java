@@ -205,6 +205,21 @@ public class 应用数据器 {
         return 表;
     }
 
+    /** 包名到“是否系统应用”的映射，供后台运行检测分类。 */
+    public static java.util.Map<String, Boolean> 系统应用表() {
+        java.util.Map<String, Boolean> 表 = new java.util.HashMap<>();
+        SQLiteDatabase 库 = 数据库助手.取().getReadableDatabase();
+        Cursor 游标 = 库.rawQuery("SELECT 包名, 系统应用 FROM 应用表", null);
+        try {
+            while (游标.moveToNext()) {
+                表.put(游标.getString(0), 游标.getInt(1) == 1);
+            }
+        } finally {
+            游标.close();
+        }
+        return 表;
+    }
+
     /** 最近使用时间大于零的包名集合。 */
     public static java.util.Set<String> 有使用记录包名集合() {
         java.util.Set<String> 集合 = new java.util.HashSet<>();

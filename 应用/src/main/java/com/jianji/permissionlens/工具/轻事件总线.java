@@ -19,6 +19,10 @@ public class 轻事件总线 {
     public static final String 设置变化 = "设置变化";
     /** 请求立刻刷新一次。 */
     public static final String 请求刷新 = "请求刷新";
+    /** 一轮采集完成，附带 long[]{完成时刻, 本轮用时毫秒}，两个页面据此显示同一个更新时间。 */
+    public static final String 采集完成 = "采集完成";
+    /** 后台运行检测出结果，附带 {@link com.jianji.permissionlens.采集.后台运行读取器.结果}。 */
+    public static final String 后台检测完成 = "后台检测完成";
 
     public interface 监听器 {
         void 收到(String 主题, Object 数据);

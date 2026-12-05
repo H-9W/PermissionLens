@@ -24,8 +24,8 @@
 
 <table>
 <tr>
-<td align="center"><sub>源码</sub><br><b>45</b> 个 Java 文件<br><sub>6,405 行</sub></td>
-<td align="center"><sub>资源</sub><br><b>28</b> 个 XML<br><sub>1,400 行</sub></td>
+<td align="center"><sub>源码</sub><br><b>50</b> 个 Java 文件<br><sub>7,897 行</sub></td>
+<td align="center"><sub>资源</sub><br><b>30</b> 个 XML<br><sub>1,642 行</sub></td>
 <td align="center"><sub>权限词典</sub><br><b>82</b> 条权限<br><sub>10 个分组</sub></td>
 <td align="center"><sub>AppOps</sub><br><b>61</b> 个操作<br><sub>中文释义</sub></td>
 <td align="center"><sub>数据表</sub><br><b>4</b> 张<br><sub>SQLite</sub></td>
@@ -52,37 +52,39 @@
 
 <table>
 <tr>
-<td align="center" width="50%"><img src="docs/screenshots/01-apps.png" width="330"><br><b>应用列表</b><br><sub>搜索 · 全部 / 用户 / 系统 / 敏感权限筛选</sub></td>
-<td align="center" width="50%"><img src="docs/screenshots/04-timeline.png" width="330"><br><b>实时时间轴</b><br><sub>时间 · 应用 · 权限 · 前台/后台 · 允许/拒绝</sub></td>
+<td align="center" width="50%"><img src="docs/screenshots/01-apps.png" width="330"><br><b>应用列表</b><br><sub>379 个应用 · 搜索 · 全部 / 用户 / 系统 / 敏感权限筛选</sub></td>
+<td align="center" width="50%"><img src="docs/screenshots/04-timeline.png" width="330"><br><b>实时时间轴</b><br><sub>顶部「后台运行」卡片 · 第三方 7 个 / 系统 112 个 · 一秒一刷</sub></td>
 </tr>
 <tr>
 <td align="center"><img src="docs/screenshots/06-app-detail.png" width="330"><br><b>应用详情</b><br><sub>权限分组 · 中文说明 · 最近使用 · 状态徽标</sub></td>
 <td align="center"><img src="docs/screenshots/16-permission-detail.png" width="330"><br><b>权限详情</b><br><sub>精确位置 54 次 · 14 个应用用过 · 前台 33 / 后台 21</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="docs/screenshots/05-permission-summary.png" width="330"><br><b>权限汇总</b><br><sub>点一项进详情 · 次数 / 今日 / 前后台 / 主要来源</sub></td>
-<td align="center"><img src="docs/screenshots/11-overlay.png" width="330"><br><b>半透明浮窗</b><br><sub>透出下层内容 · 展开 5 秒自动收成小球</sub></td>
+<td align="center"><img src="docs/screenshots/05-permission-summary.png" width="330"><br><b>权限汇总</b><br><sub>与实时页共用一次采集 · 同一个更新时间 16:31</sub></td>
+<td align="center"><img src="docs/screenshots/11-overlay.png" width="330"><br><b>半透明浮窗</b><br><sub>进场 / 展开 / 切内容平滑过渡 · 5 秒自动收球</sub></td>
 </tr>
 </table>
 
 <details>
-<summary><b>展开其余 8 张界面截图</b></summary>
+<summary><b>展开其余 10 张界面截图</b></summary>
 
 <table>
 <tr>
+<td align="center"><img src="docs/screenshots/17-calibration.png" width="200"><br><sub>一键校准报告</sub></td>
 <td align="center"><img src="docs/screenshots/02-settings.png" width="200"><br><sub>设置页</sub></td>
 <td align="center"><img src="docs/screenshots/03-settings-top.png" width="200"><br><sub>授权通道</sub></td>
 <td align="center"><img src="docs/screenshots/07-device-guide.png" width="200"><br><sub>手机适配指引</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/screenshots/18-autostart.png" width="200"><br><sub>自启动管理</sub></td>
+<td align="center"><img src="docs/screenshots/19-battery.png" width="200"><br><sub>关闭电池优化</sub></td>
 <td align="center"><img src="docs/screenshots/08-quick-switch.png" width="200"><br><sub>快速切页</sub></td>
+<td align="center"><img src="docs/screenshots/13-changelog.png" width="200"><br><sub>版本历史</sub></td>
 </tr>
 <tr>
 <td align="center"><img src="docs/screenshots/09-control-sheet.png" width="200"><br><sub>一键管控</sub></td>
 <td align="center"><img src="docs/screenshots/10-control-applied.png" width="200"><br><sub>管控生效</sub></td>
-<td align="center"><img src="docs/screenshots/13-changelog.png" width="200"><br><sub>版本历史</sub></td>
-<td align="center"><img src="docs/screenshots/15-overlay-camera.png" width="200"><br><sub>相机里的浮窗</sub></td>
-</tr>
-<tr>
-<td align="center" colspan="4"><sub>真机截图：Redmi · Android 16 · HyperOS 3 · KernelSU（Root 通道）</sub></td>
+<td align="center" colspan="2"><sub>真机截图：OPPO · ColorOS · Root 通道 · 379 个应用 / 7,486 条记录</sub></td>
 </tr>
 </table>
 
@@ -159,6 +161,18 @@
 <td align="center">是</td>
 </tr>
 <tr>
+<td><b>一次采集两页共用</b></td>
+<td>实时页 / 权限页</td>
+<td>两页读同一份采集快照、显示同一个更新时间，不再出现一页快一页慢</td>
+<td align="center">是</td>
+</tr>
+<tr>
+<td><b>后台运行盘点</b></td>
+<td>实时页顶部卡片</td>
+<td>当前有多少第三方 / 系统应用还在后台活着，点开看是哪些；只说明「在运行」，不代表用过权限</td>
+<td align="center">是</td>
+</tr>
+<tr>
 <td><b>应用权限详情</b></td>
 <td>应用页 → 任意一行</td>
 <td>按分组排列的权限清单，中文权限名 + 用途 + 来源 + 最近使用 + 状态徽标</td>
@@ -195,9 +209,15 @@
 <td align="center">否</td>
 </tr>
 <tr>
+<td><b>一键校准数据</b></td>
+<td>设置页 → 数据</td>
+<td>全量重读系统记录、修正前台 / 后台判断偏差、补回漏记条目，结束时报告「原来 / 现在」条数与修好处数</td>
+<td align="center">是</td>
+</tr>
+<tr>
 <td><b>手机适配指引</b></td>
-<td>设置页</td>
-<td>小米 / Redmi、OPPO / 一加、vivo / iQOO 的自启动、后台限制、应用列表权限一键跳转</td>
+<td>设置页 → 手机适配</td>
+<td>按当前 ROM 给出自启动、关闭电池优化、应用列表权限、悬浮窗四个入口，能直达就直达，不能直达就写明手动路径</td>
 <td align="center">否</td>
 </tr>
 </table>
@@ -216,7 +236,10 @@ flowchart LR
     B --> C{"事件指纹<br/>是否已入库"}
     C -- 新事件 --> D[("权限鉴视.db<br/>事件表")]
     C -- 重复 --> E["丢弃"]
-    D --> F["实时页<br/>时间轴"]
+    A --> S["快照采集器<br/>一轮只读一次系统"]
+    S --> F
+    S --> G
+    D --> F["实时页<br/>时间轴 + 后台运行"]
     D --> G["权限页<br/>汇总"]
     D --> H["通知 / 悬浮窗<br/>只报当前应用"]
 ```
@@ -303,16 +326,16 @@ flowchart TD
 
 ## 快速开始
 
-**① 装上应用** —— 到 [Releases](https://github.com/H-9W/PermissionLens/releases/latest) 下载 `PermissionLens-1.0.2.apk`（debug 签名，Android 8.0+）：
+**① 装上应用** —— 到 [Releases](https://github.com/H-9W/PermissionLens/releases/latest) 下载 `PermissionLens-1.0.3.apk`（debug 签名，Android 8.0+）：
 
 ```bash
-adb install -r PermissionLens-1.0.2.apk
+adb install -r PermissionLens-1.0.3.apk
 ```
 
 被系统拦截时（HyperOS 提示「安装被用户取消」）用 Root 安装：
 
 ```bash
-adb push PermissionLens-1.0.2.apk /data/local/tmp/q.apk
+adb push PermissionLens-1.0.3.apk /data/local/tmp/q.apk
 adb shell su -c "pm install -r /data/local/tmp/q.apk"
 ```
 
@@ -342,7 +365,7 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 │   │   ├── java/com/jianji/permissionlens/
 │   │   │   ├── 界面/      主界面、四个页签、应用详情、适配器、管控底部弹窗
 │   │   │   ├── 服务/      前台监控服务、通知工厂、悬浮窗管理器、开机接收器
-│   │   │   ├── 采集/      应用扫描器、权限状态读取器、权限操作读取器、历史解析器、前台追踪器
+│   │   │   ├── 采集/      应用扫描器、权限状态读取器、权限操作读取器、历史解析器、前台追踪器、快照采集器、后台运行读取器、校准器
 │   │   │   ├── 壳层/      Root / Shizuku 通道、通道网关、进程执行器、命令守卫
 │   │   │   ├── 存储/      SQLite 助手 + 应用 / 权限 / 事件 / 管控日志四个数据器
 │   │   │   ├── 模型/      应用信息、权限条目、权限事件、权限汇总、管控记录
@@ -383,7 +406,12 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 <th align="left">变更</th>
 </tr>
 <tr>
-<td><b>v1.0.2</b><br><sub>当前版本</sub></td>
+<td><b>v1.0.3</b><br><sub>当前版本</sub></td>
+<td>2026-12-05</td>
+<td>「实时」与「权限」共用同一次采集、显示同一个更新时间；实时页新增「后台运行」卡片，列出第三方 / 系统还有多少应用在后台活着（只说明在运行，不代表用过权限）；设置 → 数据新增「一键校准数据」，全量重读、修正前后台判断、补回漏记并报告原来 / 现在条数；「手机适配」四个入口真正能打开（自启动、关闭电池优化、应用列表、悬浮窗，直达或写明手动路径）；悬浮窗进场 / 收起 / 展开 / 切内容改为平滑过渡；Root 与 Shizuku 一轮只读一次系统，失败自动换通道重试。<sub>versionCode 4</sub></td>
+</tr>
+<tr>
+<td><b>v1.0.2</b></td>
 <td>2026-12-05</td>
 <td>悬浮窗改为半透明卡片，展开 5 秒自动收成小球，可拖动贴边；「权限」页每一项可点开，看哪些应用用过、各用几次、第一次与最近一次、前后台分布；只给英文名的系统权限补中文含义；切换应用后浮窗 2 秒内跟上；应用详情先用本地记录画出页面，再补系统最新状态。<sub>versionCode 3</sub></td>
 </tr>

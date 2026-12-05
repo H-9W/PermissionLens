@@ -5,11 +5,15 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
+import android.os.PowerManager;
 import android.provider.Settings;
 
 /**
  * 国内厂商适配：小米 / Redmi、OPPO / 一加 / realme、vivo / iQOO 对后台、自启动、
  * 悬浮窗、应用列表的限制各不相同，这里统一给出可点击的入口。
+ *
+ * 1.0.3 起所有入口都先确认目标页面真的存在再打开，并准备多套备选（同厂商不同系统版本、
+ * 系统标准页、应用信息页），任何一步失败都不会闪退，也会如实告诉用户“打开的是哪一页”。
  */
 public class 系统适配 {
 
@@ -18,6 +22,11 @@ public class 系统适配 {
     public static final int 厂商_OPPO = 2;
     public static final int 厂商_vivo = 3;
     public static final int 厂商_华为 = 4;
+
+    /** 打开结果：0 没打开；1 打开了厂商自己的开关页；2 只能退到系统「应用信息」页。 */
+    public static final int 打开_失败 = 0;
+    public static final int 打开_厂商页 = 1;
+    public static final int 打开_应用详情 = 2;
 
     private 系统适配() {
     }
@@ -28,7 +37,8 @@ public class 系统适配 {
         if (标识.contains("xiaomi") || 标识.contains("redmi") || 标识.contains("poco")) {
             return 厂商_小米;
         }
-        if (标识.contains("oppo") || 标识.contains("oneplus") || 标识.contains("realme")) {
+        if (标识.contains("oppo") || 标识.contains("oneplus") || 标识.contains("realme")
+                || 标识.contains("oplus")) {
             return 厂商_OPPO;
         }
         if (标识.contains("vivo") || 标识.contains("iqoo")) {
@@ -80,159 +90,242 @@ public class 系统适配 {
         }
     }
 
-    public static boolean 打开自启动(Context 上下文) {
-        if (上下文 == null) {
-            return false;
-        }
+    /** 退到应用信息页时的提示语，告诉用户具体点哪一项。 */
+    public static String 应用详情提示(String 目标) {
         switch (厂商()) {
-            case 厂商_小米:
-                if (启动(上下文, "com.miui.securitycenter",
-                        "com.miui.permcenter.autostart.AutoStartManagementActivity")) {
-                    return true;
-                }
-                break;
             case 厂商_OPPO:
-                if (启动(上下文, "com.coloros.safecenter",
-                        "com.coloros.safecenter.permission.startup.StartupAppListActivity")) {
-                    return true;
-                }
-                if (启动(上下文, "com.coloros.safecenter",
-                        "com.coloros.safecenter.startupapp.StartupAppListActivity")) {
-                    return true;
-                }
-                if (启动(上下文, "com.oppo.safe",
-                        "com.oppo.safe.permission.startup.StartupAppListActivity")) {
-                    return true;
-                }
-                break;
+                return "已打开本应用的「应用信息」，点里面的「耗电管理」把「允许后台运行」打开"
+                        + "，" + 目标 + "就生效了";
+            case 厂商_小米:
+                return "已打开本应用的「应用信息」，点「省电策略」选「无限制」，再在系统管家里允许自启动";
             case 厂商_vivo:
-                if (启动(上下文, "com.vivo.permissionmanager",
-                        "com.vivo.permissionmanager.activity.BgStartUpManagerActivity")) {
-                    return true;
-                }
-                if (启动(上下文, "com.iqoo.secure",
-                        "com.iqoo.secure.ui.phoneoptimize.BgStartUpManager")) {
-                    return true;
-                }
-                break;
+                return "已打开本应用的「应用信息」，点「电池」选「允许后台高耗电」";
             case 厂商_华为:
-                if (启动(上下文, "com.huawei.systemmanager",
-                        "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity")) {
-                    return true;
-                }
-                break;
+                return "已打开本应用的「应用信息」，点「耗电详情」关闭「智能限制」";
             default:
-                break;
+                return "已打开本应用的「应用信息」，请在这里允许后台运行";
         }
-        return 打开应用详情(上下文);
     }
 
-    public static boolean 打开后台限制(Context 上下文) {
+    // ---------------------------------------------------------------- 自启动
+
+    public static int 打开自启动(Context 上下文) {
         if (上下文 == null) {
-            return false;
+            return 打开_失败;
         }
         switch (厂商()) {
             case 厂商_小米:
-                if (启动(上下文, "com.miui.powerkeeper",
-                        "com.miui.powerkeeper.ui.HiddenAppsConfigActivity")) {
-                    return true;
+                if (启动组件(上下文, "com.miui.securitycenter",
+                        "com.miui.permcenter.autostart.AutoStartManagementActivity")) {
+                    return 打开_厂商页;
+                }
+                if (启动动作(上下文, "miui.intent.action.OP_AUTO_START")) {
+                    return 打开_厂商页;
                 }
                 break;
             case 厂商_OPPO:
-                if (启动(上下文, "com.coloros.oppoguardelf",
-                        "com.coloros.powermanager.fuelgaue.PowerUsageModelActivity")) {
-                    return true;
+                // ColorOS 12+ / 13 把自启动放进了「电池」应用里
+                if (启动组件(上下文, "com.oplus.battery",
+                        "com.oplus.startupapp.view.StartupAppListActivity")) {
+                    return 打开_厂商页;
                 }
-                if (启动(上下文, "com.coloros.oppoguardelf",
-                        "com.coloros.oppoguardelf.PowerSaveActivity")) {
-                    return true;
+                if (启动动作(上下文, "com.oplus.battery.permission.startup.StartupAppListActivity")) {
+                    return 打开_厂商页;
+                }
+                if (启动组件(上下文, "com.oplus.battery",
+                        "com.oplus.startupapp.view.OptimizationAutoStartActivity")) {
+                    return 打开_厂商页;
+                }
+                if (启动动作(上下文, "safe.intent.action.OPT_AUTO_APP_ACTIVITY")) {
+                    return 打开_厂商页;
+                }
+                // 老 ColorOS
+                if (启动组件(上下文, "com.coloros.safecenter",
+                        "com.coloros.safecenter.permission.startup.StartupAppListActivity")) {
+                    return 打开_厂商页;
+                }
+                if (启动组件(上下文, "com.coloros.safecenter",
+                        "com.coloros.safecenter.startupapp.StartupAppListActivity")) {
+                    return 打开_厂商页;
+                }
+                if (启动组件(上下文, "com.oppo.safe",
+                        "com.oppo.safe.permission.startup.StartupAppListActivity")) {
+                    return 打开_厂商页;
                 }
                 break;
             case 厂商_vivo:
-                if (启动(上下文, "com.vivo.abe",
-                        "com.vivo.applicationbehaviorengine.ui.ExcessivePowerManagerActivity")) {
-                    return true;
+                if (启动组件(上下文, "com.vivo.permissionmanager",
+                        "com.vivo.permissionmanager.activity.BgStartUpManagerActivity")) {
+                    return 打开_厂商页;
+                }
+                if (启动组件(上下文, "com.iqoo.secure",
+                        "com.iqoo.secure.ui.phoneoptimize.BgStartUpManager")) {
+                    return 打开_厂商页;
                 }
                 break;
             case 厂商_华为:
-                if (启动(上下文, "com.huawei.systemmanager",
-                        "com.huawei.systemmanager.power.ui.HwPowerManagerActivity")) {
-                    return true;
+                if (启动组件(上下文, "com.huawei.systemmanager",
+                        "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity")) {
+                    return 打开_厂商页;
+                }
+                if (启动组件(上下文, "com.hihonor.systemmanager",
+                        "com.hihonor.systemmanager.startupmgr.ui.StartupNormalAppListActivity")) {
+                    return 打开_厂商页;
                 }
                 break;
             default:
                 break;
         }
-        return 请求忽略电池优化(上下文);
+        // 厂商入口被系统加了保护（例如 ColorOS 的 StartupAppListActivity 只允许系统自己打开）
+        // 时不要硬开，退到「应用信息」页，那里一定有耗电/后台开关
+        return 退到应用详情(上下文);
     }
+
+    // ------------------------------------------------------- 电池优化 / 后台限制
+
+    public static int 打开后台限制(Context 上下文) {
+        if (上下文 == null) {
+            return 打开_失败;
+        }
+        switch (厂商()) {
+            case 厂商_小米:
+                if (启动组件(上下文, "com.miui.powerkeeper",
+                        "com.miui.powerkeeper.ui.HiddenAppsConfigActivity")) {
+                    return 打开_厂商页;
+                }
+                break;
+            case 厂商_OPPO:
+                if (启动组件(上下文, "com.oplus.battery",
+                        "com.oplus.powermanager.fuelgaue.PowerInspectIgnoreActivity")) {
+                    return 打开_厂商页;
+                }
+                if (启动组件(上下文, "com.coloros.oppoguardelf",
+                        "com.coloros.powermanager.fuelgaue.PowerUsageModelActivity")) {
+                    return 打开_厂商页;
+                }
+                break;
+            case 厂商_vivo:
+                if (启动组件(上下文, "com.vivo.abe",
+                        "com.vivo.applicationbehaviorengine.ui.ExcessivePowerManagerActivity")) {
+                    return 打开_厂商页;
+                }
+                break;
+            case 厂商_华为:
+                if (启动组件(上下文, "com.huawei.systemmanager",
+                        "com.huawei.systemmanager.power.ui.HwPowerManagerActivity")) {
+                    return 打开_厂商页;
+                }
+                break;
+            default:
+                break;
+        }
+        // 系统自带的「电池优化」列表，所有安卓都有，能直接看到本应用
+        if (启动组件(上下文, "com.android.settings",
+                "com.android.settings.Settings$HighPowerApplicationsActivity")) {
+            return 打开_厂商页;
+        }
+        if (请求忽略电池优化(上下文)) {
+            return 打开_厂商页;
+        }
+        return 退到应用详情(上下文);
+    }
+
+    /** 是否已经被系统放进“不优化”名单。 */
+    public static boolean 已忽略电池优化(Context 上下文) {
+        try {
+            PowerManager 电源 = (PowerManager) 上下文.getSystemService(Context.POWER_SERVICE);
+            return 电源 != null && 电源.isIgnoringBatteryOptimizations(上下文.getPackageName());
+        } catch (Throwable 忽略) {
+            return false;
+        }
+    }
+
+    // ------------------------------------------------------------ 应用列表
 
     /** 小米的「获取应用列表」开关，其他厂商没有这一项。 */
-    public static boolean 打开应用列表权限(Context 上下文) {
+    public static int 打开应用列表权限(Context 上下文) {
         if (上下文 == null) {
-            return false;
+            return 打开_失败;
         }
         if (厂商() == 厂商_小米) {
             Intent 意图 = new Intent("miui.intent.action.APP_PERM_EDITOR");
             意图.setComponent(new ComponentName("com.miui.securitycenter",
                     "com.miui.permcenter.permissions.PermissionsEditorActivity"));
             意图.putExtra("extra_pkgname", 上下文.getPackageName());
-            try {
-                上下文.startActivity(意图);
-                return true;
-            } catch (Throwable 忽略) {
-                // 走通用入口
+            if (启动意图(上下文, 意图)) {
+                return 打开_厂商页;
             }
         }
-        return 打开应用详情(上下文);
+        return 退到应用详情(上下文);
     }
 
-    public static boolean 打开悬浮窗设置(Context 上下文) {
+    public static int 打开悬浮窗设置(Context 上下文) {
         if (上下文 == null) {
-            return false;
+            return 打开_失败;
         }
-        try {
-            上下文.startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                    Uri.parse("package:" + 上下文.getPackageName())));
-            return true;
-        } catch (Throwable 异常) {
-            return 打开应用详情(上下文);
+        Intent 意图 = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                Uri.parse("package:" + 上下文.getPackageName()));
+        if (启动意图(上下文, 意图)) {
+            return 打开_厂商页;
         }
+        return 退到应用详情(上下文);
     }
 
     public static boolean 打开应用详情(Context 上下文) {
-        try {
-            上下文.startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                    Uri.parse("package:" + 上下文.getPackageName())));
-            return true;
-        } catch (Throwable 异常) {
-            return false;
-        }
+        Intent 意图 = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.parse("package:" + 上下文.getPackageName()));
+        return 启动意图(上下文, 意图);
+    }
+
+    private static int 退到应用详情(Context 上下文) {
+        return 打开应用详情(上下文) ? 打开_应用详情 : 打开_失败;
     }
 
     public static boolean 请求忽略电池优化(Context 上下文) {
-        try {
-            Intent 意图 = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                    Uri.parse("package:" + 上下文.getPackageName()));
-            上下文.startActivity(意图);
+        // 需要清单里声明 REQUEST_IGNORE_BATTERY_OPTIMIZATIONS，否则会抛 SecurityException
+        Intent 意图 = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                Uri.parse("package:" + 上下文.getPackageName()));
+        if (启动意图(上下文, 意图)) {
             return true;
-        } catch (Throwable 异常) {
-            try {
-                上下文.startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
-                return true;
-            } catch (Throwable 忽略) {
-                return false;
-            }
         }
+        return 启动意图(上下文, new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
     }
 
-    private static boolean 启动(Context 上下文, String 包, String 类) {
+    // ------------------------------------------------------------ 底层启动
+
+    private static boolean 启动组件(Context 上下文, String 包, String 类) {
+        Intent 意图 = new Intent();
+        意图.setComponent(new ComponentName(包, 类));
+        return 启动意图(上下文, 意图);
+    }
+
+    private static boolean 启动动作(Context 上下文, String 动作) {
+        Intent 意图 = new Intent(动作);
+        意图.addCategory(Intent.CATEGORY_DEFAULT);
+        return 启动意图(上下文, 意图);
+    }
+
+    /**
+     * 统一的打开入口：先确认目标页面存在（解析不到就不硬开，避免 ActivityNotFound 闪退），
+     * 再带上 NEW_TASK，最后把任何异常吞掉并返回 false，让界面给出可读提示。
+     */
+    private static boolean 启动意图(Context 上下文, Intent 意图) {
+        if (上下文 == null || 意图 == null) {
+            return false;
+        }
+        意图.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try {
-            Intent 意图 = new Intent();
-            意图.setComponent(new ComponentName(包, 类));
-            意图.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            if (意图.getComponent() != null) {
+                if (上下文.getPackageManager().resolveActivity(意图, 0) == null) {
+                    return false;
+                }
+            } else if (意图.resolveActivity(上下文.getPackageManager()) == null) {
+                return false;
+            }
             上下文.startActivity(意图);
             return true;
         } catch (Throwable 异常) {
+            // SecurityException：页面存在但被厂商加了权限保护；其他异常同理，一律当作没打开
             return false;
         }
     }

@@ -1,0 +1,225 @@
+package com.jianji.permissionlens.界面;
+
+import android.Manifest;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.View;
+
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentTransaction;
+
+import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.android.material.color.DynamicColors;
+import com.jianji.permissionlens.R;
+import com.jianji.permissionlens.工具.偏好;
+import com.jianji.permissionlens.工具.界面工具;
+import com.jianji.permissionlens.服务.监控服务;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/**
+ * 主界面：Material 3 四页签容器。
+ *
+ * 页面首次进入时才创建，之后切换用 show/hide 复用已有视图，不再每次重建布局、
+ * 重查数据库。切换用同步提交（commitNow），并强制统一可见性，
+ * 保证任何时刻只有一个页面在显示，不会出现两个页面叠在一起。
+ */
+public class 主界面 extends AppCompatActivity {
+
+    private final Map<Integer, Fragment> 页面缓存 = new LinkedHashMap<>();
+    private Fragment 当前页面;
+    private BottomNavigationView 底栏;
+    private int 当前编号 = View.NO_ID;
+
+    /** 页面可实现该接口，在被切换显示出来时收到一次回调。 */
+    public interface 可回到顶部 {
+        void 回到顶部();
+    }
+
+    /** 页面可实现该接口，在重新显示时刷新一次（自行做节流）。 */
+    public interface 可刷新 {
+        void 页面显示();
+    }
+
+    @Override
+    protected void onCreate(Bundle 状态) {
+        super.onCreate(状态);
+        DynamicColors.applyToActivityIfAvailable(this);
+        界面工具.开启沉浸式(this);
+        setContentView(R.layout.activity_main);
+
+        底栏 = findViewById(R.id.bottom_nav);
+        底栏.setItemHorizontalTranslationEnabled(false);
+
+        // 只让内容区让出状态栏，底部导航自己让出手势条，避免两层 padding 叠加
+        View 页面容器 = findViewById(R.id.page_container);
+        界面工具.留出系统栏(页面容器, true, false, 0);
+        界面工具.留出系统栏(底栏, false, true, 界面工具.转像素(this, 4));
+
+        // 系统重建界面时会自动把上次的页面加回来，先接管它们，避免再建一份导致两页重叠
+        接管已恢复页面();
+
+        底栏.setOnItemSelectedListener(项 -> {
+            显示页面(项.getItemId());
+            return true;
+        });
+        底栏.setOnItemReselectedListener(项 -> {
+            Fragment 页面 = 页面缓存.get(项.getItemId());
+            if (页面 instanceof 可回到顶部) {
+                ((可回到顶部) 页面).回到顶部();
+            }
+        });
+
+        int 初始页面 = 当前编号 != View.NO_ID ? 当前编号 : R.id.nav_apps;
+        Intent 意图 = getIntent();
+        if (意图 != null && "实时".equals(意图.getStringExtra("页面"))) {
+            初始页面 = R.id.nav_live;
+        }
+        if (当前编号 != 初始页面) {
+            底栏.setSelectedItemId(初始页面);
+            显示页面(初始页面);
+        } else {
+            // 已经恢复出上次的页面：只做一次可见性校正，不再重建
+            Fragment 目标 = 页面缓存.get(当前编号);
+            if (目标 != null) {
+                当前页面 = 目标;
+                统一可见性(目标);
+            }
+        }
+        申请通知权限();
+        恢复监控();
+    }
+
+    /** 上次开着监控/悬浮窗，更新或重启后自动把服务拉回来，别让开关显示开着却什么都不动。 */
+    private void 恢复监控() {
+        if (!偏好.监控中() && !偏好.悬浮窗开关()) {
+            return;
+        }
+        // 等首屏画完再拉起，避免启动瞬间抢资源
+        findViewById(R.id.main_root).postDelayed(() -> {
+            if (!监控服务.是否运行中()) {
+                监控服务.启动(主界面.this);
+            }
+        }, 800);
+    }
+
+    /** 把系统自动恢复回来的页面收进缓存，并直接作为当前页面。 */
+    private void 接管已恢复页面() {
+        for (Fragment 页面 : getSupportFragmentManager().getFragments()) {
+            if (页面 == null || 页面.getTag() == null) {
+                continue;
+            }
+            int 编号;
+            try {
+                编号 = Integer.parseInt(页面.getTag());
+            } catch (NumberFormatException 忽略) {
+                continue;
+            }
+            页面缓存.put(编号, 页面);
+            if (当前编号 == View.NO_ID || 页面.isVisible()) {
+                当前编号 = 编号;
+            }
+        }
+    }
+
+    private Fragment 创建页面(int 编号) {
+        if (编号 == R.id.nav_live) {
+            return new 实时页();
+        }
+        if (编号 == R.id.nav_perms) {
+            return new 权限页();
+        }
+        if (编号 == R.id.nav_settings) {
+            return new 设置页();
+        }
+        return new 应用页();
+    }
+
+    private void 显示页面(int 编号) {
+        Fragment 目标 = 页面缓存.get(编号);
+        if (目标 == null) {
+            目标 = 创建页面(编号);
+            页面缓存.put(编号, 目标);
+        }
+        if (编号 == 当前编号 && 目标 == 当前页面 && 目标.isVisible()) {
+            return;
+        }
+
+        FragmentTransaction 事务 = getSupportFragmentManager().beginTransaction();
+        事务.setReorderingAllowed(true);
+        if (目标.getId() == View.NO_ID || 目标.getFragmentManager() == null) {
+            事务.add(R.id.page_container, 目标, String.valueOf(编号));
+        }
+        for (Fragment 页面 : 页面缓存.values()) {
+            if (页面 == 目标) {
+                continue;
+            }
+            if (页面.isAdded() && !页面.isHidden()) {
+                事务.hide(页面);
+            }
+        }
+        事务.show(目标);
+        // 同步提交：不允许事务排队，杜绝“两个页面同时可见”的中间状态
+        事务.commitNowAllowingStateLoss();
+
+        boolean 首次显示 = 当前页面 != 目标;
+        当前页面 = 目标;
+        当前编号 = 编号;
+        统一可见性(目标);
+
+        if (首次显示 && 目标 instanceof 可刷新) {
+            ((可刷新) 目标).页面显示();
+        }
+    }
+
+    /** 最后一道保险：只让目标页面的视图可见，其余全部 GONE。 */
+    private void 统一可见性(Fragment 目标) {
+        for (Fragment 页面 : 页面缓存.values()) {
+            View 视图 = 页面.getView();
+            if (视图 == null) {
+                continue;
+            }
+            视图.setVisibility(页面 == 目标 ? View.VISIBLE : View.GONE);
+        }
+    }
+
+    @Override
+    public void onBackPressed() {
+        // 非首页时，返回键回首页，而不是直接退出
+        if (当前编号 != R.id.nav_apps && 当前编号 != View.NO_ID) {
+            底栏.setSelectedItemId(R.id.nav_apps);
+            return;
+        }
+        super.onBackPressed();
+    }
+
+    @Override
+    protected void onNewIntent(Intent 意图) {
+        super.onNewIntent(意图);
+        if (意图 != null && "实时".equals(意图.getStringExtra("页面"))) {
+            底栏.setSelectedItemId(R.id.nav_live);
+            显示页面(R.id.nav_live);
+        }
+    }
+
+    private void 申请通知权限() {
+        if (Build.VERSION.SDK_INT < 33) {
+            return;
+        }
+        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 2001);
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int 请求码, @NonNull String[] 权限, @NonNull int[] 结果) {
+        super.onRequestPermissionsResult(请求码, 权限, 结果);
+        // 拒绝通知权限不影响使用，仅少了常驻摘要
+    }
+}

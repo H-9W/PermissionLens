@@ -1,0 +1,259 @@
+package com.jianji.permissionlens.存储;
+
+import android.content.ContentValues;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+
+import com.jianji.permissionlens.模型.权限事件;
+import com.jianji.permissionlens.模型.权限汇总;
+import com.jianji.permissionlens.工具.权限词典;
+
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/** 权限使用记录的读写与聚合。 */
+public class 事件数据器 {
+
+    private 事件数据器() {
+    }
+
+    public static int 批量插入(List<权限事件> 列表) {
+        if (列表 == null || 列表.isEmpty()) {
+            return 0;
+        }
+        SQLiteDatabase 库 = 数据库助手.取().getWritableDatabase();
+        库.beginTransaction();
+        int 新增条数 = 0;
+        try {
+            for (权限事件 事件 : 列表) {
+                ContentValues 值 = new ContentValues();
+                值.put("时间", 事件.时间);
+                值.put("用户编号", 事件.用户编号);
+                值.put("包名", 事件.包名);
+                值.put("操作名", 事件.操作名);
+                值.put("权限名", 事件.权限名);
+                值.put("权限中文", 事件.权限中文);
+                值.put("前台", 事件.前台 ? 1 : 0);
+                值.put("前后台已判定", 事件.前后台已判定 ? 1 : 0);
+                值.put("结果", 事件.结果);
+                值.put("来源", 事件.来源);
+                值.put("原始行", 事件.原始行);
+                值.put("指纹", 事件.指纹());
+                long 编号 = 库.insertWithOnConflict("事件表", null, 值, SQLiteDatabase.CONFLICT_IGNORE);
+                if (编号 != -1) {
+                    新增条数++;
+                }
+            }
+            库.setTransactionSuccessful();
+        } finally {
+            库.endTransaction();
+        }
+        return 新增条数;
+    }
+
+    public static List<权限事件> 查询最新(int 限制) {
+        return 查询("SELECT 时间,用户编号,包名,操作名,权限名,权限中文,前台,前后台已判定,结果,来源,原始行 "
+                + "FROM 事件表 ORDER BY 时间 DESC LIMIT " + Math.max(1, 限制), null);
+    }
+
+    public static List<权限事件> 查询应用(String 包名, int 限制) {
+        return 查询("SELECT 时间,用户编号,包名,操作名,权限名,权限中文,前台,前后台已判定,结果,来源,原始行 "
+                + "FROM 事件表 WHERE 包名=? ORDER BY 时间 DESC LIMIT " + Math.max(1, 限制),
+                new String[]{包名});
+    }
+
+    private static List<权限事件> 查询(String 语句, String[] 参数) {
+        List<权限事件> 列表 = new ArrayList<>();
+        SQLiteDatabase 库 = 数据库助手.取().getReadableDatabase();
+        Cursor 游标 = 库.rawQuery(语句, 参数);
+        try {
+            while (游标.moveToNext()) {
+                权限事件 事件 = new 权限事件();
+                事件.时间 = 游标.getLong(0);
+                事件.用户编号 = 游标.getInt(1);
+                事件.包名 = 文本(游标, 2);
+                事件.操作名 = 文本(游标, 3);
+                事件.权限名 = 文本(游标, 4);
+                事件.权限中文 = 文本(游标, 5);
+                // 旧记录可能存的是英文操作名，读出来时按最新词典重新翻译一遍
+                if (事件.权限中文.isEmpty() || 事件.权限中文.equals(事件.操作名)) {
+                    String 新中文 = 权限词典.操作中文(事件.操作名);
+                    if (!新中文.isEmpty() && !新中文.equals(事件.操作名)) {
+                        事件.权限中文 = 新中文;
+                    }
+                }
+                事件.前台 = 游标.getInt(6) == 1;
+                事件.前后台已判定 = 游标.getInt(7) == 1;
+                事件.结果 = 文本(游标, 8);
+                事件.来源 = 文本(游标, 9);
+                事件.原始行 = 文本(游标, 10);
+                列表.add(事件);
+            }
+        } finally {
+            游标.close();
+        }
+        return 列表;
+    }
+
+    public static int 计数() {
+        SQLiteDatabase 库 = 数据库助手.取().getReadableDatabase();
+        Cursor 游标 = 库.rawQuery("SELECT COUNT(*) FROM 事件表", null);
+        try {
+            if (游标.moveToFirst()) {
+                return 游标.getInt(0);
+            }
+        } finally {
+            游标.close();
+        }
+        return 0;
+    }
+
+    public static int 清理(long 早于毫秒) {
+        SQLiteDatabase 库 = 数据库助手.取().getWritableDatabase();
+        return 库.delete("事件表", "时间<?", new String[]{String.valueOf(早于毫秒)});
+    }
+
+    public static void 清空() {
+        SQLiteDatabase 库 = 数据库助手.取().getWritableDatabase();
+        库.delete("事件表", null, null);
+    }
+
+    /**
+     * 一次分组查询算出所有统计，避免三次全表扫描（数据量大时权限页会明显变卡）。
+     */
+    public static List<权限汇总> 汇总() {
+        long 今日零点 = 今日零点();
+        SQLiteDatabase 库 = 数据库助手.取().getReadableDatabase();
+        Map<String, 权限汇总> 汇总表 = new LinkedHashMap<>();
+        Map<String, List<应用次数>> 应用统计 = new HashMap<>();
+
+        Cursor 游标 = 库.rawQuery("SELECT 权限名, 包名, COUNT(*), MAX(时间), SUM(前台),"
+                        + " SUM(CASE WHEN 时间>=? THEN 1 ELSE 0 END) "
+                        + "FROM 事件表 GROUP BY 权限名, 包名",
+                new String[]{String.valueOf(今日零点)});
+        try {
+            while (游标.moveToNext()) {
+                String 权限名 = 文本(游标, 0);
+                String 包名 = 文本(游标, 1);
+                int 次数 = 游标.getInt(2);
+                long 最近 = 游标.getLong(3);
+                int 前台 = 游标.getInt(4);
+                int 今日 = 游标.getInt(5);
+
+                权限汇总 项 = 汇总表.get(权限名);
+                if (项 == null) {
+                    项 = new 权限汇总();
+                    项.权限名 = 权限名;
+                    项.中文名 = 权限词典.权限中文(权限名);
+                    项.分组 = 权限词典.权限分组(权限名);
+                    项.敏感级别 = 权限词典.权限敏感(权限名);
+                    项.最近时间 = 最近;
+                    汇总表.put(权限名, 项);
+                }
+                项.总次数 += 次数;
+                项.前台次数 += 前台;
+                项.今日次数 += 今日;
+                if (最近 > 项.最近时间) {
+                    项.最近时间 = 最近;
+                }
+
+                List<应用次数> 候选 = 应用统计.get(权限名);
+                if (候选 == null) {
+                    候选 = new ArrayList<>();
+                    应用统计.put(权限名, 候选);
+                }
+                候选.add(new 应用次数(包名, 次数));
+            }
+        } finally {
+            游标.close();
+        }
+
+        for (权限汇总 项 : 汇总表.values()) {
+            项.后台次数 = Math.max(0, 项.总次数 - 项.前台次数);
+        }
+
+        Map<String, String> 名称表 = 应用名称表();
+        for (Map.Entry<String, 权限汇总> 项 : 汇总表.entrySet()) {
+            List<应用次数> 候选 = 应用统计.get(项.getKey());
+            if (候选 == null || 候选.isEmpty()) {
+                项.getValue().头部应用 = "—";
+                continue;
+            }
+            候选.sort((甲, 乙) -> Integer.compare(乙.次数, 甲.次数));
+            List<String> 名称列表 = new ArrayList<>();
+            for (应用次数 统计 : 候选) {
+                if (名称列表.size() >= 3) {
+                    break;
+                }
+                String 名称 = 名称表.get(统计.包名);
+                if (名称 == null || 名称.isEmpty()) {
+                    名称 = 统计.包名;
+                }
+                名称列表.add(名称 + " ×" + 统计.次数);
+            }
+            项.getValue().头部应用 = 连接(名称列表, "、");
+        }
+
+        List<权限汇总> 结果 = new ArrayList<>(汇总表.values());
+        结果.sort((甲, 乙) -> {
+            if (甲.敏感级别 != 乙.敏感级别) {
+                return 乙.敏感级别 - 甲.敏感级别;
+            }
+            return 乙.总次数 - 甲.总次数;
+        });
+        return 结果;
+    }
+
+    private static class 应用次数 {
+        final String 包名;
+        final int 次数;
+
+        应用次数(String 包名, int 次数) {
+            this.包名 = 包名;
+            this.次数 = 次数;
+        }
+    }
+
+    private static Map<String, String> 应用名称表() {
+        Map<String, String> 名称表 = new HashMap<>();
+        SQLiteDatabase 库 = 数据库助手.取().getReadableDatabase();
+        Cursor 游标 = 库.rawQuery("SELECT 包名, 名称 FROM 应用表", null);
+        try {
+            while (游标.moveToNext()) {
+                名称表.put(文本(游标, 0), 文本(游标, 1));
+            }
+        } finally {
+            游标.close();
+        }
+        return 名称表;
+    }
+
+    public static long 今日零点() {
+        Calendar 日历 = Calendar.getInstance();
+        日历.set(Calendar.HOUR_OF_DAY, 0);
+        日历.set(Calendar.MINUTE, 0);
+        日历.set(Calendar.SECOND, 0);
+        日历.set(Calendar.MILLISECOND, 0);
+        return 日历.getTimeInMillis();
+    }
+
+    private static String 连接(List<String> 列表, String 分隔) {
+        StringBuilder 结果 = new StringBuilder();
+        for (String 项 : 列表) {
+            if (结果.length() > 0) {
+                结果.append(分隔);
+            }
+            结果.append(项);
+        }
+        return 结果.toString();
+    }
+
+    private static String 文本(Cursor 游标, int 列) {
+        String 值 = 游标.getString(列);
+        return 值 == null ? "" : 值;
+    }
+}

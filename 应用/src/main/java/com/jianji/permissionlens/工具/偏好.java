@@ -1,0 +1,104 @@
+package com.jianji.permissionlens.工具;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+/** 本地设置存储，全部为中文键名语义。 */
+public class 偏好 {
+
+    private static final String 文件名 = "权限鉴视设置";
+    private static SharedPreferences 存储;
+
+    private 偏好() {
+    }
+
+    public static void 初始化(Context 上下文) {
+        if (存储 == null) {
+            存储 = 上下文.getApplicationContext().getSharedPreferences(文件名, Context.MODE_PRIVATE);
+        }
+    }
+
+    private static SharedPreferences 取() {
+        return 存储;
+    }
+
+    public static int 刷新间隔() {
+        return 取().getInt("刷新间隔秒", 3);
+    }
+
+    public static void 设刷新间隔(int 秒) {
+        取().edit().putInt("刷新间隔秒", 秒).apply();
+    }
+
+    public static boolean 显示噪音() {
+        return 取().getBoolean("显示系统噪音", false);
+    }
+
+    public static void 设显示噪音(boolean 显示) {
+        取().edit().putBoolean("显示系统噪音", 显示).apply();
+    }
+
+    public static boolean 悬浮窗开关() {
+        return 取().getBoolean("悬浮窗开启", false);
+    }
+
+    public static void 设悬浮窗开关(boolean 开启) {
+        取().edit().putBoolean("悬浮窗开启", 开启).apply();
+    }
+
+    public static boolean 通知开关() {
+        return 取().getBoolean("状态栏通知", true);
+    }
+
+    public static void 设通知开关(boolean 开启) {
+        取().edit().putBoolean("状态栏通知", 开启).apply();
+    }
+
+    public static boolean 开机自启() {
+        return 取().getBoolean("开机自启", false);
+    }
+
+    public static void 设开机自启(boolean 开启) {
+        取().edit().putBoolean("开机自启", 开启).apply();
+    }
+
+    public static boolean 监控中() {
+        return 取().getBoolean("监控运行中", false);
+    }
+
+    public static void 设监控中(boolean 运行) {
+        取().edit().putBoolean("监控运行中", 运行).apply();
+    }
+
+    public static int 保留天数() {
+        return 取().getInt("记录保留天数", 7);
+    }
+
+    public static void 设保留天数(int 天数) {
+        取().edit().putInt("记录保留天数", 天数).apply();
+    }
+
+    public static boolean 已回填() {
+        return 取().getBoolean("已完成首次回填", false);
+    }
+
+    public static void 设已回填(boolean 完成) {
+        取().edit().putBoolean("已完成首次回填", 完成).apply();
+    }
+
+    public static String 通道优先() {
+        return 取().getString("通道优先", "自动");
+    }
+
+    public static void 设通道优先(String 优先) {
+        取().edit().putString("通道优先", 优先).apply();
+    }
+
+    public static long 上次解析时间() {
+        return 取().getLong("上次解析时间", 0L);
+    }
+
+    public static void 设上次解析时间(long 毫秒) {
+        取().edit().putLong("上次解析时间", 毫秒).apply();
+    }
+}

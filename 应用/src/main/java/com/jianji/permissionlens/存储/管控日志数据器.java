@@ -1,0 +1,67 @@
+package com.jianji.permissionlens.存储;
+
+import android.content.ContentValues;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+
+import com.jianji.permissionlens.模型.管控记录;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** 管控操作的审计日志。 */
+public class 管控日志数据器 {
+
+    private 管控日志数据器() {
+    }
+
+    public static void 记录(String 包名, String 目标, String 动作, boolean 成功, String 说明) {
+        ContentValues 值 = new ContentValues();
+        值.put("时间", System.currentTimeMillis());
+        值.put("包名", 包名);
+        值.put("目标", 目标);
+        值.put("动作", 动作);
+        值.put("结果", 成功 ? 1 : 0);
+        值.put("说明", 说明);
+        数据库助手.取().getWritableDatabase().insert("管控日志表", null, 值);
+    }
+
+    public static List<管控记录> 查询最新(int 限制) {
+        List<管控记录> 列表 = new ArrayList<>();
+        SQLiteDatabase 库 = 数据库助手.取().getReadableDatabase();
+        Cursor 游标 = 库.rawQuery("SELECT 时间,包名,目标,动作,结果,说明 FROM 管控日志表 "
+                + "ORDER BY 编号 DESC LIMIT " + Math.max(1, 限制), null);
+        try {
+            while (游标.moveToNext()) {
+                管控记录 记录 = new 管控记录();
+                记录.时间 = 游标.getLong(0);
+                记录.包名 = 文本(游标, 1);
+                记录.目标 = 文本(游标, 2);
+                记录.动作 = 文本(游标, 3);
+                记录.成功 = 游标.getInt(4) == 1;
+                记录.说明 = 文本(游标, 5);
+                列表.add(记录);
+            }
+        } finally {
+            游标.close();
+        }
+        return 列表;
+    }
+
+    public static int 计数() {
+        Cursor 游标 = 数据库助手.取().getReadableDatabase().rawQuery("SELECT COUNT(*) FROM 管控日志表", null);
+        try {
+            if (游标.moveToFirst()) {
+                return 游标.getInt(0);
+            }
+        } finally {
+            游标.close();
+        }
+        return 0;
+    }
+
+    private static String 文本(Cursor 游标, int 列) {
+        String 值 = 游标.getString(列);
+        return 值 == null ? "" : 值;
+    }
+}

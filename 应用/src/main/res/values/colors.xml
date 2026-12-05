@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#0E4A44</color>
+    <color name="品牌色">#1F6F63</color>
+    <color name="品牌色深">#0E4A44</color>
+    <color name="强调色">#B8862B</color>
+    <color name="前后台_前台">#2E7D32</color>
+    <color name="前后台_后台">#B26A00</color>
+    <color name="结果_允许">#1B7F4B</color>
+    <color name="结果_拒绝">#B3261E</color>
+    <color name="徽标_已授予">#E3F2E7</color>
+    <color name="徽标_仅前台">#FFF3DC</color>
+    <color name="徽标_已拒绝">#FDE7E6</color>
+    <color name="徽标_未申请">#ECEFF1</color>
+    <color name="文本次级">#5F6B70</color>
+    <color name="分隔线">#1F000000</color>
+</resources>

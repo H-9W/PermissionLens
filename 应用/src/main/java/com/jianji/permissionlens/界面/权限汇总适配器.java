@@ -1,0 +1,78 @@
+package com.jianji.permissionlens.界面;
+
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.jianji.permissionlens.R;
+import com.jianji.permissionlens.工具.时间格式;
+import com.jianji.permissionlens.模型.权限汇总;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** 权限汇总适配器。 */
+public class 权限汇总适配器 extends RecyclerView.Adapter<权限汇总适配器.条目> {
+
+    private final List<权限汇总> 数据 = new ArrayList<>();
+
+    public 权限汇总适配器() {
+    }
+
+    public void 提交(List<权限汇总> 列表) {
+        数据.clear();
+        if (列表 != null) {
+            数据.addAll(列表);
+        }
+        notifyDataSetChanged();
+    }
+
+    public int 数量() {
+        return 数据.size();
+    }
+
+    @NonNull
+    @Override
+    public 条目 onCreateViewHolder(@NonNull ViewGroup 父, int 类型) {
+        View 视图 = LayoutInflater.from(父.getContext()).inflate(R.layout.item_perm_summary, 父, false);
+        return new 条目(视图);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull 条目 持有, int 位置) {
+        权限汇总 项 = 数据.get(位置);
+        持有.名称.setText(项.中文名);
+        持有.次数.setText(项.总次数 + " 次");
+        String 元信息 = 项.次数文案();
+        if (项.最近时间 > 0) {
+            元信息 += " · 最近 " + 时间格式.相对(项.最近时间);
+        }
+        元信息 += " · 前台 " + 项.前台次数 + " / 后台 " + 项.后台次数;
+        持有.元信息.setText(元信息);
+        持有.应用.setText("主要来源：" + 项.头部应用);
+    }
+
+    @Override
+    public int getItemCount() {
+        return 数据.size();
+    }
+
+    static class 条目 extends RecyclerView.ViewHolder {
+        final TextView 名称;
+        final TextView 次数;
+        final TextView 元信息;
+        final TextView 应用;
+
+        条目(@NonNull View 视图) {
+            super(视图);
+            名称 = 视图.findViewById(R.id.sum_name);
+            次数 = 视图.findViewById(R.id.sum_count);
+            元信息 = 视图.findViewById(R.id.sum_meta);
+            应用 = 视图.findViewById(R.id.sum_apps);
+        }
+    }
+}

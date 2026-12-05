@@ -57,16 +57,16 @@
 </tr>
 <tr>
 <td align="center"><img src="docs/screenshots/06-app-detail.png" width="330"><br><b>应用详情</b><br><sub>权限分组 · 中文说明 · 最近使用 · 状态徽标</sub></td>
-<td align="center"><img src="docs/screenshots/09-control-sheet.png" width="330"><br><b>一键管控</b><br><sub>允许 / 仅前台 / 拒绝 / 恢复默认</sub></td>
+<td align="center"><img src="docs/screenshots/16-permission-detail.png" width="330"><br><b>权限详情</b><br><sub>精确位置 54 次 · 14 个应用用过 · 前台 33 / 后台 21</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="docs/screenshots/05-permission-summary.png" width="330"><br><b>权限汇总</b><br><sub>调用次数 · 今日次数 · 前台/后台占比 · 来源应用</sub></td>
-<td align="center"><img src="docs/screenshots/14-overlay-follow.png" width="330"><br><b>悬浮窗跟随</b><br><sub>只显示你当前打开的那个应用</sub></td>
+<td align="center"><img src="docs/screenshots/05-permission-summary.png" width="330"><br><b>权限汇总</b><br><sub>点一项进详情 · 次数 / 今日 / 前后台 / 主要来源</sub></td>
+<td align="center"><img src="docs/screenshots/11-overlay.png" width="330"><br><b>半透明浮窗</b><br><sub>透出下层内容 · 展开 5 秒自动收成小球</sub></td>
 </tr>
 </table>
 
 <details>
-<summary><b>展开全部 15 张界面截图</b></summary>
+<summary><b>展开其余 8 张界面截图</b></summary>
 
 <table>
 <tr>
@@ -76,14 +76,13 @@
 <td align="center"><img src="docs/screenshots/08-quick-switch.png" width="200"><br><sub>快速切页</sub></td>
 </tr>
 <tr>
+<td align="center"><img src="docs/screenshots/09-control-sheet.png" width="200"><br><sub>一键管控</sub></td>
 <td align="center"><img src="docs/screenshots/10-control-applied.png" width="200"><br><sub>管控生效</sub></td>
-<td align="center"><img src="docs/screenshots/11-overlay.png" width="200"><br><sub>悬浮窗卡片</sub></td>
-<td align="center"><img src="docs/screenshots/12-overlay-only.png" width="200"><br><sub>仅开悬浮窗</sub></td>
 <td align="center"><img src="docs/screenshots/13-changelog.png" width="200"><br><sub>版本历史</sub></td>
+<td align="center"><img src="docs/screenshots/15-overlay-camera.png" width="200"><br><sub>相机里的浮窗</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="docs/screenshots/15-overlay-camera.png" width="200"><br><sub>相机调用浮窗</sub></td>
-<td align="center" colspan="3"><sub>真机截图：Redmi · Android 16 · HyperOS 3 · KernelSU（Root 通道）</sub></td>
+<td align="center" colspan="4"><sub>真机截图：Redmi · Android 16 · HyperOS 3 · KernelSU（Root 通道）</sub></td>
 </tr>
 </table>
 
@@ -174,13 +173,19 @@
 <tr>
 <td><b>权限维度汇总</b></td>
 <td>权限页</td>
-<td>某项权限被调用多少次、今日多少次、前台后台各多少、主要来自哪些应用</td>
+<td>每项权限共多少次、今日多少次、前台后台各多少、主要来源应用与中文含义</td>
 <td align="center">是</td>
 </tr>
 <tr>
-<td><b>悬浮窗与常驻通知</b></td>
+<td><b>权限详情</b></td>
+<td>权限页 → 任意一项</td>
+<td>这项权限被哪些应用用过、各用几次、第一次与最近一次、前后台分布；点应用可跳到它的全部权限</td>
+<td align="center">是</td>
+</tr>
+<tr>
+<td><b>半透明浮窗与常驻通知</b></td>
 <td>设置页</td>
-<td>显示当前应用最近一次敏感调用，可拖动、点击收成小球；当前应用本轮无记录时标注「最近一次」</td>
+<td>半透明卡片透出下层内容，展开 5 秒自动收成小球，可拖动贴边；只显示当前应用最近一次敏感调用</td>
 <td align="center">否</td>
 </tr>
 <tr>
@@ -298,16 +303,16 @@ flowchart TD
 
 ## 快速开始
 
-**① 装上应用** —— 到 [Releases](https://github.com/H-9W/PermissionLens/releases/latest) 下载 `PermissionLens-1.0.1.apk`（debug 签名，Android 8.0+）：
+**① 装上应用** —— 到 [Releases](https://github.com/H-9W/PermissionLens/releases/latest) 下载 `PermissionLens-1.0.2.apk`（debug 签名，Android 8.0+）：
 
 ```bash
-adb install -r PermissionLens-1.0.1.apk
+adb install -r PermissionLens-1.0.2.apk
 ```
 
 被系统拦截时（HyperOS 提示「安装被用户取消」）用 Root 安装：
 
 ```bash
-adb push PermissionLens-1.0.1.apk /data/local/tmp/q.apk
+adb push PermissionLens-1.0.2.apk /data/local/tmp/q.apk
 adb shell su -c "pm install -r /data/local/tmp/q.apk"
 ```
 
@@ -378,7 +383,12 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 <th align="left">变更</th>
 </tr>
 <tr>
-<td><b>v1.0.1</b><br><sub>当前版本</sub></td>
+<td><b>v1.0.2</b><br><sub>当前版本</sub></td>
+<td>2026-12-05</td>
+<td>悬浮窗改为半透明卡片，展开 5 秒自动收成小球，可拖动贴边；「权限」页每一项可点开，看哪些应用用过、各用几次、第一次与最近一次、前后台分布；只给英文名的系统权限补中文含义；切换应用后浮窗 2 秒内跟上；应用详情先用本地记录画出页面，再补系统最新状态。<sub>versionCode 3</sub></td>
+</tr>
+<tr>
+<td><b>v1.0.1</b></td>
 <td>2026-12-05</td>
 <td>悬浮窗与通知只跟随当前前台应用（<code>取当前前台包名()</code>：使用情况统计优先，回退 <code>dumpsys activity activities | grep ResumedActivity</code>，过滤系统进程与自身）；当前应用本轮无记录时回查最近一条并标注「最近一次」；启动时自动恢复上次开启的监控与浮窗，<code>监控服务.onDestroy</code> 不再把「监控中」写成 false。<sub>versionCode 2</sub></td>
 </tr>

@@ -6,6 +6,7 @@ import android.database.sqlite.SQLiteDatabase;
 
 import com.jianji.permissionlens.模型.权限事件;
 import com.jianji.permissionlens.模型.权限汇总;
+import com.jianji.permissionlens.模型.权限应用用量;
 import com.jianji.permissionlens.工具.权限词典;
 
 import java.util.ArrayList;
@@ -149,6 +150,8 @@ public class 事件数据器 {
                     项 = new 权限汇总();
                     项.权限名 = 权限名;
                     项.中文名 = 权限词典.权限中文(权限名);
+                    String 说明 = 权限词典.权限说明(权限名);
+                    项.说明 = 说明 == null || 说明.isEmpty() ? "系统权限，暂无中文说明" : 说明;
                     项.分组 = 权限词典.权限分组(权限名);
                     项.敏感级别 = 权限词典.权限敏感(权限名);
                     项.最近时间 = 最近;
@@ -205,6 +208,36 @@ public class 事件数据器 {
             }
             return 乙.总次数 - 甲.总次数;
         });
+        return 结果;
+    }
+
+    /** 单个权限的应用明细：哪些应用用过、各几次、第一次和最近一次分别是什么时候。 */
+    public static List<权限应用用量> 权限应用用量(String 权限名) {
+        List<权限应用用量> 结果 = new ArrayList<>();
+        if (权限名 == null || 权限名.isEmpty()) {
+            return 结果;
+        }
+        Map<String, String> 名称表 = 应用名称表();
+        SQLiteDatabase 库 = 数据库助手.取().getReadableDatabase();
+        Cursor 游标 = 库.rawQuery("SELECT 包名, COUNT(*), MIN(时间), MAX(时间), SUM(前台) "
+                        + "FROM 事件表 WHERE 权限名=? GROUP BY 包名 ORDER BY COUNT(*) DESC",
+                new String[]{权限名});
+        try {
+            while (游标.moveToNext()) {
+                权限应用用量 项 = new 权限应用用量();
+                项.包名 = 文本(游标, 0);
+                项.次数 = 游标.getInt(1);
+                项.最早时间 = 游标.getLong(2);
+                项.最晚时间 = 游标.getLong(3);
+                项.前台次数 = 游标.getInt(4);
+                项.后台次数 = Math.max(0, 项.次数 - 项.前台次数);
+                String 名称 = 名称表.get(项.包名);
+                项.名称 = (名称 == null || 名称.isEmpty()) ? 项.包名 : 名称;
+                结果.add(项);
+            }
+        } finally {
+            游标.close();
+        }
         return 结果;
     }
 

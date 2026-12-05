@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 收起后的小球：半透明，几乎不挡视线 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="oval">
-    <solid android:color="?attr/colorPrimary" />
+    <solid android:color="#CC00897B" />
     <stroke
-        android:width="2dp"
-        android:color="#FFFFFFFF" />
+        android:width="1dp"
+        android:color="#66FFFFFF" />
 </shape>

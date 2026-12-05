@@ -55,8 +55,29 @@ public class 应用扫描器 {
         return 列表;
     }
 
-    private static void 尝试加入(PackageManager 管理器, PackageInfo 包, List<应用信息> 列表) {
+    /**
+     * 只读一个应用的信息。
+     *
+     * 应用详情页以前读不到权限时会调用整机扫描（几百个应用，还可能要跑 shell），
+     * 点进去要等好几秒。改成只查这一个包，几十毫秒就够。
+     */
+    public static 应用信息 扫描单个(Context 上下文, String 包名) {
+        if (包名 == null || 包名.isEmpty()) {
+            return null;
+        }
         try {
+            PackageManager 管理器 = 上下文.getPackageManager();
+            PackageInfo 包 = 管理器.getPackageInfo(包名, PackageManager.GET_PERMISSIONS);
+            if (包 == null || 包.applicationInfo == null) {
+                return null;
+            }
+            return 组装应用(管理器, 包, 包.applicationInfo);
+        } catch (Throwable 忽略) {
+            return null;
+        }
+    }
+
+    private static void 尝试加入(PackageManager 管理器, PackageInfo 包, List<应用信息> 列表) {        try {
             ApplicationInfo 程序 = 包.applicationInfo;
             if (程序 == null) {
                 return;
@@ -186,7 +207,9 @@ public class 应用扫描器 {
             条目.权限名 = 权限名;
             条目.中文名 = 权限词典.权限中文(权限名);
             条目.分组 = 权限词典.权限分组(权限名);
-            条目.说明 = 权限词典.权限说明(权限名);
+            String 说明 = 权限词典.权限说明(权限名);
+            // 词典里没有的权限也要给一句人话，别只留一串英文
+            条目.说明 = 说明 == null || 说明.isEmpty() ? "系统权限，暂无中文说明" : 说明;
             条目.敏感级别 = 权限词典.权限敏感(权限名);
             条目.已声明 = true;
             条目.已授予 = 已授予;

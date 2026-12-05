@@ -18,6 +18,20 @@ public class 权限操作读取器 {
                     + "(?:;\\s*(.*))?$");
     private static final Pattern 时长 = Pattern.compile("time=(\\S+)");
 
+    /** 10 秒内复用同一份 AppOps 状态，避免反复执行 shell 命令。 */
+    private static final long 缓存有效期毫秒 = 10_000L;
+    private static final Map<String, 缓存项> 缓存表 = new HashMap<>();
+
+    private static class 缓存项 {
+        final Map<String, 操作状态> 值;
+        final long 时刻;
+
+        缓存项(Map<String, 操作状态> 值) {
+            this.值 = 值;
+            this.时刻 = System.currentTimeMillis();
+        }
+    }
+
     private 权限操作读取器() {
     }
 
@@ -31,11 +45,28 @@ public class 权限操作读取器 {
         if (!命令守卫.合法包名(包名)) {
             return 空表;
         }
+        synchronized (缓存表) {
+            缓存项 旧 = 缓存表.get(包名);
+            if (旧 != null && System.currentTimeMillis() - 旧.时刻 < 缓存有效期毫秒) {
+                return 旧.值;
+            }
+        }
         执行结果 结果 = 通道网关.执行("appops get " + 包名, 12000);
         if (!结果.成功() || 结果.标准输出.isEmpty()) {
             return 空表;
         }
-        return 解析(结果.标准输出);
+        Map<String, 操作状态> 解析结果 = 解析(结果.标准输出);
+        synchronized (缓存表) {
+            缓存表.put(包名, new 缓存项(解析结果));
+        }
+        return 解析结果;
+    }
+
+    /** 管控改了权限之后调用，保证下一次读到的是新状态。 */
+    public static void 清除缓存() {
+        synchronized (缓存表) {
+            缓存表.clear();
+        }
     }
 
     public static Map<String, 操作状态> 解析(String 文本) {

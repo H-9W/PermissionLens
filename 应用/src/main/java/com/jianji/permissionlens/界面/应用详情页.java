@@ -60,6 +60,18 @@ public class 应用详情页 extends AppCompatActivity implements 管控底部�
     private long 上次刷新时间;
     private static final int 首屏权限数 = 60;
 
+    /**
+     * 刚看过的应用先拿内存里的权限清单顶上，点进去马上就有内容，
+     * 不用等数据库和系统状态读完。最多留 12 个应用，避免占内存。
+     */
+    private static final java.util.LinkedHashMap<String, List<权限条目>> 权限缓存 =
+            new java.util.LinkedHashMap<String, List<权限条目>>(16, 0.75f, true) {
+                @Override
+                protected boolean removeEldestEntry(Map.Entry<String, List<权限条目>> 最旧) {
+                    return size() > 12;
+                }
+            };
+
     @Override
     protected void onCreate(Bundle 状态) {
         super.onCreate(状态);
@@ -89,7 +101,34 @@ public class 应用详情页 extends AppCompatActivity implements 管控底部�
                 界面工具.转像素(this, 12));
 
         后台 = Executors.newSingleThreadExecutor();
+
+        // 先把名字填上、把上次看过的清单顶上，页面瞬间有内容，再慢慢补最新状态
+        String 传入名称 = getIntent() == null ? "" : getIntent().getStringExtra("名称");
+        if (!TextUtils.isEmpty(传入名称)) {
+            名称文本.setText(传入名称);
+        }
+        包名文本.setText(包名);
+        List<权限条目> 缓存清单;
+        synchronized (权限缓存) {
+            缓存清单 = 权限缓存.get(包名);
+        }
+        if (缓存清单 != null && !缓存清单.isEmpty()) {
+            权限列表.clear();
+            权限列表.addAll(缓存清单);
+            权限徽标.setText("权限 " + 已授予数(权限列表) + "/" + 权限列表.size());
+            渲染权限(权限列表);
+        }
         刷新();
+    }
+
+    private int 已授予数(List<权限条目> 权限) {
+        int 已授予 = 0;
+        for (权限条目 条目 : 权限) {
+            if (条目.已授予) {
+                已授予++;
+            }
+        }
+        return 已授予;
     }
 
     private void 刷新() {
@@ -111,11 +150,18 @@ public class 应用详情页 extends AppCompatActivity implements 管控底部�
                 // 无记录时后面再补
             }
             try {
-                权限 = 权限数据器.读取(包名);
+                synchronized (权限缓存) {
+                    List<权限条目> 缓存清单 = 权限缓存.get(包名);
+                    if (缓存清单 != null) {
+                        权限 = new ArrayList<>(缓存清单);
+                    }
+                }
+                if (权限.isEmpty()) {
+                    权限 = 权限数据器.读取(包名);
+                }
                 if (权限.isEmpty()) {
                     权限 = 从扫描补全(当前应用);
                 }
-                权限 = 合并实时状态(权限);
             } catch (Throwable 忽略) {
                 // 未授权时保留本地数据
             }
@@ -146,24 +192,47 @@ public class 应用详情页 extends AppCompatActivity implements 管控底部�
                 渲染记录(结果事件);
                 正在刷新 = false;
             });
+
+            // 第二阶段：把系统里的真实授权状态补上（有缓存，通常几十毫秒）
+            if (!权限.isEmpty()) {
+                List<权限条目> 最新 = 合并实时状态(权限);
+                synchronized (权限缓存) {
+                    权限缓存.put(包名, new ArrayList<>(最新));
+                }
+                if (isFinishing()) {
+                    return;
+                }
+                runOnUiThread(() -> {
+                    if (isFinishing() || 权限列表.isEmpty()) {
+                        return;
+                    }
+                    权限列表.clear();
+                    权限列表.addAll(最新);
+                    权限列表.sort((甲, 乙) -> {
+                        String 甲组 = 甲.分组 == null ? "" : 甲.分组;
+                        String 乙组 = 乙.分组 == null ? "" : 乙.分组;
+                        return 甲组.compareTo(乙组);
+                    });
+                    权限徽标.setText("权限 " + 已授予数(权限列表) + "/" + 权限列表.size());
+                    渲染权限(权限列表);
+                });
+            }
         });
     }
 
-    /** 从未扫描过该应用时，用系统接口补一份声明权限清单。 */
+    /** 从未扫描过该应用时，只读这一个包，别为此扫全机。 */
     private List<权限条目> 从扫描补全(应用信息 当前应用) {
         if (当前应用 == null) {
             return new ArrayList<>();
         }
         try {
-            List<应用信息> 全部 = 应用扫描器.扫描(this);
-            for (应用信息 项 : 全部) {
-                if (包名.equals(项.包名)) {
-                    权限数据器.保存(包名, 项.权限清单);
-                    return 项.权限清单;
-                }
+            应用信息 单个 = 应用扫描器.扫描单个(this, 包名);
+            if (单个 != null) {
+                权限数据器.保存(包名, 单个.权限清单);
+                return 单个.权限清单;
             }
         } catch (Throwable 忽略) {
-            // 忽略扫描失败
+            // 忽略读取失败
         }
         return new ArrayList<>();
     }
@@ -421,6 +490,12 @@ public class 应用详情页 extends AppCompatActivity implements 管控底部�
 
     @Override
     public void 已修改(String 包名, String 权限名, boolean 成功, String 说明) {
+        // 刚改完，旧状态和旧清单都不能再用
+        权限状态读取器.清除缓存();
+        权限操作读取器.清除缓存();
+        synchronized (权限缓存) {
+            权限缓存.remove(包名);
+        }
         刷新();
     }
 

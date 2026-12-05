@@ -1,5 +1,6 @@
 package com.jianji.permissionlens.界面;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -47,7 +48,7 @@ public class 权限页 extends Fragment implements 轻事件总线.监听器, �
     @Override
     public void onViewCreated(@NonNull View 视图, @Nullable Bundle 状态) {
         后台 = Executors.newSingleThreadExecutor();
-        适配器 = new 权限汇总适配器();
+        适配器 = new 权限汇总适配器(this::打开明细);
         RecyclerView 列表 = 视图.findViewById(R.id.perms_list);
         列表.setLayoutManager(new LinearLayoutManager(requireContext()));
         列表.setAdapter(适配器);
@@ -82,9 +83,21 @@ public class 权限页 extends Fragment implements 轻事件总线.监听器, �
                 适配器.提交(结果);
                 空状态.setVisibility(结果.isEmpty() ? View.VISIBLE : View.GONE);
                 副标题.setText(结果.isEmpty() ? "按权限查看谁在用、用了多少次"
-                        : ("按权限汇总 · 共 " + 结果.size() + " 项有记录"));
+                        : ("按权限汇总 · 共 " + 结果.size() + " 项有记录 · 点一项看明细"));
             });
         });
+    }
+
+    /** 点某一项权限，进到二级页看是哪些应用在用、各用了几次、最早和最晚一次。 */
+    private void 打开明细(权限汇总 项) {
+        if (!isAdded() || 项 == null) {
+            return;
+        }
+        Intent 意图 = new Intent(requireContext(), 权限详情页.class);
+        意图.putExtra(权限详情页.参数_权限名, 项.权限名);
+        意图.putExtra(权限详情页.参数_中文名, 项.中文名);
+        意图.putExtra(权限详情页.参数_说明, 项.说明);
+        startActivity(意图);
     }
 
     private void 安排刷新() {

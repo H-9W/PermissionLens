@@ -71,6 +71,9 @@ public class 监控服务 extends Service {
     private long 下次采集时刻;
     private 悬浮窗管理器 悬浮窗;
     private Notification 当前通知;
+    private boolean 前台检查已启动;
+    private String 上次前台查询结果 = "";
+    private long 上次前台查询时刻;
 
     public static void 启动(Context 上下文) {
         Intent 意图 = new Intent(上下文, 监控服务.class);
@@ -194,13 +197,68 @@ public class 监控服务 extends Service {
                     悬浮窗 = new 悬浮窗管理器(this);
                     悬浮窗.显示();
                 }
+                启动前台检查();
             } else if (悬浮窗 != null) {
                 悬浮窗.移除();
                 悬浮窗 = null;
+                停止前台检查();
             }
         } catch (Throwable 忽略) {
             // 悬浮窗异常不能影响监控本身
         }
+    }
+
+    /**
+     * 每隔两秒轻量看一眼用户是不是换了应用。
+     *
+     * 以前只在采集循环里更新前台应用，刷新间隔被调到 15 秒时，浮窗会在旧应用上停很久，
+     * 看起来就像“显示别的应用”。现在单独用 2 秒的节奏跟一下，换应用基本立刻跟上，
+     * 而且这活儿放在后台线程做，不占主线程。
+     */
+    private final Runnable 前台检查任务 = new Runnable() {
+        @Override
+        public void run() {
+            if (已停止 || 悬浮窗 == null || !偏好.悬浮窗开关()) {
+                前台检查已启动 = false;
+                return;
+            }
+            检查前台变化();
+            主线程.postDelayed(this, 2000);
+        }
+    };
+
+    private void 启动前台检查() {
+        if (前台检查已启动) {
+            return;
+        }
+        前台检查已启动 = true;
+        主线程.removeCallbacks(前台检查任务);
+        主线程.postDelayed(前台检查任务, 2000);
+    }
+
+    private void 停止前台检查() {
+        前台检查已启动 = false;
+        主线程.removeCallbacks(前台检查任务);
+    }
+
+    private void 检查前台变化() {
+        // 采集正在进行时先让路，别和 dumpsys 抢通道
+        if (采集中.get()) {
+            return;
+        }
+        后台.execute(() -> {
+            try {
+                String 包名 = 取当前前台包名();
+                if (包名.isEmpty() || 包名.equals(当前前台包名)) {
+                    return;
+                }
+                当前前台包名 = 包名;
+                // 换应用了就马上把浮窗切过去，不等下一轮采集
+                主线程.post(this::悬浮窗空闲);
+            } catch (Throwable 忽略) {
+                // 读不到前台应用时保持原样，下一轮再试
+            }
+        });
     }
 
     private final Runnable 循环任务 = new Runnable() {
@@ -486,6 +544,18 @@ public class 监控服务 extends Service {
 
     /** 取当前前台应用包名：先试系统的使用记录，没有授权时用 root 读当前 Activity。 */
     private String 取当前前台包名() {
+        // 两秒内的结果直接复用，避免反复跑 dumpsys 拖慢采集
+        long 现在 = System.currentTimeMillis();
+        if (!上次前台查询结果.isEmpty() && 现在 - 上次前台查询时刻 < 1500L) {
+            return 上次前台查询结果;
+        }
+        String 结果包名 = 查询前台包名();
+        上次前台查询结果 = 结果包名;
+        上次前台查询时刻 = 现在;
+        return 结果包名;
+    }
+
+    private String 查询前台包名() {
         try {
             if (前台追踪器.有查看权限(this)) {
                 String 包名 = 前台追踪器.当前前台包名(this);
@@ -557,6 +627,7 @@ public class 监控服务 extends Service {
         已停止 = true;
         运行中 = false;
         偏好.设监控中(false);
+        停止前台检查();
         if (悬浮窗 != null) {
             悬浮窗.移除();
             悬浮窗 = null;
@@ -575,6 +646,7 @@ public class 监控服务 extends Service {
     public void onDestroy() {
         已停止 = true;
         运行中 = false;
+        停止前台检查();
         // 不在这里把“监控中”改成 false：被系统清掉时用户其实还开着，
         // 保留标记，下次打开应用会自动恢复；只有用户主动停止才写 false。
         轻事件总线.取消(设置监听);

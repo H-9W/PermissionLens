@@ -69,6 +69,8 @@ public class 应用页 extends Fragment implements 轻事件总线.监听器, �
         适配器 = new 应用适配器(应用 -> {
             Intent 意图 = new Intent(requireContext(), 应用详情页.class);
             意图.putExtra("包名", 应用.包名);
+            // 顺手把名字带过去，详情页首帧就能显示，不用等数据库
+            意图.putExtra("名称", 应用.名称);
             startActivity(意图);
         });
 

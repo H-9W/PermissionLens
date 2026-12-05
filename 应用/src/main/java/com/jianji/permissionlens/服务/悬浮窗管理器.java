@@ -3,6 +3,8 @@ package com.jianji.permissionlens.服务;
 import android.content.Context;
 import android.graphics.PixelFormat;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
 import android.view.Gravity;
 import android.view.LayoutInflater;
@@ -13,11 +15,16 @@ import android.widget.TextView;
 
 import com.jianji.permissionlens.R;
 
-/** 系统悬浮窗：显示最近一次权限使用，可拖拽、可折叠成小球。 */
+/** 系统悬浮窗：半透明卡片，显示当前应用的权限使用，可拖拽，安静 5 秒自动收成小球。 */
 public class 悬浮窗管理器 {
+
+    /** 展开后多久自动收起，避免一直挡着屏幕。 */
+    private static final long 自动收起毫秒 = 5000L;
 
     private final Context 上下文;
     private final WindowManager 窗口管理;
+    private final Handler 主线程 = new Handler(Looper.getMainLooper());
+    private final Runnable 自动收起任务 = this::折叠;
     private View 根视图;
     private View 卡片;
     private View 小球;
@@ -79,11 +86,13 @@ public class 悬浮窗管理器 {
                     PixelFormat.TRANSLUCENT);
             参数.gravity = Gravity.TOP | Gravity.START;
             参数.x = 界面边距();
-            // 往下放一点，别压住状态栏和页面标题
-            参数.y = 界面边距() * 8;
+            // 往下放一点：避开状态栏、页面大标题和搜索框，别一上来就压住文字
+            参数.y = Math.round(上下文.getResources().getDisplayMetrics().heightPixels * 0.28f);
 
             窗口管理.addView(根视图, 参数);
             已添加 = true;
+            // 卡片先亮 5 秒打个招呼，然后自动收成小球，不长期占屏
+            重置自动收起();
             return true;
         } catch (Throwable 异常) {
             根视图 = null;
@@ -119,16 +128,25 @@ public class 悬浮窗管理器 {
             if (标签文本 != null) {
                 标签文本.setText(标签);
             }
+            // 注意：内容更新不重置收起计时。否则监控每 3 秒刷一次，卡片永远收不起来，
+            // 又会变成挡住整个屏幕。只有用户点开/拖动时才重新计时。
         });
+    }
+
+    private void 重置自动收起() {
+        主线程.removeCallbacks(自动收起任务);
+        主线程.postDelayed(自动收起任务, 自动收起毫秒);
     }
 
     private void 折叠() {
         if (卡片 == null || 小球 == null) {
             return;
         }
+        主线程.removeCallbacks(自动收起任务);
         折叠 = true;
         卡片.setVisibility(View.GONE);
         小球.setVisibility(View.VISIBLE);
+        小球.setAlpha(0.92f);
         小球.setScaleX(0.8f);
         小球.setScaleY(0.8f);
         小球.animate().scaleX(1f).scaleY(1f).setDuration(180).start();
@@ -141,9 +159,47 @@ public class 悬浮窗管理器 {
         折叠 = false;
         小球.setVisibility(View.GONE);
         卡片.setVisibility(View.VISIBLE);
+        // 小球被拖到屏幕边角时，展开的卡片可能有一半跑到屏幕外，这里先把它挪回可视范围
+        收敛到屏幕内();
         卡片.setAlpha(0f);
         卡片.setTranslationY(界面边距());
         卡片.animate().alpha(1f).translationY(0f).setDuration(180).start();
+        重置自动收起();
+    }
+
+    /** 保证整张卡片都在屏幕里，不会被右边或下边切掉。 */
+    private void 收敛到屏幕内() {
+        if (参数 == null || 窗口管理 == null || 根视图 == null) {
+            return;
+        }
+        float 密度 = 上下文.getResources().getDisplayMetrics().density;
+        int 屏宽 = 上下文.getResources().getDisplayMetrics().widthPixels;
+        int 屏高 = 上下文.getResources().getDisplayMetrics().heightPixels;
+        int 卡宽 = Math.round(200 * 密度);
+        int 卡高 = Math.round(104 * 密度);
+        int 边距 = 界面边距();
+        int 最大X = Math.max(边距, 屏宽 - 卡宽 - 边距);
+        int 最大Y = Math.max(边距, 屏高 - 卡高 - 边距);
+        boolean 需要挪 = false;
+        if (参数.x > 最大X) {
+            参数.x = 最大X;
+            需要挪 = true;
+        }
+        if (参数.x < 边距) {
+            参数.x = 边距;
+            需要挪 = true;
+        }
+        if (参数.y > 最大Y) {
+            参数.y = 最大Y;
+            需要挪 = true;
+        }
+        if (需要挪) {
+            try {
+                窗口管理.updateViewLayout(根视图, 参数);
+            } catch (Throwable 忽略) {
+                // 视图已被移除时忽略
+            }
+        }
     }
 
     private boolean 处理触摸(View 视图, MotionEvent 事件) {
@@ -157,6 +213,8 @@ public class 悬浮窗管理器 {
                 起始X = 参数.x;
                 起始Y = 参数.y;
                 移动过 = false;
+                // 手指按着的时候别自动收起
+                主线程.removeCallbacks(自动收起任务);
                 return true;
             case MotionEvent.ACTION_MOVE:
                 int 偏移X = (int) (事件.getRawX() - 按下X);
@@ -179,6 +237,8 @@ public class 悬浮窗管理器 {
                     } else if (视图 == 小球 && 折叠) {
                         展开();
                     }
+                } else if (!折叠) {
+                    重置自动收起();
                 }
                 return true;
             default:
@@ -187,6 +247,7 @@ public class 悬浮窗管理器 {
     }
 
     public void 移除() {
+        主线程.removeCallbacks(自动收起任务);
         if (!已添加 || 根视图 == null || 窗口管理 == null) {
             return;
         }

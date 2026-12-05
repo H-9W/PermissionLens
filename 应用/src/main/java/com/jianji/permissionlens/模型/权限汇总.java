@@ -5,6 +5,7 @@ public class 权限汇总 {
 
     public String 权限名 = "";
     public String 中文名 = "";
+    public String 说明 = "";
     public String 分组 = "其他";
     public int 敏感级别 = 1;
     public int 总次数;

@@ -111,20 +111,14 @@ public class 应用页 extends Fragment implements 轻事件总线.监听器, �
         刷新();
     }
 
-    private void 初始化筛选(ChipGroup 组) {
+    private void 初始化筛选(滑动分段条 组) {
         String[] 名称 = {"全部", "第三方", "系统", "敏感", "有记录"};
-        for (int 序号 = 0; 序号 < 名称.length; 序号++) {
-            final int 索引 = 序号;
-            Chip 芯片 = com.jianji.permissionlens.工具.芯片工具.建(requireContext(), 名称[序号]);
-            芯片.setTag(序号);
-            芯片.setOnClickListener(视图 -> {
-                当前筛选 = 索引;
-                com.jianji.permissionlens.工具.芯片工具.设选中(组, 索引);
-                应用过滤();
-            });
-            组.addView(芯片);
-        }
-        com.jianji.permissionlens.工具.芯片工具.设选中(组, 0);
+        组.设置项(名称);
+        组.设置回调(索引 -> {
+            当前筛选 = 索引;
+            应用过滤();
+        });
+        组.设选中(0, false);
     }
 
     private void 刷新() {
@@ -177,9 +171,21 @@ public class 应用页 extends Fragment implements 轻事件总线.监听器, �
                     }
                 }
                 String 状态 = 通道网关.状态文本();
-                副标题.setText("共 " + 全部数据.size() + " 个应用 · 系统应用 " + 系统数 + " 个 · " + 状态
+                副标题.setText(状态
                         + (全部数据.size() < 5
                         ? "\n只读到部分应用，请到「设置」里授权 Root 或 Shizuku" : ""));
+                TextView 合计数 = 加载中.getRootView().findViewById(R.id.apps_stat_total);
+                TextView 三方数 = 加载中.getRootView().findViewById(R.id.apps_stat_third);
+                TextView 记录数 = 加载中.getRootView().findViewById(R.id.apps_stat_recorded);
+                if (合计数 != null) {
+                    合计数.setText(String.valueOf(全部数据.size()));
+                }
+                if (三方数 != null) {
+                    三方数.setText(String.valueOf(全部数据.size() - 系统数));
+                }
+                if (记录数 != null) {
+                    记录数.setText(String.valueOf(有记录包名.size()));
+                }
                 应用过滤();
             });
         });
@@ -277,4 +283,7 @@ public class 应用页 extends Fragment implements 轻事件总线.监听器, �
         super.onDestroyView();
     }
 }
+
+
+
 

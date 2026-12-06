@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 分段条里的滑动胶囊：几乎透明的品牌色，随手指移动，不是死的背景块 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="#2412A17B" />
+    <stroke
+        android:width="1dp"
+        android:color="#3312A17B" />
+    <corners android:radius="@dimen/胶囊圆角" />
+</shape>

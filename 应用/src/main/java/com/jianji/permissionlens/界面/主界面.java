@@ -39,7 +39,8 @@ public class 主界面 extends AppCompatActivity {
 
     private final Map<Integer, Fragment> 页面缓存 = new LinkedHashMap<>();
     private Fragment 当前页面;
-    private View 底栏;
+    private 滑动底栏 底栏;
+    private View 页面容器;
     private int 当前编号;
 
     private final int[] 页签编号 = {页_应用, 页_实时, 页_权限, 页_设置};
@@ -69,11 +70,29 @@ public class 主界面 extends AppCompatActivity {
         setContentView(R.layout.activity_main);
 
         底栏 = findViewById(R.id.bottom_nav);
+        底栏.设置项数(页签编号.length);
+        底栏.设置回调(下标 -> {
+            int 编号 = 页签编号[Math.max(0, Math.min(下标, 页签编号.length - 1))];
+            if (编号 != 当前编号) {
+                选中(编号);
+                显示页面(编号);
+            }
+        });
 
-        // 只让内容区让出状态栏，底栏自己让出手势条，避免两层 padding 叠加
-        View 页面容器 = findViewById(R.id.page_container);
+        // 导航栏浮在内容上：内容区只让出状态栏，再补一段底部留白，别让最后一行被导航压住
+        页面容器 = findViewById(R.id.page_container);
         界面工具.留出系统栏(页面容器, true, false, 0);
-        界面工具.留出系统栏(底栏, false, true, 界面工具.转像素(this, 4));
+        View 导航层 = findViewById(R.id.nav_layer);
+        界面工具.留出系统栏(导航层, false, true, 界面工具.转像素(this, 8));
+        页面容器.post(() -> {
+            int 底 = 底栏.getHeight() + 界面工具.转像素(this, 34);
+            if (页面容器.getPaddingBottom() < 底) {
+                页面容器.setPadding(页面容器.getPaddingLeft(),
+                        页面容器.getPaddingTop(),
+                        页面容器.getPaddingRight(),
+                        底);
+            }
+        });
 
         // 系统重建界面时会自动把上次的页面加回来，先接管它们，避免再建一份导致两页重叠
         接管已恢复页面();
@@ -126,13 +145,15 @@ public class 主界面 extends AppCompatActivity {
         int 普通色 = getColor(R.color.导航未选中);
         for (int 序号 = 0; 序号 < 页签编号.length; 序号++) {
             boolean 选中 = 页签编号[序号] == 编号;
-            FrameLayout 框 = findViewById(页签图标框[序号]);
-            框.setBackgroundResource(选中 ? R.drawable.bg_nav_pill : 0);
             ImageView 图标 = findViewById(页签图标[序号]);
             图标.setColorFilter(选中 ? 选中色 : 普通色);
             TextView 文字 = findViewById(页签文字[序号]);
             文字.setTextColor(选中 ? 选中色 : 普通色);
             文字.setTypeface(Typeface.DEFAULT, 选中 ? Typeface.BOLD : Typeface.NORMAL);
+            if (选中 && 底栏 != null) {
+                // 胶囊是一整块跟着走的，不再给每个图标单独垫底
+                底栏.设选中(序号, true);
+            }
         }
     }
 
@@ -281,4 +302,9 @@ public class 主界面 extends AppCompatActivity {
         super.onRequestPermissionsResult(请求码, 权限, 结果);
         // 拒绝通知权限不影响使用，仅少了常驻摘要
     }
+
+
 }
+
+
+

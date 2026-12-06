@@ -55,6 +55,164 @@
                 android:textColor="@color/文本次级"
                 android:textSize="12sp" />
 
+            <!-- 自检四项：绿点=通了，灰点=还没通，点行直接去授权 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_row"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="14dp"
+                android:paddingTop="11dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="11dp">
+
+                <View
+                    android:id="@+id/check_dot_root"
+                    android:layout_width="8dp"
+                    android:layout_height="8dp"
+                    android:layout_marginEnd="10dp"
+                    android:background="@drawable/bg_overlay_dot"
+                    android:backgroundTint="@color/卡片描边" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:includeFontPadding="false"
+                    android:text="Root"
+                    android:textColor="@color/文本主"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/check_state_root"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="检测中"
+                    android:textColor="@color/文本弱"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_row"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="14dp"
+                android:paddingTop="11dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="11dp">
+
+                <View
+                    android:id="@+id/check_dot_shizuku"
+                    android:layout_width="8dp"
+                    android:layout_height="8dp"
+                    android:layout_marginEnd="10dp"
+                    android:background="@drawable/bg_overlay_dot"
+                    android:backgroundTint="@color/卡片描边" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:includeFontPadding="false"
+                    android:text="Shizuku"
+                    android:textColor="@color/文本主"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/check_state_shizuku"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="检测中"
+                    android:textColor="@color/文本弱"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/check_row_usage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_row"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="14dp"
+                android:paddingTop="11dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="11dp">
+
+                <View
+                    android:id="@+id/check_dot_usage"
+                    android:layout_width="8dp"
+                    android:layout_height="8dp"
+                    android:layout_marginEnd="10dp"
+                    android:background="@drawable/bg_overlay_dot"
+                    android:backgroundTint="@color/卡片描边" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:includeFontPadding="false"
+                    android:text="用量访问"
+                    android:textColor="@color/文本主"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/check_state_usage"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="检测中"
+                    android:textColor="@color/文本弱"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/check_row_notice"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_row"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="14dp"
+                android:paddingTop="11dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="11dp">
+
+                <View
+                    android:id="@+id/check_dot_notice"
+                    android:layout_width="8dp"
+                    android:layout_height="8dp"
+                    android:layout_marginEnd="10dp"
+                    android:background="@drawable/bg_overlay_dot"
+                    android:backgroundTint="@color/卡片描边" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:includeFontPadding="false"
+                    android:text="通知"
+                    android:textColor="@color/文本主"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/check_state_notice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="检测中"
+                    android:textColor="@color/文本弱"
+                    android:textSize="11sp" />
+            </LinearLayout>
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -119,14 +277,11 @@
                 android:textColor="@color/文本弱"
                 android:textSize="11sp" />
 
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/set_priority"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                app:chipSpacingHorizontal="5dp"
-                app:singleLine="true"
-                app:singleSelection="true" />
+            <com.jianji.permissionlens.界面.滑动分段条
+        android:id="@+id/set_priority"
+        android:layout_width="match_parent"
+        android:layout_height="38dp"
+        android:layout_marginTop="4dp" />
         </LinearLayout>
 
         <!-- 监控 -->
@@ -166,14 +321,11 @@
                 android:textColor="@color/文本弱"
                 android:textSize="11sp" />
 
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/set_interval"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:layout_marginBottom="8dp"
-                app:chipSpacingHorizontal="5dp"
-                app:singleSelection="true" />
+            <com.jianji.permissionlens.界面.滑动分段条
+        android:id="@+id/set_interval"
+        android:layout_width="match_parent"
+        android:layout_height="38dp"
+        android:layout_marginTop="4dp" />
         </LinearLayout>
 
         <!-- 数据 -->
@@ -208,13 +360,11 @@
                 android:textColor="@color/文本弱"
                 android:textSize="11sp" />
 
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/set_retention"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                app:chipSpacingHorizontal="5dp"
-                app:singleSelection="true" />
+            <com.jianji.permissionlens.界面.滑动分段条
+        android:id="@+id/set_retention"
+        android:layout_width="match_parent"
+        android:layout_height="38dp"
+        android:layout_marginTop="4dp" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -298,62 +448,267 @@
                 android:textColor="@color/文本次级"
                 android:textSize="12sp" />
 
+            <!-- 四项适配做成清单：一眼看出哪项还没做，点整行直接去系统设置 -->
+            <LinearLayout
+                android:id="@+id/set_battery"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_row"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="14dp"
+                android:paddingTop="12dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="12dp">
+
+                <View
+                    android:id="@+id/vendor_dot_battery"
+                    android:layout_width="8dp"
+                    android:layout_height="8dp"
+                    android:layout_marginEnd="10dp"
+                    android:background="@drawable/bg_overlay_dot"
+                    android:backgroundTint="@color/卡片描边" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:includeFontPadding="false"
+                        android:text="电池优化"
+                        android:textColor="@color/文本主"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/vendor_state_battery"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="允许后台常驻，监控才不会被系统杀掉"
+                        android:textColor="@color/文本弱"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="›"
+                    android:textColor="@color/文本弱"
+                    android:textSize="16sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/set_overlay_perm"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_row"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="14dp"
+                android:paddingTop="12dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="12dp">
+
+                <View
+                    android:layout_width="8dp"
+                    android:layout_height="8dp"
+                    android:id="@+id/vendor_dot_overlay"
+                    android:layout_marginEnd="10dp"
+                    android:background="@drawable/bg_overlay_dot"
+                    android:backgroundTint="@color/卡片描边" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:includeFontPadding="false"
+                        android:text="悬浮窗权限"
+                        android:textColor="@color/文本主"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/vendor_state_overlay"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="用来看住实时调用的小窗"
+                        android:textColor="@color/文本弱"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="›"
+                    android:textColor="@color/文本弱"
+                    android:textSize="16sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/set_applist"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_row"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="14dp"
+                android:paddingTop="12dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="12dp">
+
+                <View
+                    android:layout_width="8dp"
+                    android:layout_height="8dp"
+                    android:layout_marginEnd="10dp"
+                    android:background="@drawable/bg_overlay_dot"
+                    android:backgroundTint="@color/卡片描边" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:includeFontPadding="false"
+                        android:text="应用列表"
+                        android:textColor="@color/文本主"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Android 11 起需要单独授权才能列出全部应用"
+                        android:textColor="@color/文本弱"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="›"
+                    android:textColor="@color/文本弱"
+                    android:textSize="16sp" />
+            </LinearLayout>
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:orientation="horizontal">
+                android:background="@drawable/bg_row"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="14dp"
+                android:paddingTop="12dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="12dp">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/set_autostart"
-                    style="@style/Widget.Material3.Button.TonalButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="40dp"
-                    android:insetTop="0dp"
-                    android:insetBottom="0dp"
-                    android:text="自启动 / 后台"
-                    android:textSize="12sp" />
+                <View
+                    android:id="@+id/vendor_dot_notice"
+                    android:layout_width="8dp"
+                    android:layout_height="8dp"
+                    android:layout_marginEnd="10dp"
+                    android:background="@drawable/bg_overlay_dot"
+                    android:backgroundTint="@color/卡片描边" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/set_battery"
-                    style="@style/Widget.Material3.Button.TonalButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="40dp"
-                    android:layout_marginStart="8dp"
-                    android:insetTop="0dp"
-                    android:insetBottom="0dp"
-                    android:text="关闭电池优化"
-                    android:textSize="12sp" />
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:includeFontPadding="false"
+                        android:text="通知"
+                        android:textColor="@color/文本主"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/vendor_state_notice"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="常驻通知用来显示监控是否在跑"
+                        android:textColor="@color/文本弱"
+                        android:textSize="11sp" />
+                </LinearLayout>
             </LinearLayout>
-
             <LinearLayout
+                android:id="@+id/set_autostart"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_row"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="14dp"
+                android:paddingTop="12dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="12dp">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/set_applist"
-                    style="@style/Widget.Material3.Button.TextButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="40dp"
-                    android:insetTop="0dp"
-                    android:insetBottom="0dp"
-                    android:minWidth="0dp"
-                    android:text="应用列表权限"
-                    android:textSize="12sp" />
+                <View
+                    android:layout_width="8dp"
+                    android:layout_height="8dp"
+                    android:layout_marginEnd="10dp"
+                    android:background="@drawable/bg_overlay_dot"
+                    android:backgroundTint="@color/卡片描边" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/set_overlay_perm"
-                    style="@style/Widget.Material3.Button.TextButton"
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:includeFontPadding="false"
+                        android:text="自启动 / 后台限制"
+                        android:textColor="@color/文本主"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/vendor_state_autostart"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="开机后能自己起来，后台不被清掉"
+                        android:textColor="@color/文本弱"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <TextView
                     android:layout_width="wrap_content"
-                    android:layout_height="40dp"
-                    android:insetTop="0dp"
-                    android:insetBottom="0dp"
-                    android:minWidth="0dp"
-                    android:text="悬浮窗权限"
-                    android:textSize="12sp" />
+                    android:layout_height="wrap_content"
+                    android:text="›"
+                    android:textColor="@color/文本弱"
+                    android:textSize="16sp" />
             </LinearLayout>
-
             <TextView
                 android:id="@+id/set_vendor_hint"
                 android:layout_width="match_parent"
@@ -479,5 +834,13 @@
             android:visibility="gone" />
     </LinearLayout>
 </ScrollView>
+
+
+
+
+
+
+
+
 
 

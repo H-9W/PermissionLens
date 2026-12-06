@@ -51,6 +51,9 @@ public class 实时页 extends Fragment implements 轻事件总线.监听器, �
     private TextView 空状态;
     private TextView 后台标题;
     private TextView 后台说明;
+    private TextView 后台数字;
+    private TextView 前台数字;
+    private TextView 前台说明;
     private TextView 新记录徽标;
     private com.jianji.permissionlens.采集.后台运行读取器.结果 后台结果;
     private MaterialButton 暂停按钮;
@@ -149,31 +152,45 @@ public class 实时页 extends Fragment implements 轻事件总线.监听器, �
         初始化筛选(视图.findViewById(R.id.live_chips));
         后台标题 = 视图.findViewById(R.id.live_bg_title);
         后台说明 = 视图.findViewById(R.id.live_bg_detail);
+        后台数字 = 视图.findViewById(R.id.live_bg_number);
+        前台数字 = 视图.findViewById(R.id.live_front_number);
+        前台说明 = 视图.findViewById(R.id.live_front_detail);
+        View 前台卡片 = 视图.findViewById(R.id.live_front_card);
+        if (前台卡片 != null) {
+            // 前台明细是独立二级页：列表里能看每个应用在前台用了什么权限
+            前台卡片.setOnClickListener(视图对象 -> 显示前台明细());
+        }
         View 后台卡片 = 视图.findViewById(R.id.live_bg_card);
         if (后台卡片 != null) {
             后台卡片.setOnClickListener(视图对象 -> 显示后台明细());
         }
         // 刚打开页面时，先用上一轮的结果把卡片填上，不用等下一轮采集
-        显示后台(com.jianji.permissionlens.采集.后台运行读取器.最近结果());
+        com.jianji.permissionlens.采集.后台运行读取器.结果 已有结果 =
+                com.jianji.permissionlens.采集.后台运行读取器.最近结果();
+        if (已有结果 == null) {
+            if (后台数字 != null) {
+                后台数字.setText("—");
+            }
+            if (后台说明 != null) {
+                后台说明.setText("开启监控后才读进程，点开也能看历史");
+            }
+        } else {
+            显示后台(已有结果);
+        }
         轻事件总线.订阅(this);
         加载历史();
     }
 
-    private void 初始化筛选(ChipGroup 组) {
+    private void 初始化筛选(滑动分段条 组) {
         String[] 名称 = {"全部", "前台", "后台", "被拒绝", "含噪音"};
-        for (int 序号 = 0; 序号 < 名称.length; 序号++) {
-            final int 索引 = 序号;
-            Chip 芯片 = com.jianji.permissionlens.工具.芯片工具.建(requireContext(), 名称[序号]);
-            芯片.setChecked(序号 == 0);
-            芯片.setOnClickListener(视图 -> {
-                当前筛选 = 索引;
-                com.jianji.permissionlens.工具.芯片工具.设选中(组, 索引);
-                适配器.提交(过滤(缓存事件));
-                更新空状态();
-            });
-            组.addView(芯片);
-        }
-        com.jianji.permissionlens.工具.芯片工具.设选中(组, 0);
+        组.设置项(名称);
+        组.设置回调(索引 -> {
+            当前筛选 = 索引;
+            适配器.提交(过滤(缓存事件));
+            刷新前台计数();
+            更新空状态();
+        });
+        组.设选中(0, false);
     }
 
     private void 加载历史() {
@@ -216,6 +233,7 @@ public class 实时页 extends Fragment implements 轻事件总线.监听器, �
                 更新新记录徽标();
                 适配器.设置名称表(名称表);
                 适配器.提交(过滤(缓存事件));
+                刷新前台计数();
                 更新空状态();
                 刷新状态();
             });
@@ -294,25 +312,54 @@ public class 实时页 extends Fragment implements 轻事件总线.监听器, �
             return;
         }
         后台结果 = 结果;
-        后台标题.setText("后台运行 · 第三方 " + 结果.第三方数量()
-                + " 个 / 系统 " + 结果.系统数量() + " 个");
+        后台标题.setText("后台");
+        if (后台数字 != null) {
+            后台数字.setText(String.valueOf(结果.第三方数量() + 结果.系统数量()));
+        }
         if (结果.第三方.isEmpty()) {
-            后台说明.setText("现在没有第三方应用在后台运行，点开看系统应用");
+            后台说明.setText("第三方 0 · 系统 " + 结果.系统数量() + "，点开看系统应用");
             return;
         }
-        StringBuilder 文本 = new StringBuilder("第三方：");
-        for (int 序号 = 0; 序号 < Math.min(4, 结果.第三方.size()); 序号++) {
+        StringBuilder 文本 = new StringBuilder("第三方 " + 结果.第三方数量()
+                + " · 系统 " + 结果.系统数量() + "：");
+        for (int 序号 = 0; 序号 < Math.min(3, 结果.第三方.size()); 序号++) {
             if (序号 > 0) {
                 文本.append("、");
             }
             文本.append(结果.第三方.get(序号).名称);
         }
-        if (结果.第三方.size() > 4) {
+        if (结果.第三方.size() > 3) {
             文本.append(" 等");
         }
-        后台说明.setText(文本 + "（点开看全部）");
+        后台说明.setText(文本);
     }
 
+    /** 前台数字：近段记录里有几次是在前台发生的，去重后算应用个数。 */
+    private void 刷新前台计数() {
+        if (前台数字 == null) {
+            return;
+        }
+        java.util.Set<String> 包名集合 = new java.util.HashSet<>();
+        int 次数 = 0;
+        for (权限事件 事件 : 缓存事件) {
+            if (事件.前后台已判定 && 事件.前台) {
+                包名集合.add(事件.包名);
+                次数++;
+            }
+        }
+        前台数字.setText(String.valueOf(包名集合.size()));
+        if (前台说明 != null) {
+            前台说明.setText(次数 == 0 ? "还没有前台调用记录"
+                    : "共 " + 次数 + " 次前台调用");
+        }
+    }
+
+    private void 显示前台明细() {
+        if (!isAdded()) {
+            return;
+        }
+        startActivity(new android.content.Intent(requireContext(), 前台运行页.class));
+    }
     private void 显示后台明细() {
         if (!isAdded()) {
             return;
@@ -450,3 +497,5 @@ public class 实时页 extends Fragment implements 轻事件总线.监听器, �
         super.onDestroyView();
     }
 }
+
+

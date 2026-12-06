@@ -75,82 +75,149 @@
             android:textSize="11sp" />
     </LinearLayout>
 
-    <com.google.android.material.chip.ChipGroup
-            android:id="@+id/live_chips"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:chipSpacingHorizontal="5dp"
-            app:singleLine="false"
-            app:singleSelection="true" />
+    <com.jianji.permissionlens.界面.滑动分段条
+        android:id="@+id/live_chips"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:layout_marginTop="6dp" />
 
+    <!-- 前台 / 后台分开放：各自一块，点进去分别是二级页面 -->
     <LinearLayout
-        android:id="@+id/live_bg_card"
-        style="@style/样式_列表项"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:baselineAligned="false"
         android:layout_marginTop="10dp"
-        android:clickable="true"
-        android:focusable="true"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="14dp"
-        android:paddingTop="11dp"
-        android:paddingEnd="14dp"
-        android:paddingBottom="11dp">
-
-        <FrameLayout
-            android:layout_width="38dp"
-            android:layout_height="38dp"
-            android:background="@drawable/bg_icon_tile">
-
-            <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:layout_gravity="center"
-                android:contentDescription="后台运行"
-                android:src="@drawable/ic_live"
-                app:tint="@color/品牌色" />
-        </FrameLayout>
+        android:orientation="horizontal">
 
         <LinearLayout
+            android:id="@+id/live_front_card"
+            style="@style/样式_列表项"
+            android:layout_gravity="fill_vertical"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="11dp"
             android:layout_weight="1"
-            android:orientation="vertical">
+            android:clickable="true"
+            android:focusable="true"
+            android:orientation="vertical"
+            android:paddingStart="14dp"
+            android:paddingTop="12dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="12dp">
 
-            <TextView
-                android:id="@+id/live_bg_title"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:includeFontPadding="false"
+                    android:text="前台"
+                    android:textColor="@color/文本主"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="›"
+                    android:textColor="@color/文本弱"
+                    android:textSize="16sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/live_front_number"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
                 android:includeFontPadding="false"
-                android:text="后台运行 · 正在读取…"
+                android:text="0"
+                android:textColor="@color/品牌色"
+                android:textSize="26sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/live_front_detail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:text="前台用过权限的应用"
+                android:textColor="@color/文本次级"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="10dp"
+            android:layout_height="1dp" />
+
+        <LinearLayout
+            android:id="@+id/live_bg_card"
+            style="@style/样式_列表项"
+            android:layout_gravity="fill_vertical"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true"
+            android:orientation="vertical"
+            android:paddingStart="14dp"
+            android:paddingTop="12dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="12dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/live_bg_title"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:includeFontPadding="false"
+                    android:text="后台"
+                    android:textColor="@color/文本主"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="›"
+                    android:textColor="@color/文本弱"
+                    android:textSize="16sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/live_bg_number"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:includeFontPadding="false"
+                android:text="—"
                 android:textColor="@color/文本主"
-                android:textSize="13.5sp"
+                android:textSize="26sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/live_bg_detail"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
+                android:layout_marginTop="2dp"
                 android:ellipsize="end"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:text="看看现在还有哪些应用在后台活着"
+                android:maxLines="2"
+                android:text="正在读进程列表…"
                 android:textColor="@color/文本次级"
                 android:textSize="11sp" />
         </LinearLayout>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
-            android:text="›"
-            android:textColor="@color/文本弱"
-            android:textSize="18sp" />
     </LinearLayout>
-
     <TextView
         android:id="@+id/live_new_badge"
         android:layout_width="wrap_content"
@@ -194,6 +261,9 @@
             android:visibility="gone" />
     </FrameLayout>
 </LinearLayout>
+
+
+
 
 
 

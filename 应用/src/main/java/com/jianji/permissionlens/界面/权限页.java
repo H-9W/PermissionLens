@@ -68,24 +68,17 @@ public class 权限页 extends Fragment implements 轻事件总线.监听器, �
     }
 
     /** 排序只改顺序、不重查数据库：点一下立刻生效。 */
-    private void 初始化排序(com.google.android.material.chip.ChipGroup 组) {
+    private void 初始化排序(滑动分段条 组) {
         if (组 == null) {
             return;
         }
         String[] 名称 = {"按次数", "最近使用", "名称"};
-        for (int 序号 = 0; 序号 < 名称.length; 序号++) {
-            final int 索引 = 序号;
-            com.google.android.material.chip.Chip 芯片 =
-                    com.jianji.permissionlens.工具.芯片工具.建(requireContext(), 名称[序号]);
-            芯片.setChecked(序号 == 0);
-            芯片.setOnClickListener(视图 -> {
-                当前排序 = 索引;
-                com.jianji.permissionlens.工具.芯片工具.设选中(组, 索引);
-                提交排序结果();
-            });
-            组.addView(芯片);
-        }
-        com.jianji.permissionlens.工具.芯片工具.设选中(组, 0);
+        组.设置项(名称);
+        组.设置回调(索引 -> {
+            当前排序 = 索引;
+            提交排序结果();
+        });
+        组.设选中(0, false);
     }
 
     private void 提交排序结果() {
@@ -135,6 +128,26 @@ public class 权限页 extends Fragment implements 轻事件总线.监听器, �
                 副标题.setText(结果.isEmpty()
                         ? "按权限查看谁在用、用了多少次"
                         : ("按权限汇总 · 共 " + 结果.size() + " 项 · " + 更新时间文案()));
+                TextView 项数 = 副标题.getRootView().findViewById(R.id.perms_stat_kinds);
+                TextView 调用 = 副标题.getRootView().findViewById(R.id.perms_stat_calls);
+                TextView 敏感 = 副标题.getRootView().findViewById(R.id.perms_stat_sensitive);
+                int 总数 = 0;
+                int 敏感数 = 0;
+                for (com.jianji.permissionlens.模型.权限汇总 项 : 结果) {
+                    总数 += 项.总次数;
+                    if (项.敏感级别 > 1) {
+                        敏感数++;
+                    }
+                }
+                if (项数 != null) {
+                    项数.setText(String.valueOf(结果.size()));
+                }
+                if (调用 != null) {
+                    调用.setText(String.valueOf(总数));
+                }
+                if (敏感 != null) {
+                    敏感.setText(String.valueOf(敏感数));
+                }
             });
         });
     }
@@ -232,3 +245,4 @@ public class 权限页 extends Fragment implements 轻事件总线.监听器, �
         super.onDestroyView();
     }
 }
+

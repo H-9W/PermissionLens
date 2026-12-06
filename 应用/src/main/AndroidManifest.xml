@@ -59,6 +59,12 @@
             android:label="后台运行"
             android:theme="@style/主题_权限鉴视" />
 
+        <activity
+            android:name="com.jianji.permissionlens.界面.前台运行页"
+            android:exported="false"
+            android:label="前台运行"
+            android:theme="@style/主题_权限鉴视" />
+
         <service
             android:name="com.jianji.permissionlens.服务.监控服务"
             android:exported="false"

@@ -52,9 +52,9 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
     private MaterialSwitch 开机开关;
     private TextView 通道文本;
     private TextView 数据文本;
-    private ChipGroup 优先组;
-    private ChipGroup 间隔组;
-    private ChipGroup 保留组;
+    private 滑动分段条 优先组;
+    private 滑动分段条 间隔组;
+    private 滑动分段条 保留组;
     private boolean 同步中;
     private boolean 校准中;
     private long 上次通道刷新;
@@ -145,6 +145,28 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
         MaterialButton 重扫 = 视图.findViewById(R.id.set_rescan);
         重扫.setOnClickListener(按钮 -> 重新扫描());
 
+        View 用量行 = 视图.findViewById(R.id.check_row_usage);
+        if (用量行 != null) {
+            用量行.setOnClickListener(按钮 -> {
+                try {
+                    startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS));
+                } catch (Throwable 异常) {
+                    界面工具.提示(requireContext(), "无法打开用量访问设置：" + 异常.getMessage());
+                }
+            });
+        }
+        View 通知行 = 视图.findViewById(R.id.check_row_notice);
+        if (通知行 != null) {
+            通知行.setOnClickListener(按钮 -> {
+                try {
+                    startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                            .putExtra(Settings.EXTRA_APP_PACKAGE, requireContext().getPackageName()));
+                } catch (Throwable 异常) {
+                    界面工具.提示(requireContext(), "无法打开通知设置：" + 异常.getMessage());
+                }
+            });
+        }
+
         MaterialButton 校准 = 视图.findViewById(R.id.set_calibrate);
         if (校准 != null) {
             校准.setOnClickListener(按钮 -> 执行校准(校准));
@@ -169,9 +191,9 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
             说明.setText(系统适配.适配说明());
         }
         if (状态 != null) {
-            刷新厂商状态(状态);
+            刷新厂商状态();
         }
-        MaterialButton 自启动 = 视图.findViewById(R.id.set_autostart);
+        View 自启动 = 视图.findViewById(R.id.set_autostart);
         自启动.setOnClickListener(按钮 -> {
             int 结果 = 系统适配.打开自启动(requireContext());
             if (结果 == 系统适配.打开_应用详情) {
@@ -180,7 +202,7 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
                 界面工具.提示(requireContext(), "这台手机没有可打开的自启动页，请到系统设置里手动允许后台运行");
             }
         });
-        MaterialButton 电池 = 视图.findViewById(R.id.set_battery);
+        View 电池 = 视图.findViewById(R.id.set_battery);
         电池.setOnClickListener(按钮 -> {
             int 结果 = 系统适配.打开后台限制(requireContext());
             if (结果 == 系统适配.打开_应用详情) {
@@ -191,12 +213,12 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
             if (状态 != null) {
                 主线程.postDelayed(() -> {
                     if (isAdded() && 状态 != null) {
-                        刷新厂商状态(状态);
+                        刷新厂商状态();
                     }
                 }, 1800);
             }
         });
-        MaterialButton 应用列表 = 视图.findViewById(R.id.set_applist);
+        View 应用列表 = 视图.findViewById(R.id.set_applist);
         应用列表.setOnClickListener(按钮 -> {
             int 结果 = 系统适配.打开应用列表权限(requireContext());
             if (结果 == 系统适配.打开_应用详情) {
@@ -205,7 +227,7 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
                 界面工具.提示(requireContext(), "没能打开设置，请手动到应用管理里允许「获取应用列表」");
             }
         });
-        MaterialButton 悬浮窗 = 视图.findViewById(R.id.set_overlay_perm);
+        View 悬浮窗 = 视图.findViewById(R.id.set_overlay_perm);
         悬浮窗.setOnClickListener(按钮 -> {
             int 结果 = 系统适配.打开悬浮窗设置(requireContext());
             if (结果 == 系统适配.打开_失败) {
@@ -255,18 +277,37 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
         }
     }
 
-    private void 刷新厂商状态(TextView 状态) {
-        状态.setText(系统适配.机型说明() + "\n"
-                + 检查行(系统适配.已忽略电池优化(requireContext()),
-                "电池优化：已允许后台", "电池优化：系统仍可能清掉后台，点下面「关闭电池优化」")
-                + "\n" + 检查行(Settings.canDrawOverlays(requireContext()),
-                "悬浮窗：已允许", "悬浮窗：还没允许，开了开关也显示不出来")
-                + "\n" + 检查行(系统适配.通知已开启(requireContext()),
-                "通知：开着", "通知：系统把本应用的通知关了，常驻通知不会出现"));
+    /** 机型说明一句话，下面四条清单各自亮灯：绿色=已就绪，灰色=还没弄。 */
+    private void 刷新厂商状态() {
+        if (!isAdded() || getView() == null) {
+            return;
+        }
+        TextView 概述 = getView().findViewById(R.id.set_vendor_status);
+        if (概述 != null) {
+            概述.setText(系统适配.机型说明());
+        }
+        更新适配行(R.id.vendor_dot_battery, R.id.vendor_state_battery,
+                系统适配.已忽略电池优化(requireContext()),
+                "已允许后台常驻", "系统仍可能清掉后台，点这一行去关掉电池优化");
+        更新适配行(R.id.vendor_dot_overlay, R.id.vendor_state_overlay,
+                Settings.canDrawOverlays(requireContext()),
+                "已允许显示在其他应用上层", "还没允许，悬浮窗开了也显示不出来");
+        更新适配行(R.id.vendor_dot_notice, R.id.vendor_state_notice,
+                系统适配.通知已开启(requireContext()),
+                "已开启，常驻通知能看到监控在跑", "通知被系统关了，常驻通知不会出现");
     }
 
-    private String 检查行(boolean 正常, String 好话, String 差话) {
-        return (正常 ? "✓ " : "· ") + (正常 ? 好话 : 差话);
+    private void 更新适配行(int 圆点编号, int 文字编号, boolean 正常, String 好话, String 差话) {
+        View 圆点 = getView() == null ? null : getView().findViewById(圆点编号);
+        if (圆点 != null) {
+            圆点.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                    requireContext().getColor(正常 ? R.color.状态_允许 : R.color.卡片描边)));
+        }
+        TextView 文字 = getView() == null ? null : getView().findViewById(文字编号);
+        if (文字 != null) {
+            文字.setText(正常 ? 好话 : 差话);
+            文字.setTextColor(requireContext().getColor(正常 ? R.color.文本主 : R.color.文本弱));
+        }
     }
 
     /** 一键校准：全部重新读一遍，然后用一句话告诉用户“原来多少条、现在多少条”。 */
@@ -403,22 +444,19 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
         String 当前 = 偏好.通道优先();
         int 当前索引 = 0;
         for (int 序号 = 0; 序号 < 选项.length; 序号++) {
-            final int 索引 = 序号;
-            String 项 = 选项[序号];
-            if (项.equals(当前)) {
-                当前索引 = 索引;
+            if (选项[序号].equals(当前)) {
+                当前索引 = 序号;
             }
-            Chip 芯片 = com.jianji.permissionlens.工具.芯片工具.建(requireContext(), 项);
-            芯片.setOnClickListener(视图 -> {
-                偏好.设通道优先(项);
-                通道网关.根通道().清除缓存();
-                通道网关.后台探测();
-                com.jianji.permissionlens.工具.芯片工具.设选中(优先组, 索引);
-                刷新通道状态();
-            });
-            优先组.addView(芯片);
         }
-        com.jianji.permissionlens.工具.芯片工具.设选中(优先组, 当前索引);
+        优先组.设置项(选项);
+        优先组.设置回调(索引 -> {
+            String 项 = 选项[索引];
+            偏好.设通道优先(项);
+            通道网关.根通道().清除缓存();
+            通道网关.后台探测();
+            刷新通道状态();
+        });
+        优先组.设选中(当前索引, false);
     }
 
     private void 初始化间隔组() {
@@ -426,26 +464,27 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
         int 当前 = 偏好.刷新间隔();
         int 当前索引 = 0;
         for (int 序号 = 0; 序号 < 选项.length; 序号++) {
-            final int 索引 = 序号;
-            int 项 = 选项[序号];
-            if (项 == 当前) {
-                当前索引 = 索引;
+            if (选项[序号] == 当前) {
+                当前索引 = 序号;
             }
-            Chip 芯片 = com.jianji.permissionlens.工具.芯片工具.建(requireContext(), 项 + " 秒");
-            芯片.setOnClickListener(视图 -> {
-                偏好.设刷新间隔(项);
-                // 通知正在运行的服务立刻按新间隔重排，不需要重启服务
-                轻事件总线.发布(轻事件总线.设置变化, 项);
-                轻事件总线.发布(轻事件总线.请求刷新, 项);
-                if (监控服务.是否运行中()) {
-                    监控服务.立即刷新(requireContext());
-                }
-                com.jianji.permissionlens.工具.芯片工具.设选中(间隔组, 索引);
-                界面工具.提示(requireContext(), "刷新间隔已改为 " + 项 + " 秒");
-            });
-            间隔组.addView(芯片);
         }
-        com.jianji.permissionlens.工具.芯片工具.设选中(间隔组, 当前索引);
+        String[] 文字 = new String[选项.length];
+        for (int 序号 = 0; 序号 < 选项.length; 序号++) {
+            文字[序号] = 选项[序号] + " 秒";
+        }
+        间隔组.设置项(文字);
+        间隔组.设置回调(索引 -> {
+            int 项 = 选项[索引];
+            偏好.设刷新间隔(项);
+            // 通知正在运行的服务立刻按新间隔重排，不需要重启服务
+            轻事件总线.发布(轻事件总线.设置变化, 项);
+            轻事件总线.发布(轻事件总线.请求刷新, 项);
+            if (监控服务.是否运行中()) {
+                监控服务.立即刷新(requireContext());
+            }
+            界面工具.提示(requireContext(), "刷新间隔已改为 " + 项 + " 秒");
+        });
+        间隔组.设选中(当前索引, false);
     }
 
     private void 初始化保留组() {
@@ -453,22 +492,23 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
         int 当前 = 偏好.保留天数();
         int 当前索引 = 0;
         for (int 序号 = 0; 序号 < 选项.length; 序号++) {
-            final int 索引 = 序号;
-            int 项 = 选项[序号];
-            if (项 == 当前) {
-                当前索引 = 索引;
+            if (选项[序号] == 当前) {
+                当前索引 = 序号;
             }
-            Chip 芯片 = com.jianji.permissionlens.工具.芯片工具.建(requireContext(), 项 + " 天");
-            芯片.setOnClickListener(视图 -> {
-                偏好.设保留天数(项);
-                事件数据器.清理(System.currentTimeMillis() - (long) 项 * 86_400_000L);
-                com.jianji.permissionlens.工具.芯片工具.设选中(保留组, 索引);
-                刷新数据摘要();
-                界面工具.提示(requireContext(), "保留期已设为 " + 项 + " 天，过期记录已清理");
-            });
-            保留组.addView(芯片);
         }
-        com.jianji.permissionlens.工具.芯片工具.设选中(保留组, 当前索引);
+        String[] 文字 = new String[选项.length];
+        for (int 序号 = 0; 序号 < 选项.length; 序号++) {
+            文字[序号] = 选项[序号] + " 天";
+        }
+        保留组.设置项(文字);
+        保留组.设置回调(索引 -> {
+            int 项 = 选项[索引];
+            偏好.设保留天数(项);
+            事件数据器.清理(System.currentTimeMillis() - (long) 项 * 86_400_000L);
+            刷新数据摘要();
+            界面工具.提示(requireContext(), "保留期已设为 " + 项 + " 天，过期记录已清理");
+        });
+        保留组.设选中(当前索引, false);
     }
 
     private void 初始化关于(View 视图) {
@@ -545,19 +585,30 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
         通道文本.setText("正在检测 Root / Shizuku…");
         后台.execute(() -> {
             String 状态;
+            boolean 根可用 = false;
+            boolean 舒米库可用 = false;
             try {
                 通道网关.刷新();
-                状态 = 通道网关.状态文本() + "\n"
-                        + "Root：" + 通道网关.根通道().状态说明() + "\n"
-                        + "Shizuku：" + 通道网关.舒米库通道().状态说明();
-                if (!通道网关.可用()) {
-                    状态 += "\n\n提示：Root 需在本机 Root 管理器（KernelSU / Magisk）里把「权限鉴视」加入超级用户；"
-                            + "HyperOS / MIUI 还需在“应用管理 → 权限”里允许“获取应用列表”，否则只能读到部分应用。";
+                状态 = 通道网关.状态文本();
+                // 明细已经在下面四行自检里，这里只留一句话总述
+                int 换行 = 状态.indexOf('\n');
+                if (换行 > 0) {
+                    状态 = 状态.substring(0, 换行);
                 }
+                if (!通道网关.可用()) {
+                    状态 += "\n提示：需在 Root 管理器里把「权限鉴视」加入超级用户；"
+                            + "HyperOS / MIUI 还要允许“获取应用列表”。";
+                }
+                根可用 = 通道网关.根通道().是否可用();
+                舒米库可用 = 通道网关.舒米库通道().是否可用();
             } catch (Throwable 异常) {
                 状态 = "检测失败：" + 异常.getMessage();
             }
             final String 结果 = 状态;
+            final boolean 根结果 = 根可用;
+            final boolean 舒结果 = 舒米库可用;
+            final boolean 用量结果 = 用量已授权();
+            final boolean 通知结果 = isAdded() && 系统适配.通知已开启(requireContext());
             if (!isAdded()) {
                 return;
             }
@@ -565,13 +616,50 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
                 if (通道文本 != null) {
                     通道文本.setText(结果);
                 }
+                更新自检(R.id.check_dot_root, R.id.check_state_root, 根结果,
+                        "已授权", "未授权");
+                更新自检(R.id.check_dot_shizuku, R.id.check_state_shizuku, 舒结果,
+                        "已连接", "未连接");
+                更新自检(R.id.check_dot_usage, R.id.check_state_usage, 用量结果,
+                        "已允许", "未允许，点这一行去开");
+                更新自检(R.id.check_dot_notice, R.id.check_state_notice, 通知结果,
+                        "已开启", "未开启，点这一行去开");
                 同步开关();
             });
         });
     }
 
-    private void 刷新数据摘要() {
-        if (!isAdded()) {
+    /** 自检行：绿点亮=通了，灰点=还没通。 */
+    private void 更新自检(int 圆点编号, int 文字编号, boolean 通了, String 通文案, String 未通文案) {
+        if (getView() == null) {
+            return;
+        }
+        View 圆点 = getView().findViewById(圆点编号);
+        if (圆点 != null) {
+            圆点.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                    requireContext().getColor(通了 ? R.color.状态_允许 : R.color.卡片描边)));
+        }
+        TextView 文字 = getView().findViewById(文字编号);
+        if (文字 != null) {
+            文字.setText(通了 ? 通文案 : 未通文案);
+            文字.setTextColor(requireContext().getColor(通了 ? R.color.状态_允许 : R.color.文本弱));
+        }
+    }
+
+    /** 用量访问（PACKAGE_USAGE_STATS）是否已允许。 */
+    private boolean 用量已授权() {
+        try {
+            android.app.AppOpsManager 管理 = (android.app.AppOpsManager)
+                    requireContext().getSystemService(android.content.Context.APP_OPS_SERVICE);
+            int 模式 = 管理.checkOpNoThrow(android.app.AppOpsManager.OPSTR_GET_USAGE_STATS,
+                    android.os.Process.myUid(), requireContext().getPackageName());
+            return 模式 == android.app.AppOpsManager.MODE_ALLOWED;
+        } catch (Throwable 忽略) {
+            return false;
+        }
+    }
+
+    private void 刷新数据摘要() {        if (!isAdded()) {
             return;
         }
         后台.execute(() -> {
@@ -699,10 +787,13 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
                 }
                 同步开关();
                 if (通道文本 != null && 通道网关.可用()) {
-                    // 已经连上时立刻更新文案，不必再等一次探测
-                    通道文本.setText(通道网关.状态文本() + "\n"
-                            + "Root：" + 通道网关.根通道().状态说明() + "\n"
-                            + "Shizuku：" + 通道网关.舒米库通道().状态说明());
+                    // 已经连上时立刻更新文案，不必再等一次探测；明细交给下面四行自检
+                    String 摘要 = 通道网关.状态文本();
+                    int 换行 = 摘要.indexOf('\n');
+                    if (换行 > 0) {
+                        摘要 = 摘要.substring(0, 换行);
+                    }
+                    通道文本.setText(摘要);
                 }
             });
             return;
@@ -753,4 +844,8 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
         super.onDestroyView();
     }
 }
+
+
+
+
 

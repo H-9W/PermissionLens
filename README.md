@@ -31,8 +31,8 @@
 
 <table>
 <tr>
-<td align="center"><sub>源码</sub><br><b>56</b> 个 Java 文件<br><sub>10,148 行</sub></td>
-<td align="center"><sub>资源</sub><br><b>68</b> 个 XML<br><sub>2,961 行</sub></td>
+<td align="center"><sub>源码</sub><br><b>60</b> 个 Java 文件<br><sub>11,110 行</sub></td>
+<td align="center"><sub>资源</sub><br><b>73</b> 个 XML<br><sub>3,805 行</sub></td>
 <td align="center"><sub>权限词典</sub><br><b>82</b> 条权限<br><sub>10 个分组</sub></td>
 <td align="center"><sub>AppOps</sub><br><b>61</b> 个操作<br><sub>中文释义</sub></td>
 <td align="center"><sub>数据表</sub><br><b>4</b> 张<br><sub>5 个索引</sub></td>
@@ -44,7 +44,9 @@
 <a href="#界面预览">界面预览</a> ·
 <a href="#解决什么问题">为什么需要</a> ·
 <a href="#核心能力">核心能力</a> ·
-<a href="#1-1-4-做了什么">1.1.4 做了什么</a> ·
+<a href="#1-2-1-做了什么">1.2.1 做了什么</a> ·
+<a href="#1-2-做了什么">1.2 做了什么</a> ·
+<a href="#1-1-4-做了什么">1.1.4 做了什么</a> ·<br>
 <a href="#1-1-3-做了什么">1.1.3 做了什么</a> ·
 <a href="#更早的版本做了什么">更早版本</a> ·
 <a href="#架构与数据流">架构</a> ·
@@ -62,18 +64,18 @@
 
 ## 界面预览
 
-以下全部是真机截图，取自当前版本 **v1.1.4**（小米 · HyperOS · Android 16 · Root 通道 · 456 个应用）。
+以下全部是真机截图，取自当前版本 **v1.2.1**（小米 · HyperOS · Android 16 · Root 通道 · 456 个应用）。
 
 <table>
 <tr>
-<td align="center" width="33%"><img src="docs/screenshots/01-apps.png" width="300"><br><b>应用</b><br><sub>456 个应用 · 系统 362 个 · 五档筛选</sub></td>
-<td align="center" width="33%"><img src="docs/screenshots/02-live.png" width="300"><br><b>实时</b><br><sub>252 条记录 · 后台运行 15 / 171</sub></td>
-<td align="center" width="33%"><img src="docs/screenshots/03-permissions.png" width="300"><br><b>权限</b><br><sub>54 项汇总 · 按次数 / 最近使用 / 名称</sub></td>
+<td align="center" width="33%"><img src="docs/screenshots/01-apps.png" width="300"><br><b>应用</b><br><sub>456 个应用 · 顶部统计 · 五档分段筛选</sub></td>
+<td align="center" width="33%"><img src="docs/screenshots/02-live.png" width="300"><br><b>实时</b><br><sub>273 条记录 · 前台 7 / 后台 196</sub></td>
+<td align="center" width="33%"><img src="docs/screenshots/03-foreground.png" width="300"><br><b>前台谁在用权限</b><br><sub>20 个应用 · 140 次前台调用</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="docs/screenshots/04-settings-data.png" width="300"><br><b>设置 · 数据与仓库</b><br><sub>456 应用 / 8,759 项已授予 / 1,682 条记录</sub></td>
-<td align="center"><img src="docs/screenshots/05-calibration.png" width="300"><br><b>一键校准</b><br><sub>1601 → 1606 条 · 用时 6 秒</sub></td>
-<td align="center"><img src="docs/screenshots/06-about.png" width="300"><br><b>关于</b><br><sub>版本 1.1.4 · 观感回到 1.1</sub></td>
+<td align="center"><img src="docs/screenshots/04-permissions.png" width="300"><br><b>权限</b><br><sub>48 项汇总 · 6,259 次调用 · 22 项敏感</sub></td>
+<td align="center"><img src="docs/screenshots/05-settings.png" width="300"><br><b>设置 · 授权通道</b><br><sub>Root / Shizuku / 用量访问 / 通知 四项检测</sub></td>
+<td align="center"><img src="docs/screenshots/06-settings-adapt.png" width="300"><br><b>设置 · 适配与数据</b><br><sub>手机适配五行 · 保留天数 · 导出与校准</sub></td>
 </tr>
 </table>
 
@@ -198,6 +200,85 @@
 <td><b>仓库存档入口</b></td>
 <td>设置页 → GitHub 仓库</td>
 <td>卡片直接跳 <code>github.com/H-9W/PermissionLens</code>，源码、问题、历史版本都在那儿</td>
+</tr>
+</table>
+
+## 1.2.1 做了什么
+
+1.2.1 修的是 1.2 的两处硬伤：底栏和页面上那排筛选改成**真正透明、能跟着手滑**的悬浮条；切页时整页截屏再模糊造成的大卡顿，直接连锅端掉，顺带把几处对不齐的排版重新排过。
+
+<table>
+<tr>
+<th align="left">版本</th>
+<th align="left">改了什么</th>
+<th align="left">能感觉到的地方</th>
+</tr>
+<tr>
+<td><b>1.2.1</b></td>
+<td>底栏改成真透明 + 可滑动：<code>bg_nav_glass.xml</code> 从 <code>#CCFFFFFF</code> 收到 <code>#12FFFFFF</code>（1dp <code>#2EFFFFFF</code> 描边、30dp 圆角）；新增 <code>滑动底栏.java</code>，选中胶囊直接画在画布上（<code>onDraw</code> 里 <code>drawRoundRect</code>），不再作为子 View 存在；<code>onInterceptTouchEvent</code> 里按 <code>getScaledTouchSlop</code> 判断，横向拖动超过阈值才拦截，松手按最近一格吸附并回调切页</td>
+<td>底栏不再是一块固定在那儿的实心玻璃，列表从底下滑过去看得见；按住底栏左右拖，胶囊跟手指在四个页签间移动，松手停在哪页就切到哪页</td>
+</tr>
+<tr>
+<td><b>1.2.1</b></td>
+<td>页面筛选统一换成悬浮分段条：新增 <code>滑动分段条.java</code> + <code>bg_slider_pill.xml</code>（<code>#2412A17B</code> + 1dp <code>#3312A17B</code> 描边），<code>page_live.xml</code>、<code>page_apps.xml</code>、<code>page_perms.xml</code>、<code>page_settings.xml</code> 里 6 处 <code>ChipGroup</code> 全部替换；文字等分 <code>weight=1</code> 铺满整行，胶囊同样跟手、松手吸附</td>
+<td>应用的「全部 / 第三方 / 系统 / 敏感 / 有记录」、权限的「按次数 / 最近使用 / 名称」、设置里的「自动 / Root / Shizuku」与「秒」「天」几组，都变成能滑的透明分段条，也不再一半空着</td>
+</tr>
+<tr>
+<td><b>1.2.1</b></td>
+<td>卡顿治理：删掉 <code>主界面</code> 里整套截屏模糊（<code>模糊底</code> / <code>玻璃线程</code> / <code>玻璃任务</code> / <code>更新玻璃()</code> 与每页 <code>postDelayed 380ms</code> 的重复触发），<code>activity_main.xml</code> 去掉 <code>nav_blur</code>；胶囊改画布直绘，不再多一层 View 与反复 <code>requestLayout</code></td>
+<td>切页、滑列表不再一顿一顿；滚动时也没有一直在后台截图的线程</td>
+</tr>
+<tr>
+<td><b>1.2.1</b></td>
+<td>排版重对：<code>page_live.xml</code> 前台 / 后台两块加 <code>layout_gravity="fill_vertical"</code> 与外层 <code>baselineAligned=false</code>，两块等高；应用页、权限页顶部统计卡内边距统一 16dp，与搜索框、列表项左边线对齐，三段文字按 start / 居中 / end 对齐</td>
+<td>并排两块不再一高一矮；统计数字与下面的列表、搜索图标在同一条竖线上</td>
+</tr>
+<tr>
+<td><b>1.2.1</b></td>
+<td>版本与文案：<code>versionCode 12</code> / <code>versionName "1.2.1"</code>，关于页版本胶囊、首屏五条与版本历史换成 1.2.1 增量</td>
+<td>设置页与关于页都显示 1.2.1</td>
+</tr>
+</table>
+
+## 1.2 做了什么
+
+1.2 是界面这一层的大改：底栏浮起来做成玻璃，实时页把前台和后台拆成两个入口，各自进二级页；权限、应用、实时、设置四页都补了统计或清单，检测与手机适配从“一排按钮”改成“一行一项、点哪项去哪”。
+
+<table>
+<tr>
+<th align="left">版本</th>
+<th align="left">改了什么</th>
+<th align="left">能感觉到的地方</th>
+</tr>
+<tr>
+<td><b>1.2</b></td>
+<td>悬浮玻璃导航：新增 <code>bg_nav_glass.xml</code>（<code>#CCFFFFFF</code> + 1dp <code>#66FFFFFF</code> 描边 + 30dp 圆角），<code>activity_main.xml</code> 改成“内容铺满 + 导航浮层”，导航层左右 14dp、底 10dp、海拔 14dp；导航底下加 <code>nav_blur</code>，切页后把内容区 1/5 缩放截图、裁出导航那条区域，用 <code>RenderEffect.createBlurEffect(14f,14f)</code> 上高斯模糊</td>
+<td>底栏不再是一条实心横条，而是浮在列表上的玻璃；列表内容模糊地透出来，滑到哪都跟着</td>
+</tr>
+<tr>
+<td><b>1.2</b></td>
+<td>实时页前台/后台分家：<code>page_live.xml</code> 把原来的单张后台卡换成并排两块；前台块显示前台应用数与调用次数（从最近记录里按“前台”归并），后台块显示进程总数与第三方/系统拆分；新增 <code>前台运行页.java</code> + <code>activity_foreground.xml</code> + <code>前台运行适配器.java</code> + <code>item_fg_header.xml</code> + <code>item_fg_app.xml</code>，按应用一行显示次数与最近一次权限，点应用进应用详情</td>
+<td>点“前台”看前台谁在用权限，点“后台”看谁还活着，两个问题分开回答，不再挤在一页</td>
+</tr>
+<tr>
+<td><b>1.2</b></td>
+<td>权限页与应用页先看规模：权限页顶部加“权限项 / 总调用 / 敏感项”，应用页顶部加“全部应用 / 第三方 / 有记录”，都是三段等分的白卡，数字用主色、品牌绿、强调橙区分</td>
+<td>进来先知道有多少，再往下看芯片和明细</td>
+</tr>
+<tr>
+<td><b>1.2</b></td>
+<td>检测改成清单：授权通道卡里 Root、Shizuku、用量访问、通知四项各一行，行首一个状态点（绿=通了、灰=还没通），右侧一句状态；用量访问与通知两行整行可点，直接进系统对应页面；顶部总述收成一行</td>
+<td>不用逐个点按钮试，扫一眼就知道缺哪项授权</td>
+</tr>
+<tr>
+<td><b>1.2</b></td>
+<td>手机适配改成清单：电池优化、悬浮窗、应用列表、通知、自启动/后台限制各一行，写清“没通会怎样”，点整行跳对应的系统页；原来的四个按钮去掉，状态点由 <code>系统适配</code> 与 <code>Settings.canDrawOverlays</code> 实时判定</td>
+<td>适配这件事从“按四个按钮”变成“看五行灯”，少点几次也不容易漏</td>
+</tr>
+<tr>
+<td><b>1.2</b></td>
+<td>版本与文案：<code>versionCode 11</code> / <code>versionName "1.2"</code>，关于页版本胶囊与版本历史换成 1.2 增量</td>
+<td>设置页与关于页都显示 1.2</td>
 </tr>
 </table>
 
@@ -536,16 +617,16 @@ flowchart TD
 
 ## 快速开始
 
-**① 装上应用** —— 到 [Releases](https://github.com/H-9W/PermissionLens/releases/latest) 下载 `PermissionLens-1.1.4.apk`（debug 签名，Android 8.0+）：
+**① 装上应用** —— 到 [Releases](https://github.com/H-9W/PermissionLens/releases/latest) 下载 `PermissionLens-1.2.1.apk`（debug 签名，Android 8.0+）：
 
 ```bash
-adb install -r PermissionLens-1.1.4.apk
+adb install -r PermissionLens-1.2.1.apk
 ```
 
 被系统拦截时（HyperOS 提示「安装被用户取消」）用 Root 安装：
 
 ```bash
-adb push PermissionLens-1.1.4.apk /data/local/tmp/q.apk
+adb push PermissionLens-1.2.1.apk /data/local/tmp/q.apk
 adb shell su -c "pm install -r /data/local/tmp/q.apk"
 ```
 
@@ -639,9 +720,9 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 <th align="left">数值</th>
 <th align="left">说明</th>
 </tr>
-<tr><td>APK</td><td>5,805,398 字节（5.5 MB）</td><td>debug 构建，含全部词典与图标缓存逻辑</td></tr>
-<tr><td>Java 代码</td><td>56 个文件 / 10,148 行</td><td>类名、方法名、字段名全中文</td></tr>
-<tr><td>资源</td><td>68 个 XML / 2,961 行</td><td>布局、主题、drawable、菜单</td></tr>
+<tr><td>APK</td><td>5,820,325 字节（5.6 MB）</td><td>debug 构建，含全部词典与图标缓存逻辑</td></tr>
+<tr><td>Java 代码</td><td>60 个文件 / 11,110 行</td><td>类名、方法名、字段名全中文</td></tr>
+<tr><td>资源</td><td>73 个 XML / 3,805 行</td><td>布局、主题、drawable、菜单</td></tr>
 <tr><td>列表刷新</td><td>只刷变化行</td><td>应用详情整页单列表，屏外行不参与绑定</td></tr>
 <tr><td>全量校准</td><td>6 秒 / 456 应用</td><td>HyperOS 16 + Root 实测</td></tr>
 <tr><td>事件索引</td><td>5 个</td><td>时间、包名、权限名及两组组合索引</td></tr>
@@ -698,7 +779,7 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 │   ├── badges/            11 枚自托管 SVG 徽章
 │   ├── icons/             10 枚功能图标（24 网格描边风格）
 │   ├── diagrams/          分层架构、权限词典分布、数据模型
-│   └── screenshots/       6 张 v1.1.4 真机截图
+│   └── screenshots/       6 张 v1.2.1 真机截图
 ├── gradle/wrapper/        Gradle 8.14.3
 ├── CHANGELOG.md           逐版变更
 ├── 设计说明.md             架构、数据来源、界面规范、降级策略
@@ -723,11 +804,25 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 <th align="center">下载</th>
 </tr>
 <tr>
-<td><b>v1.1.4</b><br><sub>versionCode 10 · 当前</sub></td>
-<td><code>PermissionLens-1.1.4.apk</code></td>
+<td><b>v1.2.1</b><br><sub>versionCode 12 · 当前</sub></td>
+<td><code>PermissionLens-1.2.1.apk</code></td>
+<td align="right">5,820,325</td>
+<td><code>80BC7C4794E2EB31</code></td>
+<td align="center"><a href="https://github.com/H-9W/PermissionLens/releases/download/v1.2.1/PermissionLens-1.2.1.apk">下载</a></td>
+</tr>
+<tr>
+<td><b>v1.2</b><br><sub>versionCode 11</sub></td>
+<td><code>PermissionLens-1.2.apk</code></td>
+<td align="right">6,855,700</td>
+<td><code>4134B8213380259B</code></td>
+<td align="center"><a href="https://github.com/H-9W/PermissionLens/releases/download/v1.2/PermissionLens-1.2.apk">下载</a></td>
+</tr>
+<tr>
+<td><b>v1.1.4</b><br><sub>versionCode 10</sub></td>
+<td><code>PermissionLens-1.2.1.apk</code></td>
 <td align="right">5,805,398</td>
 <td><code>FE1C8BE46666 552F</code></td>
-<td align="center"><a href="https://github.com/H-9W/PermissionLens/releases/download/v1.1.4/PermissionLens-1.1.4.apk">下载</a></td>
+<td align="center"><a href="https://github.com/H-9W/PermissionLens/releases/download/v1.1.4/PermissionLens-1.2.1.apk">下载</a></td>
 </tr>
 <tr>
 <td><b>v1.1.2</b><br><sub>versionCode 7</sub></td>
@@ -781,7 +876,11 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 <th align="left">变更</th>
 </tr>
 <tr>
-<td><b>v1.1.4</b><br><sub>当前版本</sub><br><sub>versionCode 10</sub></td>
+<td><b>v1.2.1</b><br><sub>当前版本</sub><br><sub>versionCode 12</sub></td>
+<td>底栏从「高斯模糊 + 固定玻璃」改成真透明可滑动：<code>#12FFFFFF</code> 底、细描边、30dp 圆角，胶囊由画布直绘并跟手移动、松手吸附切页；四处页面的 6 组筛选芯片换成 <code>滑动分段条</code>，等分铺满整行、同样能滑；删掉整页截屏模糊线程，卡顿根因去掉；实时页并排两块等高，应用页与权限页统计卡内边距统一 16dp 与列表对齐；versionCode 12 / versionName 1.2.1。</td>
+</tr>
+<tr>
+<td><b>v1.1.4</b><br><sub>versionCode 10</sub></td>
 <td>观感回到 1.1：品牌绿、底色、描边、文字色、字号、页边距、卡片圆角回到 1.1 的数值；底栏与筛选芯片圆角按高度给满，不再被削平；导出报告、一键校准、清空记录弹窗统一成白底 24dp 圆角品牌绿按钮；1.1.3 的 GitHub 卡片、HTML 报告、开关说明、机型三项检查、浮窗吸边、三字筛选全部保留。</td>
 </tr>
 <tr>
@@ -862,18 +961,21 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 
 <table>
 <tr><th align="left">What</th><th align="left">How</th></tr>
-<tr><td>Version</td><td>v1.1.4 — visual parity restored to 1.1 after 1.1.3's re-theme; ships the GitHub repo card, standalone HTML report export, per-switch descriptions, device checks and edge-snapping overlay: incremental row updates, single-list app detail, standalone background-app page, "N new records" pill instead of auto-scrolling, sortable permission page, redesigned bottom bar</td></tr>
+<tr><td>Version</td><td>v1.2.1 — the floating bar is now truly transparent and draggable (pill drawn on canvas, snaps to the nearest tab, swipe to switch pages); the six chip groups across four pages became equal-width sliding segments; the per-page screen-capture blur thread that caused the tab-switch jank is gone; live page's foreground/background cards are equal height and the stats cards on apps/permissions line up with the list</td></tr>
 <tr><td>UI</td><td>Material 3, edge-to-edge, custom green seed color, four tabs: Apps · Live · Permissions · Settings</td></tr>
 <tr><td>Privilege</td><td>Root (<code>uid=0</code>) or Shizuku (<code>uid=2000</code>); without either, a limited read-only mode</td></tr>
 <tr><td>Data</td><td>Parses <code>pm list packages</code>, <code>dumpsys package</code>, <code>appops get</code>, <code>dumpsys appops</code>, <code>ps -A</code> — no daemon, no network</td></tr>
 <tr><td>Storage</td><td>Four SQLite tables deduplicated by an event fingerprint; one-tap calibration re-reads everything and fixes wrong foreground / background flags</td></tr>
 <tr><td>Privacy</td><td>No <code>INTERNET</code> permission at all; everything stays in a local database</td></tr>
-<tr><td>Source</td><td>56 Java files / 10,148 lines, fully Chinese-identified classes / methods / layouts / DB columns, no Kotlin or Compose</td></tr>
+<tr><td>Source</td><td>60 Java files / 11,110 lines, fully Chinese-identified classes / methods / layouts / DB columns, no Kotlin or Compose</td></tr>
 </table>
 
-Build: AGP 8.10.0 · Gradle 8.14.3 · JDK 17 · minSdk 26 · targetSdk 35. Download the latest APK (5.5 MB, v1.1.4) from [Releases](https://github.com/H-9W/PermissionLens/releases/latest).
+Build: AGP 8.10.0 · Gradle 8.14.3 · JDK 17 · minSdk 26 · targetSdk 35. Download the latest APK (5.6 MB, v1.2.1) from [Releases](https://github.com/H-9W/PermissionLens/releases/latest).
 
 </details>
+
+
+
 
 
 

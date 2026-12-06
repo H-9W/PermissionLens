@@ -33,7 +33,7 @@
             android:includeFontPadding="false"
             android:maxLines="1"
             android:textColor="@color/文本主"
-            android:textSize="15.5sp"
+            android:textSize="15sp"
             android:textStyle="bold" />
 
         <TextView
@@ -56,7 +56,7 @@
             android:includeFontPadding="false"
             android:maxLines="1"
             android:textColor="@color/文本次级"
-            android:textSize="11.5sp" />
+            android:textSize="11sp" />
     </LinearLayout>
 
     <TextView
@@ -67,3 +67,4 @@
         android:layout_marginStart="8dp"
         android:text="第三方" />
 </LinearLayout>
+

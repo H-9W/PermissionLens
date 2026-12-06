@@ -21,7 +21,7 @@
         android:lineSpacingExtra="3dp"
         android:text="统计的是进程还活着，不是用过权限。你正在用的应用和本应用不算在内。"
         android:textColor="@color/文本次级"
-        android:textSize="12.5sp" />
+        android:textSize="12sp" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -53,7 +53,7 @@
                 android:layout_marginTop="2dp"
                 android:text="第三方应用"
                 android:textColor="@color/文本弱"
-                android:textSize="11.5sp" />
+                android:textSize="11sp" />
         </LinearLayout>
 
         <LinearLayout
@@ -78,7 +78,7 @@
                 android:layout_marginTop="2dp"
                 android:text="系统应用"
                 android:textColor="@color/文本弱"
-                android:textSize="11.5sp" />
+                android:textSize="11sp" />
         </LinearLayout>
     </LinearLayout>
 
@@ -90,3 +90,4 @@
         android:textColor="@color/文本弱"
         android:textSize="11sp" />
 </LinearLayout>
+

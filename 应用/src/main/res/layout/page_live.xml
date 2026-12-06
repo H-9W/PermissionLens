@@ -61,7 +61,7 @@
                 android:paddingEnd="10dp"
                 android:text="暂停"
                 android:textColor="@color/品牌色"
-                android:textSize="12.5sp" />
+                android:textSize="12sp" />
         </LinearLayout>
 
         <TextView
@@ -72,24 +72,16 @@
             android:lineSpacingExtra="2dp"
             android:text="正在检查授权状态…"
             android:textColor="@color/文本次级"
-            android:textSize="11.5sp" />
+            android:textSize="11sp" />
     </LinearLayout>
 
-    <HorizontalScrollView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:clipToPadding="false"
-        android:scrollbars="none">
-
-        <com.google.android.material.chip.ChipGroup
+    <com.google.android.material.chip.ChipGroup
             android:id="@+id/live_chips"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:chipSpacingHorizontal="8dp"
-            app:singleLine="true"
+            app:chipSpacingHorizontal="5dp"
+            app:singleLine="false"
             app:singleSelection="true" />
-    </HorizontalScrollView>
 
     <LinearLayout
         android:id="@+id/live_bg_card"
@@ -173,7 +165,7 @@
         android:paddingBottom="7dp"
         android:text="有新的权限记录，点这里查看"
         android:textColor="@color/文本反白"
-        android:textSize="11.5sp"
+        android:textSize="11sp"
         android:visibility="gone" />
 
     <FrameLayout
@@ -202,3 +194,6 @@
             android:visibility="gone" />
     </FrameLayout>
 </LinearLayout>
+
+
+

@@ -84,11 +84,11 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
     @Override
     public void onViewCreated(@NonNull View 视图, @Nullable Bundle 状态) {
         后台 = Executors.newSingleThreadExecutor();
-        监控开关 = 视图.findViewById(R.id.set_monitor);
-        悬浮窗开关 = 视图.findViewById(R.id.set_overlay);
-        通知开关 = 视图.findViewById(R.id.set_notice);
-        噪音开关 = 视图.findViewById(R.id.set_noise);
-        开机开关 = 视图.findViewById(R.id.set_boot);
+        监控开关 = 绑定开关行(视图, R.id.row_monitor, "开始实时监控", "把每一次权限调用都记下来");
+        悬浮窗开关 = 绑定开关行(视图, R.id.row_overlay, "显示悬浮窗", "屏幕上常挂一张卡片，随时看最近一次调用");
+        通知开关 = 绑定开关行(视图, R.id.row_notice, "状态栏常驻通知", "通知栏留一条，知道它还在跑");
+        噪音开关 = 绑定开关行(视图, R.id.row_noise, "显示系统噪音操作", "系统自己的查询也先列出来，方便对照");
+        开机开关 = 绑定开关行(视图, R.id.row_boot, "开机自动开始监控", "重启手机后自己接着记，不用再手动开");
         通道文本 = 视图.findViewById(R.id.set_channel_status);
         数据文本 = 视图.findViewById(R.id.set_data_summary);
         优先组 = 视图.findViewById(R.id.set_priority);
@@ -100,6 +100,7 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
         初始化保留组();
         绑定按钮(视图);
         绑定开关();
+        初始化仓库(视图);
         初始化关于(视图);
         初始化版本历史(视图);
         轻事件总线.订阅(this);
@@ -152,8 +153,8 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
         MaterialButton 导出CSV = 视图.findViewById(R.id.set_export_csv);
         导出CSV.setOnClickListener(按钮 -> 导出记录(true));
 
-        MaterialButton 导出JSON = 视图.findViewById(R.id.set_export_json);
-        导出JSON.setOnClickListener(按钮 -> 导出记录(false));
+        MaterialButton 导出HTML = 视图.findViewById(R.id.set_export_html);
+        导出HTML.setOnClickListener(按钮 -> 导出记录(false));
 
         MaterialButton 清空 = 视图.findViewById(R.id.set_clear);
         清空.setOnClickListener(按钮 -> 确认清空());
@@ -213,11 +214,59 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
         });
     }
 
+    /** 一行开关：左边标题加一句说明，整行点了就切开关。 */
+    private MaterialSwitch 绑定开关行(View 视图, int 行编号, String 标题, String 说明) {
+        View 行 = 视图.findViewById(行编号);
+        if (行 == null) {
+            return null;
+        }
+        MaterialSwitch 开关 = 行.findViewById(R.id.switch_row_toggle);
+        TextView 标题格 = 行.findViewById(R.id.switch_row_title);
+        TextView 说明格 = 行.findViewById(R.id.switch_row_desc);
+        if (标题格 != null) {
+            标题格.setText(标题);
+        }
+        if (说明格 != null) {
+            说明格.setText(说明);
+        }
+        if (开关 != null) {
+            开关.setClickable(false);
+            行.setOnClickListener(点击 -> 开关.toggle());
+        }
+        return 开关;
+    }
+
+    /** GitHub 卡片：点一下把仓库交给浏览器打开。 */
+    private void 初始化仓库(View 视图) {
+        View 卡片 = 视图.findViewById(R.id.set_github_card);
+        if (卡片 != null) {
+            卡片.setOnClickListener(点击 -> 打开仓库());
+        }
+    }
+
+    private void 打开仓库() {
+        try {
+            Intent 意图 = new Intent(Intent.ACTION_VIEW,
+                    Uri.parse("https://github.com/H-9W/PermissionLens"));
+            意图.addCategory(Intent.CATEGORY_BROWSABLE);
+            startActivity(意图);
+        } catch (Throwable 异常) {
+            界面工具.提示(requireContext(), "手机上没有能打开网页的应用，可以自己搜 “PermissionLens GitHub”");
+        }
+    }
+
     private void 刷新厂商状态(TextView 状态) {
-        boolean 已豁免 = 系统适配.已忽略电池优化(requireContext());
-        状态.setText("当前手机：" + 系统适配.厂商名() + "\n"
-                + (已豁免 ? "电池优化：已经允许本应用后台运行 ✓"
-                : "电池优化：系统仍可能清掉后台，建议点「关闭电池优化」允许一次"));
+        状态.setText(系统适配.机型说明() + "\n"
+                + 检查行(系统适配.已忽略电池优化(requireContext()),
+                "电池优化：已允许后台", "电池优化：系统仍可能清掉后台，点下面「关闭电池优化」")
+                + "\n" + 检查行(Settings.canDrawOverlays(requireContext()),
+                "悬浮窗：已允许", "悬浮窗：还没允许，开了开关也显示不出来")
+                + "\n" + 检查行(系统适配.通知已开启(requireContext()),
+                "通知：开着", "通知：系统把本应用的通知关了，常驻通知不会出现"));
+    }
+
+    private String 检查行(boolean 正常, String 好话, String 差话) {
+        return (正常 ? "✓ " : "· ") + (正常 ? 好话 : 差话);
     }
 
     /** 一键校准：全部重新读一遍，然后用一句话告诉用户“原来多少条、现在多少条”。 */
@@ -227,7 +276,7 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
         }
         校准中 = true;
         按钮.setEnabled(false);
-        MaterialAlertDialogBuilder 对话框 = new MaterialAlertDialogBuilder(requireContext())
+        MaterialAlertDialogBuilder 对话框 = new MaterialAlertDialogBuilder(requireContext(), R.style.主题_对话框)
                 .setTitle("正在校准")
                 .setMessage("正在重新读取系统里的权限记录，请稍候…\n期间不要关闭应用。")
                 .setCancelable(false);
@@ -256,7 +305,7 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
                 if (!isAdded()) {
                     return;
                 }
-                new MaterialAlertDialogBuilder(requireContext())
+                new MaterialAlertDialogBuilder(requireContext(), R.style.主题_对话框)
                         .setTitle(最终结果.有错误 ? "校准未完成" : "校准完成")
                         .setMessage(最终结果.说明())
                         .setPositiveButton("知道了", null)
@@ -329,6 +378,9 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
             偏好.设通知开关(选中);
             // 不重启服务，只让正在跑的服务换个通知文案，少一次卡顿
             轻事件总线.发布(轻事件总线.设置变化, 选中);
+            if (选中 && !系统适配.通知已开启(requireContext())) {
+                界面工具.提示(requireContext(), "系统把本应用的通知关掉了，常驻通知不会出现；到系统设置里允许一次通知");
+            }
         });
 
         噪音开关.setOnCheckedChangeListener((按钮, 选中) -> {
@@ -570,11 +622,11 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
         });
     }
 
-    private void 导出记录(boolean 导出CSV) {
+    private void 导出记录(boolean 只导CSV) {
         if (!isAdded()) {
             return;
         }
-        界面工具.提示(requireContext(), "正在导出…");
+        界面工具.提示(requireContext(), 只导CSV ? "正在导出 CSV…" : "正在生成网页报告…");
         后台.execute(() -> {
             String 路径 = null;
             String 错误 = null;
@@ -583,8 +635,8 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
                 if (列表.isEmpty()) {
                     错误 = "暂无记录可导出";
                 } else {
-                    路径 = 导出CSV ? 表格导出.导出CSV(requireContext(), 列表)
-                            : 表格导出.导出JSON(requireContext(), 列表);
+                    路径 = 只导CSV ? 表格导出.导出CSV(requireContext(), 列表)
+                            : 表格导出.导出HTML(requireContext(), 列表);
                 }
             } catch (Throwable 异常) {
                 错误 = 异常.getMessage();
@@ -596,9 +648,11 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
             }
             主线程.post(() -> {
                 if (导出路径 != null) {
-                    new MaterialAlertDialogBuilder(requireContext())
+                    new MaterialAlertDialogBuilder(requireContext(), R.style.主题_对话框)
                             .setTitle("导出完成")
-                            .setMessage("文件已保存到：\n" + 导出路径)
+                            .setMessage("文件已保存到：\n" + 导出路径
+                                    + (只导CSV ? "" : "\n\nHTML 报告是一只独立的网页文件，用浏览器打开就能看，"
+                                    + "表格能横向滑，也能直接打印。"))
                             .setPositiveButton("知道了", null)
                             .show();
                 } else {
@@ -609,7 +663,7 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
     }
 
     private void 确认清空() {
-        new MaterialAlertDialogBuilder(requireContext())
+        new MaterialAlertDialogBuilder(requireContext(), R.style.主题_对话框)
                 .setTitle("清空全部记录？")
                 .setMessage("将删除所有权限使用记录与管控日志，应用与权限清单保留。此操作无法撤销。")
                 .setNegativeButton("取消", null)
@@ -699,3 +753,4 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
         super.onDestroyView();
     }
 }
+

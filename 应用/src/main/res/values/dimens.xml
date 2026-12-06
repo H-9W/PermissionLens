@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- 视觉规范：页面留白、圆角、块间距只从这里取，改一处整页跟着变 -->
     <dimen name="页边距">20dp</dimen>
     <dimen name="卡片圆角">24dp</dimen>
     <dimen name="列表项圆角">18dp</dimen>
     <dimen name="卡片间距">10dp</dimen>
     <dimen name="卡片内边距">18dp</dimen>
     <dimen name="大标题字号">30sp</dimen>
+    <!-- 胶囊永远是胶囊：圆角给足，两边不许削平 -->
+    <dimen name="胶囊圆角">100dp</dimen>
 </resources>

@@ -105,7 +105,7 @@
             android:layout_marginTop="14dp"
             android:text="前台 — 次 · 后台 — 次"
             android:textColor="@color/文本次级"
-            android:textSize="12.5sp" />
+            android:textSize="12sp" />
 
         <TextView
             android:id="@+id/perm_stat_time"
@@ -115,7 +115,7 @@
             android:lineSpacingExtra="3dp"
             android:text="第一次 — · 最近 —"
             android:textColor="@color/文本弱"
-            android:textSize="11.5sp" />
+            android:textSize="11sp" />
     </LinearLayout>
 
     <TextView
@@ -135,5 +135,6 @@
         android:layout_marginTop="4dp"
         android:text="按使用次数从多到少排列，点一个应用可以看它的全部权限"
         android:textColor="@color/文本弱"
-        android:textSize="11.5sp" />
+        android:textSize="11sp" />
 </LinearLayout>
+

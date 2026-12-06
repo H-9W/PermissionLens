@@ -51,7 +51,7 @@
         android:lineSpacingExtra="2dp"
         android:maxLines="2"
         android:textColor="@color/文本次级"
-        android:textSize="11.5sp" />
+        android:textSize="11sp" />
 
     <TextView
         android:id="@+id/sum_apps"
@@ -62,7 +62,7 @@
         android:includeFontPadding="false"
         android:maxLines="1"
         android:textColor="@color/文本次级"
-        android:textSize="11.5sp" />
+        android:textSize="11sp" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -92,3 +92,4 @@
             android:textSize="10.5sp" />
     </LinearLayout>
 </LinearLayout>
+

@@ -90,6 +90,48 @@ public class 系统适配 {
         }
     }
 
+    /** 一行机型说明：谁家的、什么型号、哪个安卓、哪个系统皮肤。 */
+    public static String 机型说明() {
+        String 型号 = Build.MODEL == null ? "" : Build.MODEL;
+        String 系统 = "";
+        String 标识 = ((Build.DISPLAY == null ? "" : Build.DISPLAY) + " "
+                + (Build.VERSION.INCREMENTAL == null ? "" : Build.VERSION.INCREMENTAL)).toLowerCase();
+        if (标识.contains("hyperos")) {
+            系统 = "HyperOS";
+        } else if (标识.contains("coloros") || 标识.contains("oplus")) {
+            系统 = "ColorOS";
+        } else if (标识.contains("origin")) {
+            系统 = "OriginOS";
+        } else if (标识.contains("harmony")) {
+            系统 = "HarmonyOS";
+        } else if (标识.contains("magicos")) {
+            系统 = "MagicOS";
+        } else if (标识.contains("miui")) {
+            系统 = "MIUI";
+        }
+        StringBuilder 文本 = new StringBuilder();
+        文本.append(厂商名());
+        if (!型号.isEmpty() && !型号.equalsIgnoreCase(Build.MANUFACTURER)) {
+            文本.append(" · ").append(型号);
+        }
+        文本.append("\nAndroid ").append(Build.VERSION.RELEASE);
+        if (!系统.isEmpty()) {
+            文本.append(" · ").append(系统);
+        }
+        return 文本.toString();
+    }
+
+    /** 通知权限有没有开，常驻通知开关要用它给一句实话。 */
+    public static boolean 通知已开启(Context 上下文) {
+        try {
+            android.app.NotificationManager 管理器 = (android.app.NotificationManager)
+                    上下文.getSystemService(Context.NOTIFICATION_SERVICE);
+            return 管理器 != null && 管理器.areNotificationsEnabled();
+        } catch (Throwable 忽略) {
+            return false;
+        }
+    }
+
     /** 退到应用信息页时的提示语，告诉用户具体点哪一项。 */
     public static String 应用详情提示(String 目标) {
         switch (厂商()) {

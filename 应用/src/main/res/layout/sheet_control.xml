@@ -33,7 +33,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
         android:textColor="@color/文本弱"
-        android:textSize="11.5sp" />
+        android:textSize="11sp" />
 
     <TextView
         android:id="@+id/ctrl_perm"
@@ -46,7 +46,7 @@
         android:paddingEnd="14dp"
         android:paddingBottom="12dp"
         android:textColor="@color/文本主"
-        android:textSize="15.5sp"
+        android:textSize="15sp"
         android:textStyle="bold" />
 
     <TextView
@@ -76,7 +76,7 @@
         android:layout_marginTop="8dp"
         android:lineSpacingExtra="3dp"
         android:textColor="@color/文本弱"
-        android:textSize="11.5sp" />
+        android:textSize="11sp" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -112,3 +112,4 @@
             app:cornerRadius="23dp" />
     </LinearLayout>
 </LinearLayout>
+

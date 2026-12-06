@@ -96,5 +96,6 @@
         android:layout_marginTop="13dp"
         android:lineSpacingExtra="3dp"
         android:textColor="@color/文本次级"
-        android:textSize="11.5sp" />
+        android:textSize="11sp" />
 </LinearLayout>
+

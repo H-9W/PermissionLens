@@ -4,7 +4,8 @@
     <item>
         <shape>
             <solid android:color="@color/卡片背景" />
-            <corners android:radius="18dp" />
+            <corners android:radius="@dimen/列表项圆角" />
         </shape>
     </item>
 </ripple>
+

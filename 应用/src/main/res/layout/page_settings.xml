@@ -28,7 +28,7 @@
             android:layout_marginTop="6dp"
             android:text="授权、监控与数据都在这里"
             android:textColor="@color/文本次级"
-            android:textSize="12.5sp" />
+            android:textSize="12sp" />
 
         <!-- 授权通道 -->
         <LinearLayout
@@ -69,7 +69,7 @@
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:text="检测授权"
-                    android:textSize="12.5sp" />
+                    android:textSize="12sp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/set_shizuku"
@@ -80,7 +80,7 @@
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:text="请求 Shizuku 授权"
-                    android:textSize="12.5sp" />
+                    android:textSize="12sp" />
             </LinearLayout>
 
             <LinearLayout
@@ -97,7 +97,7 @@
                     android:insetBottom="0dp"
                     android:minWidth="0dp"
                     android:text="授权用量访问"
-                    android:textSize="12.5sp" />
+                    android:textSize="12sp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/set_rescan"
@@ -108,7 +108,7 @@
                     android:insetBottom="0dp"
                     android:minWidth="0dp"
                     android:text="重新扫描应用"
-                    android:textSize="12.5sp" />
+                    android:textSize="12sp" />
             </LinearLayout>
 
             <TextView
@@ -124,7 +124,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                app:chipSpacingHorizontal="8dp"
+                app:chipSpacingHorizontal="5dp"
                 app:singleLine="true"
                 app:singleSelection="true" />
         </LinearLayout>
@@ -148,45 +148,15 @@
                 android:layout_marginBottom="4dp"
                 android:text="监控" />
 
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/set_monitor"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:text="开始实时监控"
-                android:textColor="@color/文本主"
-                android:textSize="14sp" />
+            <include android:id="@+id/row_monitor" layout="@layout/item_switch_row" />
 
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/set_overlay"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:text="显示悬浮窗"
-                android:textColor="@color/文本主"
-                android:textSize="14sp" />
+            <include android:id="@+id/row_overlay" layout="@layout/item_switch_row" />
 
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/set_notice"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:text="状态栏常驻通知"
-                android:textColor="@color/文本主"
-                android:textSize="14sp" />
+            <include android:id="@+id/row_notice" layout="@layout/item_switch_row" />
 
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/set_noise"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:text="显示系统噪音操作"
-                android:textColor="@color/文本主"
-                android:textSize="14sp" />
+            <include android:id="@+id/row_noise" layout="@layout/item_switch_row" />
 
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/set_boot"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:text="开机自动开始监控"
-                android:textColor="@color/文本主"
-                android:textSize="14sp" />
+            <include android:id="@+id/row_boot" layout="@layout/item_switch_row" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -202,7 +172,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:layout_marginBottom="8dp"
-                app:chipSpacingHorizontal="8dp"
+                app:chipSpacingHorizontal="5dp"
                 app:singleSelection="true" />
         </LinearLayout>
 
@@ -243,7 +213,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                app:chipSpacingHorizontal="8dp"
+                app:chipSpacingHorizontal="5dp"
                 app:singleSelection="true" />
 
             <LinearLayout
@@ -260,7 +230,7 @@
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:text="一键校准数据"
-                    android:textSize="12.5sp" />
+                    android:textSize="12sp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/set_export_csv"
@@ -271,7 +241,7 @@
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:text="导出 CSV"
-                    android:textSize="12.5sp" />
+                    android:textSize="12sp" />
             </LinearLayout>
 
             <LinearLayout
@@ -280,15 +250,15 @@
                 android:orientation="horizontal">
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/set_export_json"
+                    android:id="@+id/set_export_html"
                     style="@style/Widget.Material3.Button.TextButton"
                     android:layout_width="wrap_content"
                     android:layout_height="40dp"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:minWidth="0dp"
-                    android:text="导出 JSON"
-                    android:textSize="12.5sp" />
+                    android:text="导出 HTML 报告"
+                    android:textSize="12sp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/set_clear"
@@ -300,7 +270,7 @@
                     android:minWidth="0dp"
                     android:text="清空全部记录"
                     android:textColor="@color/状态_拒绝"
-                    android:textSize="12.5sp" />
+                    android:textSize="12sp" />
             </LinearLayout>
         </LinearLayout>
 
@@ -342,7 +312,7 @@
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:text="自启动 / 后台"
-                    android:textSize="12.5sp" />
+                    android:textSize="12sp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/set_battery"
@@ -353,7 +323,7 @@
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:text="关闭电池优化"
-                    android:textSize="12.5sp" />
+                    android:textSize="12sp" />
             </LinearLayout>
 
             <LinearLayout
@@ -370,7 +340,7 @@
                     android:insetBottom="0dp"
                     android:minWidth="0dp"
                     android:text="应用列表权限"
-                    android:textSize="12.5sp" />
+                    android:textSize="12sp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/set_overlay_perm"
@@ -381,7 +351,7 @@
                     android:insetBottom="0dp"
                     android:minWidth="0dp"
                     android:text="悬浮窗权限"
-                    android:textSize="12.5sp" />
+                    android:textSize="12sp" />
             </LinearLayout>
 
             <TextView
@@ -392,6 +362,65 @@
                 android:lineSpacingExtra="3dp"
                 android:textColor="@color/文本弱"
                 android:textSize="11sp" />
+        </LinearLayout>
+
+        <!-- GitHub：想看源码、提问题，点一下就跳浏览器 -->
+        <LinearLayout
+            style="@style/样式_列表项"
+            android:id="@+id/set_github_card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingTop="14dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="14dp">
+
+            <ImageView
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:background="@drawable/bg_icon_block"
+                android:contentDescription="仓库"
+                android:padding="8dp"
+                android:src="@drawable/ic_code"
+                app:tint="@color/品牌色深" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
+                    android:text="GitHub 仓库"
+                    android:textColor="@color/文本主"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/set_github_hint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="H-9W / PermissionLens · 源码、问题、版本"
+                    android:textColor="@color/文本次级"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="›"
+                android:textColor="@color/文本弱"
+                android:textSize="18sp" />
         </LinearLayout>
 
         <!-- 关于：文字收进 HTML 页面，设置页不用再排版几屏说明 -->
@@ -432,7 +461,7 @@
                     android:layout_marginTop="4dp"
                     android:text="使用说明 · 版本历史 · 隐私说明"
                     android:textColor="@color/文本次级"
-                    android:textSize="11.5sp" />
+                    android:textSize="11sp" />
             </LinearLayout>
 
             <TextView
@@ -450,3 +479,5 @@
             android:visibility="gone" />
     </LinearLayout>
 </ScrollView>
+
+

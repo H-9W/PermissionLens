@@ -25,11 +25,13 @@ public class 芯片工具 {
         芯片.setText(文本);
         芯片.setCheckable(true);
         芯片.setCheckedIconVisible(false);
-        芯片.setChipCornerRadius(界面工具.转像素(上下文, 18));
+        芯片.setChipCornerRadius(界面工具.转像素(上下文, 16.5f));
         芯片.setChipStrokeWidth(0);
-        芯片.setChipMinHeight(界面工具.转像素(上下文, 34));
+        芯片.setChipMinHeight(界面工具.转像素(上下文, 33));
         芯片.setEnsureMinTouchTargetSize(false);
-        芯片.setTextSize(13);
+        芯片.setTextSize(12.5f);
+        芯片.setChipStartPadding(界面工具.转像素(上下文, 10));
+        芯片.setChipEndPadding(界面工具.转像素(上下文, 10));
         应用状态(芯片);
         return 芯片;
     }
@@ -41,7 +43,7 @@ public class 芯片工具 {
         Context 上下文 = 芯片.getContext();
         int 背景 = 芯片.isChecked()
                 ? ContextCompat.getColor(上下文, R.color.品牌色)
-                : 0xFFEFF1F4;
+                : 0xFFF4F5F7;
         int 文字 = 芯片.isChecked()
                 ? ContextCompat.getColor(上下文, R.color.文本反白)
                 : ContextCompat.getColor(上下文, R.color.文本主);
@@ -73,3 +75,5 @@ public class 芯片工具 {
         刷新组(组);
     }
 }
+
+

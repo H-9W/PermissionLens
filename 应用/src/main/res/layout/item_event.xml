@@ -54,7 +54,7 @@
             android:includeFontPadding="false"
             android:maxLines="1"
             android:textColor="@color/文本次级"
-            android:textSize="11.5sp" />
+            android:textSize="11sp" />
     </LinearLayout>
 
     <LinearLayout
@@ -89,3 +89,4 @@
             android:textSize="10.5sp" />
     </LinearLayout>
 </LinearLayout>
+

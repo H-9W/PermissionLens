@@ -23,7 +23,7 @@
         android:lineSpacingExtra="2dp"
         android:text="正在读取应用清单…"
         android:textColor="@color/文本次级"
-        android:textSize="12.5sp" />
+        android:textSize="12sp" />
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -56,21 +56,13 @@
             android:textSize="14sp" />
     </FrameLayout>
 
-    <HorizontalScrollView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:clipToPadding="false"
-        android:scrollbars="none">
-
-        <com.google.android.material.chip.ChipGroup
+    <com.google.android.material.chip.ChipGroup
             android:id="@+id/apps_chips"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:chipSpacingHorizontal="8dp"
-            app:singleLine="true"
+            app:chipSpacingHorizontal="5dp"
+            app:singleLine="false"
             app:singleSelection="true" />
-    </HorizontalScrollView>
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -105,3 +97,6 @@
             android:indeterminateTint="@color/品牌色" />
     </FrameLayout>
 </LinearLayout>
+
+
+

@@ -112,7 +112,7 @@ public class 应用页 extends Fragment implements 轻事件总线.监听器, �
     }
 
     private void 初始化筛选(ChipGroup 组) {
-        String[] 名称 = {"全部", "用户应用", "系统应用", "敏感权限", "用过权限"};
+        String[] 名称 = {"全部", "第三方", "系统", "敏感", "有记录"};
         for (int 序号 = 0; 序号 < 名称.length; 序号++) {
             final int 索引 = 序号;
             Chip 芯片 = com.jianji.permissionlens.工具.芯片工具.建(requireContext(), 名称[序号]);
@@ -277,3 +277,4 @@ public class 应用页 extends Fragment implements 轻事件总线.监听器, �
         super.onDestroyView();
     }
 }
+

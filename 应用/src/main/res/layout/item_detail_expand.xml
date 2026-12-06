@@ -9,5 +9,6 @@
     android:gravity="center"
     android:text="显示全部权限"
     android:textColor="@color/品牌色"
-    android:textSize="12.5sp"
+    android:textSize="12sp"
     android:textStyle="bold" />
+

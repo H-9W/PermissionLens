@@ -286,7 +286,7 @@ public class 应用详情页 extends AppCompatActivity implements 管控底部�
                 + "结果：" + 事件.结果 + "\n"
                 + "来源：" + 事件.来源 + "\n\n"
                 + "原始记录：\n" + (TextUtils.isEmpty(事件.原始行) ? "—" : 事件.原始行);
-        new MaterialAlertDialogBuilder(this)
+        new MaterialAlertDialogBuilder(this, R.style.主题_对话框)
                 .setTitle("权限使用详情")
                 .setMessage(正文)
                 .setPositiveButton("知道了", null)
@@ -330,3 +330,4 @@ public class 应用详情页 extends AppCompatActivity implements 管控底部�
         super.onDestroy();
     }
 }
+

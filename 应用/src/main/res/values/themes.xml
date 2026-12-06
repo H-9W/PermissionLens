@@ -123,4 +123,26 @@
         <item name="cornerSizeBottomLeft">0dp</item>
         <item name="cornerSizeBottomRight">0dp</item>
     </style>
+
+    <!-- 弹窗（导出报告、一键校准、清空记录）：白底、24dp 圆角、品牌绿按钮，跟四个页面同一套语言 -->
+    <style name="主题_对话框" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorSurface">@color/卡片背景</item>
+        <item name="colorSurfaceContainerHigh">@color/卡片背景</item>
+        <item name="colorSurfaceContainer">@color/卡片背景</item>
+        <item name="colorOnSurface">@color/文本主</item>
+        <item name="colorOnSurfaceVariant">@color/文本次级</item>
+        <item name="colorPrimary">@color/品牌色</item>
+        <item name="colorOnPrimary">@color/文本反白</item>
+        <item name="colorError">@color/状态_拒绝</item>
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/形状_对话框</item>
+        <item name="shapeAppearanceCornerLarge">@style/形状_对话框</item>
+    </style>
+
+    <style name="形状_对话框" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">24dp</item>
+    </style>
 </resources>
+
+

@@ -31,9 +31,14 @@ public class 悬浮窗管理器 {
     private TextView 应用文本;
     private TextView 权限文本;
     private TextView 标签文本;
+    private TextView 时间文本;
+    private View 圆点;
     private WindowManager.LayoutParams 参数;
     private boolean 已添加;
     private boolean 折叠;
+
+    /** 位置存在这里，下次打开还在原地。 */
+    private static final String 位置存档 = "悬浮窗位置";
 
     private float 按下X;
     private float 按下Y;
@@ -67,9 +72,14 @@ public class 悬浮窗管理器 {
             应用文本 = 根视图.findViewById(R.id.overlay_app);
             权限文本 = 根视图.findViewById(R.id.overlay_perm);
             标签文本 = 根视图.findViewById(R.id.overlay_tag);
+            时间文本 = 根视图.findViewById(R.id.overlay_time);
+            圆点 = 根视图.findViewById(R.id.overlay_dot);
             应用文本.setText("等待权限事件");
             权限文本.setText("—");
             标签文本.setText("监控中");
+            if (时间文本 != null) {
+                时间文本.setText("刚刚");
+            }
 
             卡片.setOnTouchListener(this::处理触摸);
             小球.setOnTouchListener(this::处理触摸);
@@ -85,9 +95,17 @@ public class 悬浮窗管理器 {
                             | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
                     PixelFormat.TRANSLUCENT);
             参数.gravity = Gravity.TOP | Gravity.START;
-            参数.x = 界面边距();
-            // 往下放一点：避开状态栏、页面大标题和搜索框，别一上来就压住文字
-            参数.y = Math.round(上下文.getResources().getDisplayMetrics().heightPixels * 0.28f);
+            // 上次挪到哪儿就还放哪儿，第一次打开才用默认位置
+            android.content.SharedPreferences 存档 =
+                    上下文.getSharedPreferences(位置存档, Context.MODE_PRIVATE);
+            if (存档.contains("x") && 存档.contains("y")) {
+                参数.x = 存档.getInt("x", 界面边距());
+                参数.y = 存档.getInt("y", 默认高度());
+            } else {
+                参数.x = 界面边距();
+                // 往下放一点：避开状态栏、页面大标题和搜索框，别一上来就压住文字
+                参数.y = 默认高度();
+            }
 
             窗口管理.addView(根视图, 参数);
             已添加 = true;
@@ -116,6 +134,102 @@ public class 悬浮窗管理器 {
         return Math.round(12 * 上下文.getResources().getDisplayMetrics().density);
     }
 
+    private int 默认高度() {
+        return Math.round(上下文.getResources().getDisplayMetrics().heightPixels * 0.28f);
+    }
+
+    /** 卡片实际多宽多高，缩放、字重变了也能算对，不再拿写死的数字去顶。 */
+    private int 当前宽() {
+        if (根视图 == null) {
+            return Math.round(222 * 上下文.getResources().getDisplayMetrics().density);
+        }
+        int 宽 = 根视图.getWidth();
+        if (宽 <= 0) {
+            根视图.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+            宽 = 根视图.getMeasuredWidth();
+        }
+        return 宽 > 0 ? 宽 : Math.round(222 * 上下文.getResources().getDisplayMetrics().density);
+    }
+
+    private int 当前高() {
+        if (根视图 == null) {
+            return Math.round(110 * 上下文.getResources().getDisplayMetrics().density);
+        }
+        int 高 = 根视图.getHeight();
+        if (高 <= 0) {
+            根视图.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+            高 = 根视图.getMeasuredHeight();
+        }
+        return 高 > 0 ? 高 : Math.round(110 * 上下文.getResources().getDisplayMetrics().density);
+    }
+
+    /** 松手后吸到最近的左右边，停稳了再把位置记下来。 */
+    private void 吸边() {
+        if (参数 == null || 窗口管理 == null || 根视图 == null) {
+            return;
+        }
+        int 屏宽 = 上下文.getResources().getDisplayMetrics().widthPixels;
+        int 边距 = 界面边距();
+        int 宽 = 当前宽();
+        int 左边 = 边距;
+        int 右边 = Math.max(边距, 屏宽 - 宽 - 边距);
+        int 目标 = (参数.x + 宽 / 2) < 屏宽 / 2 ? 左边 : 右边;
+        int 最大Y = Math.max(边距, 上下文.getResources().getDisplayMetrics().heightPixels - 当前高() - 边距);
+        int 目标Y = Math.max(边距, Math.min(参数.y, 最大Y));
+        int 起点X = 参数.x;
+        int 起点Y = 参数.y;
+        android.animation.ValueAnimator 动画 = android.animation.ValueAnimator.ofFloat(0f, 1f);
+        动画.setDuration(220);
+        动画.setInterpolator(new android.view.animation.DecelerateInterpolator());
+        动画.addUpdateListener(值 -> {
+            参数.x = Math.round(起点X + (目标 - 起点X) * 值.getAnimatedFraction());
+            参数.y = Math.round(起点Y + (目标Y - 起点Y) * 值.getAnimatedFraction());
+            try {
+                窗口管理.updateViewLayout(根视图, 参数);
+            } catch (Throwable 忽略) {
+                // 视图已被移除时忽略
+            }
+        });
+        动画.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationEnd(android.animation.Animator 动画对象) {
+                保存位置();
+            }
+        });
+        动画.start();
+    }
+
+    private void 保存位置() {
+        if (参数 == null) {
+            return;
+        }
+        try {
+            上下文.getSharedPreferences(位置存档, Context.MODE_PRIVATE).edit()
+                    .putInt("x", 参数.x)
+                    .putInt("y", 参数.y)
+                    .apply();
+        } catch (Throwable 忽略) {
+            // 存不上就算了，位置不是关键功能
+        }
+    }
+
+    /** 一句“刚刚 / 3 分钟前”，比一串时间戳好读。 */
+    private static String 相对时间(long 毫秒) {
+        long 差 = System.currentTimeMillis() - 毫秒;
+        if (差 < 60_000L) {
+            return "刚刚";
+        }
+        if (差 < 3_600_000L) {
+            return (差 / 60_000L) + " 分钟前";
+        }
+        if (差 < 86_400_000L) {
+            return (差 / 3_600_000L) + " 小时前";
+        }
+        return (差 / 86_400_000L) + " 天前";
+    }
+
     public void 更新(String 应用名, String 权限名, String 前后台, String 结果) {
         更新三行(应用名, 权限名, 前后台 + " · " + 结果);
     }
@@ -142,6 +256,15 @@ public class 悬浮窗管理器 {
             }
             if (标签文本 != null) {
                 标签文本.setText(标签);
+            }
+            if (时间文本 != null) {
+                时间文本.setText(相对时间(System.currentTimeMillis()));
+            }
+            if (圆点 != null) {
+                int 颜色 = 标签 != null && 标签.contains("拒绝")
+                        ? 上下文.getColor(R.color.状态_拒绝)
+                        : 上下文.getColor(R.color.品牌色);
+                圆点.getBackground().setTint(颜色);
             }
             if (内容变了 && !折叠 && 权限文本 != null) {
                 // 内容换了才做一次轻微的淡入，避免每一轮刷新都闪
@@ -250,8 +373,8 @@ public class 悬浮窗管理器 {
         float 密度 = 上下文.getResources().getDisplayMetrics().density;
         int 屏宽 = 上下文.getResources().getDisplayMetrics().widthPixels;
         int 屏高 = 上下文.getResources().getDisplayMetrics().heightPixels;
-        int 卡宽 = Math.round(200 * 密度);
-        int 卡高 = Math.round(104 * 密度);
+        int 卡宽 = 当前宽();
+        int 卡高 = 当前高();
         int 边距 = 界面边距();
         int 最大X = Math.max(边距, 屏宽 - 卡宽 - 边距);
         int 最大Y = Math.max(边距, 屏高 - 卡高 - 边距);
@@ -322,8 +445,11 @@ public class 悬浮窗管理器 {
                     } else if (视图 == 小球 && 折叠) {
                         展开();
                     }
-                } else if (!折叠) {
-                    重置自动收起();
+                } else {
+                    吸边();
+                    if (!折叠) {
+                        重置自动收起();
+                    }
                 }
                 return true;
             default:
@@ -345,3 +471,4 @@ public class 悬浮窗管理器 {
         已添加 = false;
     }
 }
+

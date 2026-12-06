@@ -2,6 +2,8 @@ package com.jianji.permissionlens.工具;
 
 import android.content.ContentValues;
 import android.content.Context;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
@@ -9,17 +11,21 @@ import android.provider.MediaStore;
 
 import com.jianji.permissionlens.模型.权限事件;
 
-import org.json.JSONArray;
-import org.json.JSONObject;
-
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
-/** 把使用记录导出为 CSV 或 JSON。 */
+/** 把使用记录导出为 CSV 或 HTML 报告。 */
 public class 表格导出 {
 
     private 表格导出() {
@@ -40,31 +46,104 @@ public class 表格导出 {
         return 写入(上下文, "权限使用记录.csv", "text/csv", 内容.toString());
     }
 
-    public static String 导出JSON(Context 上下文, List<权限事件> 列表) throws IOException {
-        JSONArray 数组 = new JSONArray();
+    /** 生成一只网页版报告：双击就能看，表格能横向滑，也能直接打印。 */
+    public static String 导出HTML(Context 上下文, List<权限事件> 列表) throws IOException {
+        PackageManager 管理器 = 上下文.getPackageManager();
+        Map<String, String> 名字表 = new HashMap<>();
+        int 后台数 = 0;
+        int 拒绝数 = 0;
+        java.util.Set<String> 应用集 = new java.util.HashSet<>();
+        java.util.Set<String> 权限集 = new java.util.HashSet<>();
+
+        StringBuilder 行 = new StringBuilder(列表.size() * 220);
         for (权限事件 事件 : 列表) {
-            JSONObject 项 = new JSONObject();
-            try {
-                项.put("时间", 时间格式.显示日期(事件.时间));
-                项.put("应用包名", 事件.包名);
-                项.put("权限", 事件.权限中文);
-                项.put("权限常量", 事件.权限名);
-                项.put("操作", 事件.操作名);
-                项.put("前后台", 事件.前后台文案());
-                项.put("结果", 事件.结果);
-                项.put("来源", 事件.来源);
-            } catch (Throwable 忽略) {
-                // 单条序列化失败跳过
+            String 应用名 = 应用名(管理器, 名字表, 事件.包名);
+            boolean 后台 = "后台".equals(事件.前后台文案());
+            if (后台) {
+                后台数++;
             }
-            数组.put(项);
+            boolean 拒绝 = 事件.结果 != null && 事件.结果.contains("拒绝");
+            if (拒绝) {
+                拒绝数++;
+            }
+            应用集.add(事件.包名);
+            权限集.add(事件.权限中文);
+
+            行.append("            <tr><td>").append(网页转义(时间格式.显示日期(事件.时间)));
+            if (事件.时间 > 0) {
+                行.append("<span class=\"pkg\">").append(网页转义(时间格式.时钟(事件.时间))).append("</span>");
+            }
+            行.append("</td><td>").append(网页转义(应用名));
+            行.append("<span class=\"pkg\">").append(网页转义(事件.包名)).append("</span></td>");
+            行.append("<td>").append(网页转义(事件.权限中文)).append("</td>");
+            行.append("<td class=\"").append(后台 ? "bg" : "fg").append("\">")
+                    .append(网页转义(事件.前后台文案())).append("</td>");
+            行.append("<td><span class=\"pill ").append(拒绝 ? "deny" : "allow").append("\">")
+                    .append(网页转义(事件.结果 == null ? "未知" : 事件.结果)).append("</span></td>");
+            行.append("<td>").append(网页转义(事件.操作名)).append("</td>");
+            行.append("<td>").append(网页转义(事件.来源)).append("</td></tr>\n");
         }
-        String 文本;
+
+        String 生成时间 = new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.CHINA).format(new Date());
+        String 范围 = "共 " + 列表.size() + " 条";
+        if (!列表.isEmpty()) {
+            权限事件 首 = 列表.get(列表.size() - 1);
+            权限事件 末 = 列表.get(0);
+            范围 = 时间格式.显示日期(首.时间) + " 至 " + 时间格式.显示日期(末.时间);
+        }
+
+        String 模板 = 读模板(上下文);
+        String 成品 = 模板
+                .replace("{{GENERATED}}", 网页转义(生成时间))
+                .replace("{{COUNT}}", String.valueOf(列表.size()))
+                .replace("{{APPS}}", String.valueOf(应用集.size()))
+                .replace("{{PERMS}}", String.valueOf(权限集.size()))
+                .replace("{{BACK}}", String.valueOf(后台数))
+                .replace("{{DENIED}}", String.valueOf(拒绝数))
+                .replace("{{RANGE}}", 网页转义(范围))
+                .replace("{{ROWS}}", 行.toString());
+        return 写入(上下文, "权限使用记录.html", "text/html", 成品);
+    }
+
+    private static String 应用名(PackageManager 管理器, Map<String, String> 缓存, String 包名) {
+        if (包名 == null || 包名.isEmpty()) {
+            return "未知应用";
+        }
+        String 已有 = 缓存.get(包名);
+        if (已有 != null) {
+            return 已有;
+        }
+        String 名 = 包名;
         try {
-            文本 = 数组.toString(2);
-        } catch (Throwable 异常) {
-            文本 = 数组.toString();
+            ApplicationInfo 信息 = 管理器.getApplicationInfo(包名, 0);
+            名 = 管理器.getApplicationLabel(信息).toString();
+        } catch (Throwable 忽略) {
+            // 拿不到名字就退回包名
         }
-        return 写入(上下文, "权限使用记录.json", "application/json", 文本);
+        缓存.put(包名, 名);
+        return 名;
+    }
+
+    private static String 网页转义(String 文本) {
+        if (文本 == null) {
+            return "";
+        }
+        return 文本.replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;")
+                .replace("\"", "&quot;");
+    }
+
+    private static String 读模板(Context 上下文) throws IOException {
+        try (InputStream 输入 = 上下文.getAssets().open("report_template.html");
+             ByteArrayOutputStream 缓冲 = new ByteArrayOutputStream()) {
+            byte[] 块 = new byte[8192];
+            int 长度;
+            while ((长度 = 输入.read(块)) > 0) {
+                缓冲.write(块, 0, 长度);
+            }
+            return 缓冲.toString("UTF-8");
+        }
     }
 
     private static String 转义(String 文本) {

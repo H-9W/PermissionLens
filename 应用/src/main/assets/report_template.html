@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>权限鉴视 · 权限使用记录报告</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#F4F5F7;color:#0C1116;-webkit-font-smoothing:antialiased;
+         font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+    .wrap{max-width:1080px;margin:0 auto;padding:22px 16px 40px}
+    .hero{background:linear-gradient(135deg,#12A17B,#0B7A5D);color:#fff;border-radius:22px;padding:22px 24px}
+    .hero .kicker{font-size:11.5px;letter-spacing:2px;opacity:.85}
+    .hero h1{margin:8px 0 0;font-size:23px;letter-spacing:.5px}
+    .hero p{margin:8px 0 0;font-size:12.5px;opacity:.9;line-height:1.7}
+    .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(146px,1fr));gap:12px;margin-top:14px}
+    .stat{background:#fff;border:1px solid #EDEFF2;border-radius:18px;padding:14px 16px}
+    .stat b{display:block;font-size:20px;line-height:1.2}
+    .stat span{display:block;margin-top:4px;font-size:11px;color:#8B929C}
+    .panel{background:#fff;border:1px solid #EDEFF2;border-radius:20px;margin-top:14px;padding:16px 18px 18px}
+    .panel h2{margin:0 0 4px;font-size:15px}
+    .panel .sub{margin:0 0 12px;font-size:11px;color:#8B929C;line-height:1.6}
+    .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+    table{border-collapse:collapse;width:100%;font-size:12.5px;min-width:760px}
+    th{position:sticky;top:0;background:#F7F9FA;text-align:left;font-weight:600;color:#5E6672;
+       padding:10px;white-space:nowrap;border-bottom:1px solid #EDEFF2}
+    td{padding:9px 10px;border-bottom:1px solid #EEF1F4;vertical-align:top;line-height:1.5}
+    tbody tr:nth-child(even){background:#FCFDFE}
+    tbody tr:hover{background:#F4FAF7}
+    .pkg{display:block;margin-top:2px;font-size:10.5px;color:#A6ADB6;word-break:break-all}
+    .pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;white-space:nowrap}
+    .allow{background:#E4F5EC;color:#1E9E62}
+    .deny{background:#FBE7E5;color:#C4453D}
+    .fg{color:#1E9E62}
+    .bg{color:#B87413}
+    .unk{color:#8B929C}
+    footer{margin-top:16px;text-align:center;font-size:11px;color:#A6ADB6;line-height:1.9}
+    @media print{body{background:#fff}.hero{background:#0B7A5D}.panel,.stat{box-shadow:none}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="kicker">权限鉴视</div>
+      <h1>权限使用记录报告</h1>
+      <p>生成于 {{GENERATED}}　·　共 {{COUNT}} 条记录<br>本报告由「权限鉴视」在本机生成，数据没有离开这台手机。</p>
+    </header>
+
+    <section class="stats">
+      <div class="stat"><b>{{COUNT}}</b><span>记录条数</span></div>
+      <div class="stat"><b>{{APPS}}</b><span>涉及应用</span></div>
+      <div class="stat"><b>{{PERMS}}</b><span>涉及权限</span></div>
+      <div class="stat"><b>{{BACK}}</b><span>后台调用次数</span></div>
+    </section>
+
+    <section class="panel">
+      <h2>记录明细</h2>
+      <p class="sub">{{RANGE}}　·　其中被拒绝 {{DENIED}} 次</p>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>时间</th><th>应用</th><th>权限</th><th>前后台</th><th>结果</th><th>操作</th><th>来源</th>
+            </tr>
+          </thead>
+          <tbody>
+{{ROWS}}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      权限鉴视 · 本机运行 · 不联网 · 不上传<br>
+      把这台手机上的记录留个底，随时可以回来对照。
+    </footer>
+  </div>
+</body>
+</html>
+

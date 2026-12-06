@@ -8,5 +8,6 @@
     android:paddingTop="10dp"
     android:paddingBottom="6dp"
     android:textColor="@color/文本弱"
-    android:textSize="11.5sp"
+    android:textSize="11sp"
     android:textStyle="bold" />
+

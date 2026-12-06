@@ -22,6 +22,8 @@ public class 权限词典 {
     private static final Set<String> 噪音操作表 = new HashSet<>();
     private static final Map<String, String> 权限操作表 = new HashMap<>();
     private static final Map<String, String> 英文词表 = new HashMap<>();
+    /** 只有这些真缩写保留全大写，其他词一律首字母大写，避免出现 “RUN ANY IN Background”。 */
+    private static final Set<String> 常见缩写 = new HashSet<>();
 
     private 权限词典() {
     }
@@ -130,6 +132,15 @@ public class 权限词典 {
         权限("android.permission.DETECT_SCREEN_RECORDING", "检测录屏", "通知与界面", 1, "感知本应用画面被录制");
         权限("android.permission.EXPAND_STATUS_BAR", "展开状态栏", "通知与界面", 1, "展开或收起通知栏");
         权限("android.permission.SET_WALLPAPER", "设置壁纸", "通知与界面", 1, "更换桌面壁纸");
+        权限("android.permission.ACCESS_DOWNLOAD_MANAGER", "下载管理", "后台与系统", 1, "通过系统下载管理器下载文件");
+        权限("android.permission.ACCESS_COARSE_UPDATES", "更新大致位置", "位置", 2, "在后台持续刷新基站或 Wi-Fi 位置");
+        权限("android.permission.ACCESS_GPS", "使用 GPS 定位", "位置", 3, "直接读取 GPS 定位结果");
+        权限("android.permission.CHANGE_NETWORK_STATE", "更改网络状态", "附近设备与网络", 1, "开启、关闭或切换移动数据");
+        权限("android.permission.WRITE_SETTINGS", "修改系统设置", "后台与系统", 2, "修改亮度、铃声等系统设置");
+        权限("android.permission.MODIFY_PHONE_STATE", "修改电话状态", "通讯录与通话", 3, "切换通话状态、开关飞行模式");
+        权限("android.permission.READ_PRIVILEGED_PHONE_STATE", "读取设备识别码", "通讯录与通话", 3, "读取 IMEI、序列号等设备标识");
+        权限("android.permission.ACTIVITY_RECOGNITION", "识别活动状态", "身体与健康", 2, "判断走路、跑步、骑行等状态");
+        权限("android.permission.BODY_SENSORS", "身体传感器", "身体与健康", 3, "读取心率等身体传感器数据");
 
         操作("CAMERA", "使用相机", "android.permission.CAMERA", 3, false);
         操作("RECORD_AUDIO", "使用麦克风", "android.permission.RECORD_AUDIO", 3, false);
@@ -294,6 +305,27 @@ public class 权限词典 {
         英文词表.put("CAPTURE", "捕获");
         英文词表.put("OUTPUT", "输出");
         英文词表.put("INPUT", "输入");
+
+        常见缩写.add("GPS");
+        常见缩写.add("SMS");
+        常见缩写.add("MMS");
+        常见缩写.add("NFC");
+        常见缩写.add("USB");
+        常见缩写.add("UID");
+        常见缩写.add("SDK");
+        常见缩写.add("SIM");
+        常见缩写.add("IP");
+        常见缩写.add("UI");
+        常见缩写.add("APK");
+        常见缩写.add("OS");
+        常见缩写.add("AI");
+        常见缩写.add("VPN");
+        常见缩写.add("PIN");
+        常见缩写.add("MAC");
+        常见缩写.add("URL");
+        常见缩写.add("URI");
+        常见缩写.add("WIFI");
+        常见缩写.add("LTE");
     }
 
     private static String 查英文词(String 段) {
@@ -338,9 +370,32 @@ public class 权限词典 {
         String 文本 = 结果.toString().trim();
         if (!全部认识) {
             // 有单词不认识时不做半英半中的拼接，直接给可读的原名，避免“BADGE ICON”变成奇怪的混排
-            return 名.replace('_', ' ');
+            return 可读英文(名);
         }
         return 文本.isEmpty() ? 原始 : 文本;
+    }
+
+    /**
+     * 把 ACCESS_DOWNLOAD_MANAGER 这类全大写权限名改成 “Access Download Manager”，
+     * 全大写在列表里像在吼人，也不好看。只有 GPS、SMS、NFC 这类真缩写保持原样。
+     */
+    private static String 可读英文(String 名) {
+        StringBuilder 结果 = new StringBuilder();
+        for (String 段 : 名.split("[_\\s]+")) {
+            if (段.isEmpty()) {
+                continue;
+            }
+            if (结果.length() > 0) {
+                结果.append(' ');
+            }
+            if (常见缩写.contains(段)) {
+                结果.append(段);
+            } else {
+                结果.append(段.substring(0, 1).toUpperCase(Locale.US))
+                        .append(段.substring(1).toLowerCase(Locale.US));
+            }
+        }
+        return 结果.length() == 0 ? 名 : 结果.toString();
     }
 
     public static String 权限中文(String 权限名) {
@@ -348,9 +403,40 @@ public class 权限词典 {
         return 中文 != null ? 中文 : 猜测中文(权限名);
     }
 
+    /**
+     * 展示原始权限名时去掉 android.permission. 这种人人都一样的前缀，
+     * 卡片里就能放下 PACKAGE_USAGE_STATS，而不是被截成 “android.permission.PACKA…” 。
+     */
+    public static String 精简权限名(String 权限名) {
+        if (权限名 == null || 权限名.isEmpty()) {
+            return "";
+        }
+        String 结果 = 权限名;
+        if (结果.startsWith("android.permission.")) {
+            结果 = 结果.substring("android.permission.".length());
+        } else if (结果.startsWith("android.permission")) {
+            结果 = 结果.substring("android.permission".length());
+        }
+        return 结果.startsWith(".") ? 结果.substring(1) : 结果;
+    }
+
     public static String 权限说明(String 权限名) {
         String 说明 = 权限说明表.get(权限名);
         return 说明 != null ? 说明 : "";
+    }
+
+    /**
+     * 统一说明的写法：早期版本把没有中文名的权限写成“系统权限，暂无中文说明”并存进了数据库，
+     * 这里在展示时改回简短说法，老数据不用等重新扫描也不会满屏重复那句话。
+     */
+    public static String 说明文案(String 说明) {
+        if (说明 == null || 说明.isEmpty()) {
+            return "系统自带权限";
+        }
+        if ("系统权限，暂无中文说明".equals(说明) || "系统自定义权限，暂无中文说明".equals(说明)) {
+            return "系统自带权限";
+        }
+        return 说明;
     }
 
     public static String 权限分组(String 权限名) {

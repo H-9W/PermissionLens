@@ -10,6 +10,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.jianji.permissionlens.R;
+import com.jianji.permissionlens.工具.权限词典;
 import com.jianji.permissionlens.工具.时间格式;
 import com.jianji.permissionlens.工具.图标缓存;
 import com.jianji.permissionlens.模型.权限应用用量;
@@ -143,7 +144,7 @@ public class 权限详情适配器 extends RecyclerView.Adapter<RecyclerView.Vie
         void 绑定(汇总 汇) {
             标题.setText(汇.中文名);
             原始.setText(汇.权限名);
-            说明.setText(汇.说明);
+            说明.setText(权限词典.说明文案(汇.说明));
             if (!汇.已加载) {
                 总数.setText("—");
                 应用数.setText("—");

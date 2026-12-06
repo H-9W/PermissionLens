@@ -96,7 +96,7 @@ public class 权限详情页 extends AppCompatActivity {
         权限详情适配器.汇总 首屏 = new 权限详情适配器.汇总();
         首屏.中文名 = 中文名;
         首屏.权限名 = 权限名;
-        首屏.说明 = TextUtils.isEmpty(说明) ? "系统自定义权限，暂无中文说明" : 说明;
+        首屏.说明 = TextUtils.isEmpty(说明) ? "系统自带权限" : 说明;
         缓存项 旧 = 取缓存(权限名);
         if (旧 != null) {
             填入统计(首屏, 旧.列表);
@@ -137,7 +137,7 @@ public class 权限详情页 extends AppCompatActivity {
                 权限详情适配器.汇总 汇总 = new 权限详情适配器.汇总();
                 汇总.中文名 = 中文名;
                 汇总.权限名 = 权限名;
-                汇总.说明 = TextUtils.isEmpty(说明) ? "系统自定义权限，暂无中文说明" : 说明;
+                汇总.说明 = TextUtils.isEmpty(说明) ? "系统自带权限" : 说明;
                 填入统计(汇总, 结果);
                 汇总.已加载 = true;
                 适配器.提交(汇总, 结果);

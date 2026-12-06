@@ -422,7 +422,7 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
     private void 初始化关于(View 视图) {
         TextView 关于 = 视图.findViewById(R.id.set_about);
         if (关于 != null) {
-            关于.setText("权限鉴视 1.1");
+            关于.setText("权限鉴视 " + 版本名());
         }
         View 卡片 = 视图.findViewById(R.id.set_about_card);
         if (卡片 != null) {
@@ -433,6 +433,16 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
                     界面工具.提示(requireContext(), "打不开说明页，请稍后再试");
                 }
             });
+        }
+    }
+
+    /** 直接从安装包读版本号，避免界面里写死的版本和实际安装的对不上。 */
+    private String 版本名() {
+        try {
+            return requireContext().getPackageManager()
+                    .getPackageInfo(requireContext().getPackageName(), 0).versionName;
+        } catch (Throwable 异常) {
+            return "";
         }
     }
 
@@ -461,6 +471,11 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
     }
 
     private void 同步开关() {
+        // 直接从通知或外部入口跳进设置页时，视图还没创建好，这里要能安全跳过
+        if (监控开关 == null || 悬浮窗开关 == null || 通知开关 == null
+                || 噪音开关 == null || 开机开关 == null) {
+            return;
+        }
         同步中 = true;
         监控开关.setChecked(监控服务.是否运行中() || 偏好.监控中());
         悬浮窗开关.setChecked(偏好.悬浮窗开关());
@@ -651,7 +666,7 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
     public void onResume() {
         super.onResume();
         // 被切走的页面不做后台刷新，等真正显示出来再算（页面显示会再调一次）
-        if (!isVisible()) {
+        if (!isVisible() || getView() == null) {
             return;
         }
         同步开关();
@@ -663,6 +678,9 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
 
     @Override
     public void 页面显示() {
+        if (getView() == null) {
+            return;
+        }
         同步开关();
         刷新数据摘要();
         if (System.currentTimeMillis() - 上次通道刷新 > 5000) {

@@ -10,7 +10,7 @@ import java.util.regex.Pattern;
 public class 时间格式 {
 
     private static final SimpleDateFormat 完整时间 = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US);
-    private static final SimpleDateFormat 显示时间 = new SimpleDateFormat("MM-dd HH:mm:ss", Locale.US);
+    private static final SimpleDateFormat 显示时间 = new SimpleDateFormat("MM-dd HH:mm", Locale.US);
     private static final SimpleDateFormat 日期时间 = new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US);
     private static final SimpleDateFormat 时钟格式 = new SimpleDateFormat("HH:mm:ss", Locale.US);
     private static final Pattern 时长片段 = Pattern.compile("(\\d+)(ms|d|h|m|s)");

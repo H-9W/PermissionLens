@@ -95,4 +95,32 @@
         <item name="android:height">30dp</item>
         <item name="shapeAppearance">@style/ShapeAppearance.Material3.Corner.Full</item>
     </style>
+
+    <!-- 底部面板：纯白底、只有上面两个角是圆的，别被 Material 默认的紫灰染色 -->
+    <style name="主题_底部面板" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="colorSurface">@color/卡片背景</item>
+        <item name="colorSurfaceContainer">@color/卡片背景</item>
+        <item name="colorSurfaceContainerLow">@color/卡片背景</item>
+        <item name="colorSurfaceContainerHigh">@color/卡片背景</item>
+        <item name="colorOnSurface">@color/文本主</item>
+        <item name="colorOnSurfaceVariant">@color/文本次级</item>
+        <item name="colorOutline">@color/卡片描边</item>
+        <item name="colorPrimary">@color/品牌色</item>
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="bottomSheetStyle">@style/样式_底部面板</item>
+    </style>
+
+    <style name="样式_底部面板" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@color/卡片背景</item>
+        <item name="shapeAppearanceOverlay">@style/形状_底部面板</item>
+        <item name="android:windowSoftInputMode">adjustResize</item>
+    </style>
+
+    <style name="形状_底部面板" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeTopLeft">26dp</item>
+        <item name="cornerSizeTopRight">26dp</item>
+        <item name="cornerSizeBottomLeft">0dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
+    </style>
 </resources>

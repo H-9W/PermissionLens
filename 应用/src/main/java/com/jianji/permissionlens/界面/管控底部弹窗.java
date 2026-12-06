@@ -1,5 +1,6 @@
 package com.jianji.permissionlens.界面;
 
+import android.app.Dialog;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -10,7 +11,10 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.content.res.AppCompatResources;
+import androidx.core.content.ContextCompat;
 
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.button.MaterialButton;
 import com.jianji.permissionlens.R;
@@ -140,18 +144,40 @@ public class 管控底部弹窗 extends BottomSheetDialogFragment {
         }
     }
 
+    @NonNull
+    @Override
+    public Dialog onCreateDialog(@Nullable Bundle 状态) {
+        // 换掉默认主题，否则面板底是 Material 自动叠出来的紫灰色，跟整套界面对不上
+        return new BottomSheetDialog(requireContext(), R.style.主题_底部面板);
+    }
+
     private void 添加选项(String 键, String 标题, String 说明, boolean 可用, boolean 选中) {
         if (!可用) {
             return;
         }
         RadioButton 按钮 = new RadioButton(requireContext());
         按钮.setId(View.generateViewId());
-        按钮.setText(标题 + "\n" + 说明);
-        按钮.setTextSize(14f);
+        // 第一行是选项名（粗），第二行是解释（灰一点、小一点），不再一行同样粗细
+        android.text.SpannableStringBuilder 文本 = new android.text.SpannableStringBuilder();
+        文本.append(标题);
+        文本.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),
+                0, 标题.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        文本.append("\n").append(说明);
+        文本.setSpan(new android.text.style.ForegroundColorSpan(
+                        ContextCompat.getColor(requireContext(), R.color.文本次级)),
+                标题.length() + 1, 文本.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        文本.setSpan(new android.text.style.RelativeSizeSpan(0.86f),
+                标题.length() + 1, 文本.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        按钮.setText(文本);
+        按钮.setTextSize(14.5f);
+        按钮.setTextColor(ContextCompat.getColor(requireContext(), R.color.文本主));
+        按钮.setButtonTintList(AppCompatResources.getColorStateList(requireContext(), R.color.radio_tint));
         按钮.setTag(键);
-        按钮.setPadding(按钮.getPaddingLeft(), 界面工具.转像素(requireContext(), 6),
-                按钮.getPaddingRight(), 界面工具.转像素(requireContext(), 6));
-        选项组.addView(按钮);
+        按钮.setPadding(按钮.getPaddingLeft(), 界面工具.转像素(requireContext(), 9),
+                按钮.getPaddingRight(), 界面工具.转像素(requireContext(), 9));
+        RadioGroup.LayoutParams 布局 = new RadioGroup.LayoutParams(
+                RadioGroup.LayoutParams.MATCH_PARENT, RadioGroup.LayoutParams.WRAP_CONTENT);
+        选项组.addView(按钮, 布局);
         if (选中) {
             选项组.check(按钮.getId());
         }

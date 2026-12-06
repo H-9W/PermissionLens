@@ -80,7 +80,7 @@ public class 详情适配器 extends RecyclerView.Adapter<RecyclerView.ViewHolde
         项列表.add(项.分节("权限清单",
                 "“仅前台”表示只有应用在前台时才允许使用该权限"));
         if (权限 == null || 权限.isEmpty()) {
-            项列表.add(项.空("暂未读取到权限清单，请先在设置页授权 Root 或 Shizuku。"));
+            项列表.add(项.空("暂时没有读到这台机器的权限清单。如果一直为空，请到设置页确认 Root 或 Shizuku 已经授权。"));
         } else {
             boolean 需要折叠 = !已展开 && 总数 > 首屏上限;
             int 上限 = 需要折叠 ? 首屏上限 : 总数;
@@ -187,7 +187,16 @@ public class 详情适配器 extends RecyclerView.Adapter<RecyclerView.ViewHolde
         行.类型徽标.setBackgroundResource(R.drawable.bg_pill);
         行.类型徽标.setTextColor(ContextCompat.getColor(行.类型徽标.getContext(), R.color.文本次级));
         行.类型徽标.setText(系统应用 ? "系统应用" : "第三方应用");
-        行.权限徽标.setText("权限 " + 条目.数值 + "/" + 条目.副数值);
+        if (条目.副数值 <= 0) {
+            // 一条权限都没读到时别显示“已授予 0 / 0”，那会让人以为应用真的什么权限都没有
+            行.权限徽标.setBackgroundResource(R.drawable.bg_pill);
+            行.权限徽标.setTextColor(ContextCompat.getColor(行.权限徽标.getContext(), R.color.文本次级));
+            行.权限徽标.setText("权限未读取");
+        } else {
+            行.权限徽标.setBackgroundResource(R.drawable.bg_count);
+            行.权限徽标.setTextColor(ContextCompat.getColor(行.权限徽标.getContext(), R.color.品牌色深));
+            行.权限徽标.setText("已授予 " + 条目.数值 + " / " + 条目.副数值);
+        }
 
         StringBuilder 信息 = new StringBuilder();
         if (应用 != null && !TextUtils.isEmpty(应用.名称)) {
@@ -208,7 +217,16 @@ public class 详情适配器 extends RecyclerView.Adapter<RecyclerView.ViewHolde
     private void 绑定权限(权限持有 行, 权限条目 条目) {
         String 中文 = TextUtils.isEmpty(条目.中文名) ? 权限词典.权限中文(条目.权限名) : 条目.中文名;
         行.名称.setText(中文);
-        行.说明.setText(TextUtils.isEmpty(条目.说明) ? 条目.权限名 : 条目.说明);
+        String 说明文案 = TextUtils.isEmpty(条目.说明)
+                ? 权限词典.精简权限名(条目.权限名)
+                : 权限词典.说明文案(条目.说明);
+        // 系统自带权限的说明和下面的“系统授予权限”重复，干脆不占一行，行高更整齐
+        if ("系统自带权限".equals(说明文案)) {
+            行.说明.setVisibility(View.GONE);
+        } else {
+            行.说明.setVisibility(View.VISIBLE);
+            行.说明.setText(说明文案);
+        }
 
         StringBuilder 附注 = new StringBuilder(条目.来源 == null ? "" : 条目.来源);
         if (!TextUtils.isEmpty(条目.操作模式)) {

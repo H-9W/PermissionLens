@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.jianji.permissionlens.R;
+import com.jianji.permissionlens.工具.权限词典;
 import com.jianji.permissionlens.工具.时间格式;
 import com.jianji.permissionlens.模型.权限汇总;
 
@@ -106,12 +107,8 @@ public class 权限汇总适配器 extends RecyclerView.Adapter<权限汇总适�
         持有.元信息.setText(元信息.toString());
         持有.应用.setText("主要来源：" + 项.头部应用);
 
-        StringBuilder 原始 = new StringBuilder(项.权限名);
-        String 说明 = 项.说明;
-        if (TextUtils.isEmpty(说明)) {
-            说明 = "系统自定义权限，暂无中文说明";
-        }
-        原始.append(" · ").append(说明);
+        StringBuilder 原始 = new StringBuilder(权限词典.精简权限名(项.权限名));
+        原始.append(" · ").append(权限词典.说明文案(项.说明));
         持有.原始.setText(原始.toString());
 
         持有.itemView.setOnClickListener(视图 -> {

@@ -31,8 +31,8 @@
 
 <table>
 <tr>
-<td align="center"><sub>源码</sub><br><b>60</b> 个 Java 文件<br><sub>11,110 行</sub></td>
-<td align="center"><sub>资源</sub><br><b>73</b> 个 XML<br><sub>3,805 行</sub></td>
+<td align="center"><sub>源码</sub><br><b>65</b> 个 Java 文件<br><sub>11,351 行</sub></td>
+<td align="center"><sub>资源</sub><br><b>78</b> 个 XML<br><sub>3,842 行</sub></td>
 <td align="center"><sub>权限词典</sub><br><b>82</b> 条权限<br><sub>10 个分组</sub></td>
 <td align="center"><sub>AppOps</sub><br><b>61</b> 个操作<br><sub>中文释义</sub></td>
 <td align="center"><sub>数据表</sub><br><b>4</b> 张<br><sub>5 个索引</sub></td>
@@ -44,6 +44,7 @@
 <a href="#界面预览">界面预览</a> ·
 <a href="#解决什么问题">为什么需要</a> ·
 <a href="#核心能力">核心能力</a> ·
+<a href="#1-2-2-做了什么">1.2.2 做了什么</a> ·
 <a href="#1-2-1-做了什么">1.2.1 做了什么</a> ·
 <a href="#1-2-做了什么">1.2 做了什么</a> ·
 <a href="#1-1-4-做了什么">1.1.4 做了什么</a> ·<br>
@@ -64,22 +65,22 @@
 
 ## 界面预览
 
-以下全部是真机截图，取自当前版本 **v1.2.1**（小米 · HyperOS · Android 16 · Root 通道 · 456 个应用）。
+以下全部是真机截图，取自当前版本 **v1.2.2**（OPPO · ColorOS · Android 13 · Root 通道 · 380 个应用 · 1220×2712）。
 
 <table>
 <tr>
-<td align="center" width="33%"><img src="docs/screenshots/01-apps.png" width="300"><br><b>应用</b><br><sub>456 个应用 · 顶部统计 · 五档分段筛选</sub></td>
-<td align="center" width="33%"><img src="docs/screenshots/02-live.png" width="300"><br><b>实时</b><br><sub>273 条记录 · 前台 7 / 后台 196</sub></td>
-<td align="center" width="33%"><img src="docs/screenshots/03-foreground.png" width="300"><br><b>前台谁在用权限</b><br><sub>20 个应用 · 140 次前台调用</sub></td>
+<td align="center" width="33%"><img src="docs/screenshots/01-apps.png" width="300"><br><b>应用</b><br><sub>380 个应用 · 统计内联 · 五档分段筛选</sub></td>
+<td align="center" width="33%"><img src="docs/screenshots/02-live.png" width="300"><br><b>实时</b><br><sub>双路核对 100% 一致 · 前台 8 / 后台 123</sub></td>
+<td align="center" width="33%"><img src="docs/screenshots/03-permissions.png" width="300"><br><b>权限</b><br><sub>41 项汇总 · 50,729 次调用 · 16 项敏感</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="docs/screenshots/04-permissions.png" width="300"><br><b>权限</b><br><sub>48 项汇总 · 6,259 次调用 · 22 项敏感</sub></td>
-<td align="center"><img src="docs/screenshots/05-settings.png" width="300"><br><b>设置 · 授权通道</b><br><sub>Root / Shizuku / 用量访问 / 通知 四项检测</sub></td>
-<td align="center"><img src="docs/screenshots/06-settings-adapt.png" width="300"><br><b>设置 · 适配与数据</b><br><sub>手机适配五行 · 保留天数 · 导出与校准</sub></td>
+<td align="center"><img src="docs/screenshots/05-export.png" width="300"><br><b>导出页</b><br><sub>1000 条 · 31 个应用 · 476 次拒绝</sub></td>
+<td align="center"><img src="docs/screenshots/06-report.png" width="300"><br><b>报告内容</b><br><sub>固定列宽表格 · 可左右滑动看全部列</sub></td>
+<td align="center"><img src="docs/screenshots/04-settings.png" width="300"><br><b>设置 · 授权通道</b><br><sub>Root 常驻会话 · 用量访问 · 通知 四项检测</sub></td>
 </tr>
 </table>
 
-> 设置页里还有一张 **GitHub 仓库** 卡片，点一下交给浏览器打开 [github.com/H-9W/PermissionLens](https://github.com/H-9W/PermissionLens)；手机适配区把机型、Android 版本、电池优化 / 悬浮窗 / 通知三项检查写在一屏之内。应用内的版本历史只写当前版本，翻旧账交给 [CHANGELOG.md](CHANGELOG.md)。
+> 导出从设置页「数据」卡整行进去，二级页看规模与操作，三级页直接在应用里读上次的 HTML 报告；设置页里还有一张 **GitHub 仓库** 卡片，点一下交给浏览器打开 [github.com/H-9W/PermissionLens](https://github.com/H-9W/PermissionLens)。应用内的版本历史只写当前版本，翻旧账交给 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 解决什么问题
 
@@ -200,6 +201,63 @@
 <td><b>仓库存档入口</b></td>
 <td>设置页 → GitHub 仓库</td>
 <td>卡片直接跳 <code>github.com/H-9W/PermissionLens</code>，源码、问题、历史版本都在那儿</td>
+</tr>
+</table>
+
+## 1.2.2 做了什么
+
+1.2.2 是把 1.2.1 那套「排得太松、看着碍事」的版式推翻重排，同时补上三件实事：**双路监控交叉校准**、**三级导出结构**、**Root 常驻会话（授权一次不再反复弹窗）**。
+
+<table>
+<tr>
+<th align="left">版本</th>
+<th align="left">改了什么</th>
+<th align="left">能感觉到的地方</th>
+</tr>
+<tr>
+<td><b>1.2.2</b></td>
+<td>排版整体重排：页头标题 30 → 26sp，副标题挪到与标题同一行（11.5sp、<code>marginStart 12dp</code>、单行省略、<code>weight=1</code>）；统计卡一律「数字 + 标签同一行、三段等分、卡高约 52dp」；间距收成令牌（<code>页头上距 10dp</code>、<code>页头副标距 5dp</code>、<code>区块间距 10dp</code>）；分段条统一 <code>@dimen/分段条高</code>（40dp），主按钮 46dp；<code>page_apps.xml</code>、<code>page_perms.xml</code>、<code>page_settings.xml</code>、<code>page_live.xml</code> 四个布局全部按这套重写，<code>item_event.xml</code> 时间列 46 → 56dp、字号 9.5sp</td>
+<td>一屏能看更多，页头不再占掉两指高的空白，数字和标签不再各占一行</td>
+</tr>
+<tr>
+<td><b>1.2.2</b></td>
+<td>监控升级为<b>双路</b>：主通道仍读 <code>dumpsys appops</code>，第二路读 <code>dumpsys activity recents</code> 拼出前台时间线，逐条比对当时到底谁在前台；新增 <code>前台时间线读取器.java</code>（优先 <code>inactive for 49s</code> 相对时长反推时刻，<code>lastActiveTime</code> 只在达到时间戳量级时才认）、<code>双重校准器.java</code>（同应用且主通道未标前台 → 补正为「已校准」；不同应用且主通道标前台 → 只标「存疑」不改原判；时间线无覆盖 → 空着不动数据），事件表新增 <code>校准</code> 列，比对窗口上限 30 分钟</td>
+<td>实时页多出一行「双路核对 N 条 · 一致率 82% · 补正 3 · 存疑 1」，每张卡片右下角标「一致 / 已校准 / 存疑」；前台判断不再只靠一路，错判会被另一路抓出来</td>
+</tr>
+<tr>
+<td><b>1.2.2</b></td>
+<td>导出改成三级结构：设置页「数据」卡新增整行入口 <code>set_export_entry</code>（副标题直接写「上次导出 … · N 条」）→ 二级 <code>导出页</code>（规模四格、一句说明、「导出 HTML 报告」主按钮、「查看上次导出的报告」次按钮、红字「清除本次数据」、两张说明卡）→ 三级 <code>报告内容页</code>（WebView 读私有副本，不联网、不外跳）</td>
+<td>导出这件事不再挤在设置页里跟开关抢地方；上次导出的报告在应用里也能直接回看，删掉下载目录里的文件也不影响</td>
+</tr>
+<tr>
+<td><b>1.2.2</b></td>
+<td>报告表格重新排：<code>table-layout:fixed</code> + <code>colgroup</code> 固定列宽（104/190/140/70/70/170/80/80px），时间列改成日期单独一行、<code>nowrap</code> + 省略号，应用与权限两列允许折行，底部提示「表格可左右滑动看全部列」</td>
+<td>手机上不再把 <code>2026-12-06 22:23:03</code> 拆成三行，一列一列对得齐</td>
+</tr>
+<tr>
+<td><b>1.2.2</b></td>
+<td>实时页全部重做：总览卡「监控中 · 每 1 秒 + 当前时刻」一行，下接「前台应用 / 后台进程 / 条记录」三段数字，「双路核对」独立一行，再下是「前台明细」「后台清单」两个入口与「有 N 条新记录」胶囊；列表项新增校准标签；<code>实时页.过滤</code> 硬排除「查看应用使用情况」这条本应用自采集噪音</td>
+<td>一屏看全「现在什么状态、有没有新记录、哪条被双路改了」，不再被自己采集自己的记录刷屏</td>
+</tr>
+<tr>
+<td><b>1.2.2</b></td>
+<td><b>Root 常驻会话</b>：新增 <code>常驻根会话.java</code>，<code>ProcessBuilder("su")</code> 只起一个长驻 shell（<code>redirectErrorStream</code>、独立守护读线程、自增序号完成标记 <code>__PL_END_n:$?</code>、超时或异常才重建），<code>根权限通道.执行</code> 不再每条命令都 <code>su -c</code> 新建进程</td>
+<td>Root 管理器只在第一次问一次授权，之后监控每秒一轮都不再弹窗；之前是每秒一个新进程、每秒弹一次</td>
+</tr>
+<tr>
+<td><b>1.2.2</b></td>
+<td>统计剔除自采集：<code>事件数据器</code> 在汇总与单权限明细里跳过「本应用 + USAGE_STATS」的记录，<code>监控服务</code> 入库前也直接丢掉</td>
+<td>权限页的「主要来源」不再出现「权限鉴视 ×9000+」这种自己查自己留下的数字</td>
+</tr>
+<tr>
+<td><b>1.2.2</b></td>
+<td>真机验收修掉的一串细节：<code>ic_back.xml</code> 描边从白色 <code>#FFFFFF</code> 改 <code>#0C1116</code>（七个二级页共用，浅底上原本几乎看不见）；四个列表与设置页 <code>ScrollView</code> 的 <code>paddingBottom</code> 统一 96dp（最后一行不再被悬浮导航压住）；<code>文本_统计数字</code> 加 <code>autoSizeTextType=uniform</code>（13–19sp，大数字不再把「敏感项」挤没）；应用页副标题只留「多久前用过」，不再拼接长句导致溢出</td>
+<td>返回箭头看得见、最后一行点得到、统计数字不被截断</td>
+</tr>
+<tr>
+<td><b>1.2.2</b></td>
+<td>版本与文案：<code>versionCode 13</code> / <code>versionName "1.2.2"</code>，关于页版本胶囊、首屏五条换成 1.2.2 增量</td>
+<td>设置页与关于页都显示 1.2.2</td>
 </tr>
 </table>
 
@@ -489,7 +547,7 @@ flowchart LR
 ```mermaid
 flowchart TD
     S["启动 / 点检测授权"] --> R{"Root 可用?<br/>id 含 uid=0"}
-    R -- 是 --> RR["根权限通道<br/>su -c · uid=0"]
+    R -- 是 --> RR["根权限通道<br/>常驻 su 会话 · uid=0"]
     R -- 否 --> SH{"Shizuku 可用?<br/>pingBinder 可连"}
     SH -- 是 --> SS["Shizuku 通道<br/>shell · uid=2000"]
     SH -- 否 --> L["受限模式<br/>仅本机 PackageManager"]
@@ -506,9 +564,9 @@ flowchart TD
 </tr>
 <tr>
 <td><b>Root</b></td>
-<td><code>su -c</code> · uid=0</td>
+<td><code>su</code> 常驻会话 · uid=0</td>
 <td>全量清单、AppOps 状态、授权与撤销</td>
-<td>KernelSU（实测）/ Magisk，并在管理器里放行本应用</td>
+<td>KernelSU（实测）/ Magisk，并在管理器里放行本应用（选「始终允许」后不再弹窗）</td>
 </tr>
 <tr>
 <td><b>Shizuku</b></td>
@@ -532,8 +590,8 @@ flowchart TD
 <th align="center">状态</th>
 <th align="left">说明</th>
 </tr>
-<tr><td>ColorOS（OPPO / 一加 / realme）</td><td align="center">✅ 实测</td><td>Root 通道，379 应用；1.1 的帧率数据在这台机器上跑</td></tr>
-<tr><td>HyperOS + Android 16 + KernelSU（小米 / Redmi）</td><td align="center">✅ 实测</td><td>当前主力测试机，Root 通道，456 应用 / 362 系统应用；界面截图取自这台</td></tr>
+<tr><td>ColorOS（OPPO / 一加 / realme）</td><td align="center">✅ 实测</td><td>Root 通道，380 应用；1.2.2 的界面截图与双路校准数据取自这台（PELM00 / Android 13）</td></tr>
+<tr><td>HyperOS + Android 16 + KernelSU（小米 / Redmi）</td><td align="center">✅ 实测</td><td>Root 通道，456 应用 / 362 系统应用；1.1 的帧率数据在这台机器上跑</td></tr>
 <tr><td>OriginOS（vivo / iQOO）</td><td align="center">⚠️ 未验证</td><td>适配入口已内置，跳转路径可能随版本变化</td></tr>
 <tr><td>原生 Android 12–16</td><td align="center">⚠️ 未验证</td><td>无厂商改动，理论上最省事，欢迎回报结果</td></tr>
 </table>
@@ -617,20 +675,20 @@ flowchart TD
 
 ## 快速开始
 
-**① 装上应用** —— 到 [Releases](https://github.com/H-9W/PermissionLens/releases/latest) 下载 `PermissionLens-1.2.1.apk`（debug 签名，Android 8.0+）：
+**① 装上应用** —— 到 [Releases](https://github.com/H-9W/PermissionLens/releases/latest) 下载 `PermissionLens-1.2.2.apk`（debug 签名，Android 8.0+）：
 
 ```bash
-adb install -r PermissionLens-1.2.1.apk
+adb install -r PermissionLens-1.2.2.apk
 ```
 
 被系统拦截时（HyperOS 提示「安装被用户取消」）用 Root 安装：
 
 ```bash
-adb push PermissionLens-1.2.1.apk /data/local/tmp/q.apk
+adb push PermissionLens-1.2.2.apk /data/local/tmp/q.apk
 adb shell su -c "pm install -r /data/local/tmp/q.apk"
 ```
 
-**② 给一个通道** —— Root 管理器里把「权限鉴视」加进超级用户；或安装 Shizuku 后在「设置 → 请求 Shizuku 授权」里放行。状态显示「**已连接：Root / Shizuku**」即可。
+**② 给一个通道** —— Root 管理器里把「权限鉴视」加进超级用户，弹窗时选「**始终允许**」；或安装 Shizuku 后在「设置 → 请求 Shizuku 授权」里放行。状态显示「**已连接：Root / Shizuku**」即可。应用只起一个常驻 su 会话，所以授权问一次就够，之后每分钟的采集都不会再弹。
 
 **③ 打开监控** —— 「设置 → 开始实时监控」，然后回「实时」页按时间看；想改权限就进「应用」页点开某个应用，在权限右侧点「管控」。
 
@@ -656,6 +714,12 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 <summary><b>实时页一直是空的？</b></summary>
 
 三件事依次确认：通道是否「已连接」；「设置 → 开始实时监控」是否打开；系统里最近是否真的有过权限调用。`dumpsys appops` 是状态转储，没有记录过就没有条目。
+</details>
+
+<details>
+<summary><b>Root 管理器一直在弹授权，怎么让它别弹？</b></summary>
+
+1.2.2 起 Root 通道只起**一个**常驻 su 会话，之后的采集都往同一个 shell 里写，不再每条命令新起一个 su 进程。所以正常情况只在第一次问一次：在 KernelSU / Magisk 弹窗里选「**始终允许**」，之后就不会再出现。如果还在反复弹，说明会话被系统回收后重建了（后台被清、开了省电模式），把本应用加进电池优化白名单即可；也可以在设置页改用 Shizuku 通道，授权一次长期有效。
 </details>
 
 <details>
@@ -720,9 +784,9 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 <th align="left">数值</th>
 <th align="left">说明</th>
 </tr>
-<tr><td>APK</td><td>5,820,325 字节（5.6 MB）</td><td>debug 构建，含全部词典与图标缓存逻辑</td></tr>
-<tr><td>Java 代码</td><td>60 个文件 / 11,110 行</td><td>类名、方法名、字段名全中文</td></tr>
-<tr><td>资源</td><td>73 个 XML / 3,805 行</td><td>布局、主题、drawable、菜单</td></tr>
+<tr><td>APK</td><td>6,908,531 字节（6.6 MB）</td><td>debug 构建，含全部词典与图标缓存逻辑</td></tr>
+<tr><td>Java 代码</td><td>65 个文件 / 11,351 行</td><td>类名、方法名、字段名全中文</td></tr>
+<tr><td>资源</td><td>78 个 XML / 3,842 行</td><td>布局、主题、drawable、菜单</td></tr>
 <tr><td>列表刷新</td><td>只刷变化行</td><td>应用详情整页单列表，屏外行不参与绑定</td></tr>
 <tr><td>全量校准</td><td>6 秒 / 456 应用</td><td>HyperOS 16 + Root 实测</td></tr>
 <tr><td>事件索引</td><td>5 个</td><td>时间、包名、权限名及两组组合索引</td></tr>
@@ -762,11 +826,11 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 ├── 应用/
 │   ├── src/main/
 │   │   ├── java/com/jianji/permissionlens/
-│   │   │   ├── 界面/      主界面、四个页签、应用详情、权限详情、后台运行页、适配器、管控底部弹窗
+│   │   │   ├── 界面/      主界面、四个页签、出口页（导出/报告）、应用详情、权限详情、后台运行页、适配器、管控底部弹窗
 │   │   │   ├── 服务/      前台监控服务、通知工厂、悬浮窗管理器、开机接收器
 │   │   │   ├── 采集/      应用扫描器、权限状态读取器、权限操作读取器、历史解析器、
-│   │   │   │               前台追踪器、快照采集器、后台运行读取器、校准器
-│   │   │   ├── 壳层/      Root / Shizuku 通道、通道网关、进程执行器、命令守卫
+│   │   │   │               前台追踪器、前台时间线读取器、快照采集器、双重校准器、后台运行读取器、校准器
+│   │   │   ├── 壳层/      Root / Shizuku 通道、常驻根会话、通道网关、进程执行器、命令守卫
 │   │   │   ├── 存储/      SQLite 助手 + 应用 / 权限 / 事件 / 管控日志四个数据器
 │   │   │   ├── 模型/      应用信息、权限条目、权限事件、权限汇总、权限记录
 │   │   │   └── 工具/      偏好、图标缓存、系统适配、表格导出、中文词典、界面工具
@@ -779,7 +843,7 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 │   ├── badges/            11 枚自托管 SVG 徽章
 │   ├── icons/             10 枚功能图标（24 网格描边风格）
 │   ├── diagrams/          分层架构、权限词典分布、数据模型
-│   └── screenshots/       6 张 v1.2.1 真机截图
+│   └── screenshots/       6 张 v1.2.2 真机截图
 ├── gradle/wrapper/        Gradle 8.14.3
 ├── CHANGELOG.md           逐版变更
 ├── 设计说明.md             架构、数据来源、界面规范、降级策略
@@ -804,7 +868,14 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 <th align="center">下载</th>
 </tr>
 <tr>
-<td><b>v1.2.1</b><br><sub>versionCode 12 · 当前</sub></td>
+<td><b>v1.2.2</b><br><sub>versionCode 13 · 当前</sub></td>
+<td><code>PermissionLens-1.2.2.apk</code></td>
+<td align="right">6,908,531</td>
+<td><code>9FEBC7B75B9F70CF</code></td>
+<td align="center"><a href="https://github.com/H-9W/PermissionLens/releases/download/v1.2.2/PermissionLens-1.2.2.apk">下载</a></td>
+</tr>
+<tr>
+<td><b>v1.2.1</b><br><sub>versionCode 12</sub></td>
 <td><code>PermissionLens-1.2.1.apk</code></td>
 <td align="right">5,820,325</td>
 <td><code>80BC7C4794E2EB31</code></td>
@@ -876,7 +947,11 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 <th align="left">变更</th>
 </tr>
 <tr>
-<td><b>v1.2.1</b><br><sub>当前版本</sub><br><sub>versionCode 12</sub></td>
+<td><b>v1.2.2</b><br><sub>当前版本</sub><br><sub>versionCode 13</sub></td>
+<td>四个页签整体重排（页头副标题与标题同行、统计数字与标签同一行三段等分、间距与分段条统一到尺寸令牌）；监控升为双路，第二路读 <code>dumpsys activity recents</code> 前台时间线，与 <code>appops</code> 逐条交叉校准并写入「一致 / 已校准 / 存疑」；导出拆成设置入口 → 导出页 → 报告内容页三级，报告表格固定列宽不再把时间拆成三行；实时页重做总览与双路核对行；Root 改常驻 su 会话，授权一次不再每秒弹窗；统计剔除本应用自采集噪音。</td>
+</tr>
+<tr>
+<td><b>v1.2.1</b><br><sub>versionCode 12</sub></td>
 <td>底栏从「高斯模糊 + 固定玻璃」改成真透明可滑动：<code>#12FFFFFF</code> 底、细描边、30dp 圆角，胶囊由画布直绘并跟手移动、松手吸附切页；四处页面的 6 组筛选芯片换成 <code>滑动分段条</code>，等分铺满整行、同样能滑；删掉整页截屏模糊线程，卡顿根因去掉；实时页并排两块等高，应用页与权限页统计卡内边距统一 16dp 与列表对齐；versionCode 12 / versionName 1.2.1。</td>
 </tr>
 <tr>
@@ -961,16 +1036,16 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 
 <table>
 <tr><th align="left">What</th><th align="left">How</th></tr>
-<tr><td>Version</td><td>v1.2.1 — the floating bar is now truly transparent and draggable (pill drawn on canvas, snaps to the nearest tab, swipe to switch pages); the six chip groups across four pages became equal-width sliding segments; the per-page screen-capture blur thread that caused the tab-switch jank is gone; live page's foreground/background cards are equal height and the stats cards on apps/permissions line up with the list</td></tr>
+<tr><td>Version</td><td>v1.2.2 — all four tabs re-laid-out (subtitle inline with the title, stat numbers and labels on one row, spacing unified into tokens); monitoring is now dual-channel: a second pass reads the foreground timeline from <code>dumpsys activity recents</code> and cross-checks every event against <code>appops</code>, tagging each row consistent / corrected / doubtful; export split into three levels (settings entry → export page → report viewer); the Root channel now keeps one long-lived <code>su</code> shell so the manager asks for permission once instead of every second</td></tr>
 <tr><td>UI</td><td>Material 3, edge-to-edge, custom green seed color, four tabs: Apps · Live · Permissions · Settings</td></tr>
 <tr><td>Privilege</td><td>Root (<code>uid=0</code>) or Shizuku (<code>uid=2000</code>); without either, a limited read-only mode</td></tr>
-<tr><td>Data</td><td>Parses <code>pm list packages</code>, <code>dumpsys package</code>, <code>appops get</code>, <code>dumpsys appops</code>, <code>ps -A</code> — no daemon, no network</td></tr>
+<tr><td>Data</td><td>Parses <code>pm list packages</code>, <code>dumpsys package</code>, <code>appops get</code>, <code>dumpsys appops</code>, <code>dumpsys activity recents</code>, <code>ps -A</code> — no daemon, no network</td></tr>
 <tr><td>Storage</td><td>Four SQLite tables deduplicated by an event fingerprint; one-tap calibration re-reads everything and fixes wrong foreground / background flags</td></tr>
 <tr><td>Privacy</td><td>No <code>INTERNET</code> permission at all; everything stays in a local database</td></tr>
-<tr><td>Source</td><td>60 Java files / 11,110 lines, fully Chinese-identified classes / methods / layouts / DB columns, no Kotlin or Compose</td></tr>
+<tr><td>Source</td><td>65 Java files / 11,351 lines, fully Chinese-identified classes / methods / layouts / DB columns, no Kotlin or Compose</td></tr>
 </table>
 
-Build: AGP 8.10.0 · Gradle 8.14.3 · JDK 17 · minSdk 26 · targetSdk 35. Download the latest APK (5.6 MB, v1.2.1) from [Releases](https://github.com/H-9W/PermissionLens/releases/latest).
+Build: AGP 8.10.0 · Gradle 8.14.3 · JDK 17 · minSdk 26 · targetSdk 35. Download the latest APK (6.6 MB, v1.2.2) from [Releases](https://github.com/H-9W/PermissionLens/releases/latest).
 
 </details>
 

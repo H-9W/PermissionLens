@@ -53,6 +53,19 @@ public class 根权限通道 implements 通道接口 {
 
     @Override
     public 执行结果 执行(String 命令, int 超时毫秒) {
+        // 先走常驻会话：一个 su 进程一直挂着，授权只问一次，之后不再弹窗。
+        // 注意不要先用 在运行() 判断再决定走不走会话，那样第一次会白白新起一个 su 进程，又弹一次授权。
+        常驻根会话 会话 = 常驻根会话.获取();
+        执行结果 会话结果 = 会话.执行(命令, Math.max(超时毫秒, 12_000));
+        if (!需要重建会话(会话结果)) {
+            return 会话结果;
+        }
+        会话.重置();
+        执行结果 重试 = 会话.执行(命令, Math.max(超时毫秒, 16_000));
+        if (!需要重建会话(重试)) {
+            return 重试;
+        }
+        // 会话确实建不起来（例如没有 su 可执行文件），才退回一次性调用
         执行结果 结果 = 进程执行器.执行(new String[]{"su", "-c", 命令}, 超时毫秒);
         if (!需要换路径重试(结果)) {
             return 结果;
@@ -66,7 +79,21 @@ public class 根权限通道 implements 通道接口 {
                 return 备用;
             }
         }
-        return 结果;
+        return 重试;
+    }
+
+    /** 会话本身坏了（超时、进程没了）才重建；命令返回非零是正常结果，不用重来。 */
+    private boolean 需要重建会话(执行结果 结果) {
+        if (结果 == null) {
+            return true;
+        }
+        if (结果.已超时) {
+            return true;
+        }
+        String 错误 = 结果.错误输出 == null ? "" : 结果.错误输出;
+        return 结果.返回码 == -1
+                || 错误.contains("root 会话没有起来")
+                || 错误.contains("Broken pipe");
     }
 
     /** su 不存在时才换路径重试；被拒绝（Permission denied）属于真实结果。 */
@@ -93,7 +120,7 @@ public class 根权限通道 implements 通道接口 {
             return "设备上没有 su，无法使用 Root（可改用 Shizuku）";
         }
         if (上次检测超时) {
-            return "上次检测超时，可能还在等 Root 管理器弹窗，点“检测授权”再试";
+            return "还在等 Root 管理器授权：弹窗里请选「始终允许」，之后本应用不会再弹";
         }
         if (可用缓存 != null && !可用缓存) {
             return "su 存在但没有拿到 root（可能在 Root 管理器里被拒绝）";

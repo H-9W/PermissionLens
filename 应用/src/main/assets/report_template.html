@@ -21,10 +21,13 @@
     .panel h2{margin:0 0 4px;font-size:15px}
     .panel .sub{margin:0 0 12px;font-size:11px;color:#8B929C;line-height:1.6}
     .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
-    table{border-collapse:collapse;width:100%;font-size:12.5px;min-width:760px}
+    table{border-collapse:collapse;width:100%;font-size:12.5px;min-width:920px;table-layout:fixed}
     th{position:sticky;top:0;background:#F7F9FA;text-align:left;font-weight:600;color:#5E6672;
        padding:10px;white-space:nowrap;border-bottom:1px solid #EDEFF2}
-    td{padding:9px 10px;border-bottom:1px solid #EEF1F4;vertical-align:top;line-height:1.5}
+    td{padding:9px 10px;border-bottom:1px solid #EEF1F4;vertical-align:top;line-height:1.5;
+       white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    /* 应用与权限两列允许折行，其余列一律一行，宁可横向滑也不把日期拆成三行 */
+    td.app,td.perm{white-space:normal;word-break:break-word}
     tbody tr:nth-child(even){background:#FCFDFE}
     tbody tr:hover{background:#F4FAF7}
     .pkg{display:block;margin-top:2px;font-size:10.5px;color:#A6ADB6;word-break:break-all}
@@ -55,12 +58,17 @@
 
     <section class="panel">
       <h2>记录明细</h2>
-      <p class="sub">{{RANGE}}　·　其中被拒绝 {{DENIED}} 次</p>
+      <p class="sub">{{RANGE}}　·　其中被拒绝 {{DENIED}} 次　·　表格可左右滑动看全部列</p>
       <div class="scroll">
         <table>
+          <colgroup>
+            <col style="width:104px"><col style="width:190px"><col style="width:140px">
+            <col style="width:70px"><col style="width:70px"><col style="width:170px">
+            <col style="width:80px"><col style="width:80px">
+          </colgroup>
           <thead>
             <tr>
-              <th>时间</th><th>应用</th><th>权限</th><th>前后台</th><th>结果</th><th>操作</th><th>来源</th>
+              <th>时间</th><th>应用</th><th>权限</th><th>前后台</th><th>结果</th><th>操作</th><th>来源</th><th>双路核对</th>
             </tr>
           </thead>
           <tbody>

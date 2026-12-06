@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 应用页：页头一行、统计一条、搜索与筛选各一行，剩下的全给列表 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -6,127 +7,127 @@
     android:background="@color/页面背景"
     android:orientation="vertical"
     android:paddingStart="@dimen/页边距"
-    android:paddingEnd="@dimen/页边距"
-    android:paddingTop="14dp">
+    android:paddingTop="@dimen/页头上距"
+    android:paddingEnd="@dimen/页边距">
 
-    <TextView
-        style="@style/文本_大标题"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="应用" />
-
-    <TextView
-        android:id="@+id/apps_subtitle"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:lineSpacingExtra="2dp"
-        android:text="正在读取应用清单…"
-        android:textColor="@color/文本次级"
-        android:textSize="12sp" />
-
-    <!-- 一眼看清规模：全部 / 第三方 / 有记录 -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:background="@drawable/bg_card"
+        android:baselineAligned="true"
+        android:orientation="horizontal">
+
+        <TextView
+            style="@style/文本_大标题"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="应用" />
+
+        <TextView
+            android:id="@+id/apps_subtitle"
+            style="@style/文本_弱"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="正在读取应用清单…"
+            android:textSize="11.5sp" />
+    </LinearLayout>
+
+    <!-- 规模三格：数字与标签同一行，三段等分 -->
+    <LinearLayout
+        style="@style/样式_卡片"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/区块间距"
+        android:baselineAligned="true"
         android:orientation="horizontal"
         android:paddingStart="16dp"
-        android:paddingTop="14dp"
+        android:paddingTop="13dp"
         android:paddingEnd="16dp"
-        android:paddingBottom="14dp">
+        android:paddingBottom="13dp">
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:gravity="start"
-            android:orientation="vertical">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
             <TextView
                 android:id="@+id/apps_stat_total"
+                style="@style/文本_统计数字"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:includeFontPadding="false"
-                android:text="—"
-                android:textColor="@color/文本主"
-                android:textSize="22sp"
-                android:textStyle="bold" />
+                android:text="—" />
 
             <TextView
+                style="@style/文本_统计标签"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="全部应用"
-                android:textColor="@color/文本弱"
-                android:textSize="11sp" />
+                android:layout_marginStart="5dp"
+                android:text="全部应用" />
         </LinearLayout>
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:gravity="start"
-            android:orientation="vertical">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
             <TextView
                 android:id="@+id/apps_stat_third"
+                style="@style/文本_统计数字"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:includeFontPadding="false"
                 android:text="—"
-                android:textColor="@color/品牌色"
-                android:textSize="22sp"
-                android:textStyle="bold" />
+                android:textColor="@color/品牌色" />
 
             <TextView
+                style="@style/文本_统计标签"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="第三方"
-                android:textColor="@color/文本弱"
-                android:textSize="11sp" />
+                android:layout_marginStart="5dp"
+                android:text="第三方" />
         </LinearLayout>
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:gravity="start"
-            android:orientation="vertical">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
             <TextView
                 android:id="@+id/apps_stat_recorded"
+                style="@style/文本_统计数字"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:includeFontPadding="false"
                 android:text="—"
-                android:textColor="@color/强调色"
-                android:textSize="22sp"
-                android:textStyle="bold" />
+                android:textColor="@color/强调色" />
 
             <TextView
+                style="@style/文本_统计标签"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="有记录"
-                android:textColor="@color/文本弱"
-                android:textSize="11sp" />
+                android:layout_marginStart="5dp"
+                android:text="有记录" />
         </LinearLayout>
     </LinearLayout>
 
     <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:layout_marginTop="12dp"
+        android:layout_height="44dp"
+        android:layout_marginTop="@dimen/区块间距"
         android:background="@drawable/bg_search">
 
         <ImageView
-            android:layout_width="19dp"
-            android:layout_height="19dp"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
             android:layout_gravity="start|center_vertical"
-            android:layout_marginStart="17dp"
+            android:layout_marginStart="16dp"
             android:contentDescription="搜索"
             android:src="@drawable/ic_search"
             app:tint="@color/文本弱" />
@@ -140,8 +141,8 @@
             android:imeOptions="actionSearch"
             android:inputType="text"
             android:maxLines="1"
-            android:paddingStart="46dp"
-            android:paddingEnd="18dp"
+            android:paddingStart="44dp"
+            android:paddingEnd="16dp"
             android:textColor="@color/文本主"
             android:textColorHint="@color/文本弱"
             android:textSize="14sp" />
@@ -150,13 +151,13 @@
     <com.jianji.permissionlens.界面.滑动分段条
         android:id="@+id/apps_chips"
         android:layout_width="match_parent"
-        android:layout_height="40dp"
+        android:layout_height="@dimen/分段条高"
         android:layout_marginTop="8dp" />
 
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="10dp"
+        android:layout_marginTop="8dp"
         android:layout_weight="1">
 
         <androidx.recyclerview.widget.RecyclerView
@@ -164,7 +165,8 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
-            android:paddingBottom="14dp" />
+            android:paddingBottom="96dp"
+            android:scrollbars="none" />
 
         <TextView
             android:id="@+id/apps_empty"
@@ -186,9 +188,3 @@
             android:indeterminateTint="@color/品牌色" />
     </FrameLayout>
 </LinearLayout>
-
-
-
-
-
-

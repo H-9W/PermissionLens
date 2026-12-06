@@ -101,4 +101,40 @@ public class 偏好 {
     public static void 设上次解析时间(long 毫秒) {
         取().edit().putLong("上次解析时间", 毫秒).apply();
     }
+
+    // ── 导出：记住上一次那份报告，导出页才能“查看上次导出的报告” ──
+
+    public static long 上次导出时刻() {
+        return 取().getLong("上次导出时刻", 0L);
+    }
+
+    public static int 上次导出条数() {
+        return 取().getInt("上次导出条数", 0);
+    }
+
+    public static long 上次导出起() {
+        return 取().getLong("上次导出起", 0L);
+    }
+
+    public static long 上次导出止() {
+        return 取().getLong("上次导出止", 0L);
+    }
+
+    public static void 记上次导出(long 时刻, int 条数, long 起, long 止) {
+        取().edit()
+                .putLong("上次导出时刻", 时刻)
+                .putInt("上次导出条数", 条数)
+                .putLong("上次导出起", 起)
+                .putLong("上次导出止", 止)
+                .apply();
+    }
+
+    public static void 清上次导出() {
+        取().edit()
+                .putLong("上次导出时刻", 0L)
+                .putInt("上次导出条数", 0)
+                .putLong("上次导出起", 0L)
+                .putLong("上次导出止", 0L)
+                .apply();
+    }
 }

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 双路核对发现两边说法不一致时，用小标提醒，不改掉原始判断 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/状态_仅前台底" />
+    <corners android:radius="6dp" />
+</shape>

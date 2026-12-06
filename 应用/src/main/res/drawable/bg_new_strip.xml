@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 新的权限记录提示条：浅绿底、品牌深字，贴在总览卡里，不另外占一层 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/品牌色浅" />
+    <corners android:radius="14dp" />
+</shape>

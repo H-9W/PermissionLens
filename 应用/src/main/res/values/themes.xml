@@ -29,10 +29,29 @@
 
     <!-- 页面大标题：ColorOS 那种又大又紧的字 -->
     <style name="文本_大标题">
-        <item name="android:textSize">30sp</item>
+        <item name="android:textSize">@dimen/大标题字号</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">@color/文本主</item>
         <item name="android:letterSpacing">-0.02</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <!-- 1.2.2：统计数字与标签走同一套字级，三段一排不再上下错位 -->
+    <style name="文本_统计数字">
+        <item name="android:textSize">@dimen/统计数字字号</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/文本主</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:maxLines">1</item>
+        <!-- 五位数也别把旁边的标签挤出去，超宽时自动缩一点 -->
+        <item name="autoSizeTextType">uniform</item>
+        <item name="autoSizeMinTextSize">13sp</item>
+        <item name="autoSizeMaxTextSize">@dimen/统计数字字号</item>
+    </style>
+
+    <style name="文本_统计标签">
+        <item name="android:textSize">@dimen/统计标签字号</item>
+        <item name="android:textColor">@color/文本弱</item>
         <item name="android:includeFontPadding">false</item>
     </style>
 
@@ -144,5 +163,6 @@
         <item name="cornerSize">24dp</item>
     </style>
 </resources>
+
 
 

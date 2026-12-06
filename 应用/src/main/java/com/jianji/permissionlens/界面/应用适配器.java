@@ -127,8 +127,8 @@ public class 应用适配器 extends RecyclerView.Adapter<应用适配器.条目
             if (说明.length() > 0) {
                 说明.append(" · ");
             }
-            说明.append(时间格式.相对(应用.最近使用时间)).append("用过 ")
-                    .append(应用.最近使用摘要);
+            // 只报“多久前用过”，具体哪个权限留给详情页，行内不塞长句
+            说明.append(时间格式.相对(应用.最近使用时间)).append("用过");
         }
         持有.说明.setText(说明.length() == 0 ? "还没有权限记录" : 说明.toString());
 

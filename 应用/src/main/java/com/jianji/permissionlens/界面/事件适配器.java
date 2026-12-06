@@ -13,6 +13,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.jianji.permissionlens.R;
+import com.jianji.permissionlens.采集.双重校准器;
 import com.jianji.permissionlens.工具.界面工具;
 import com.jianji.permissionlens.工具.图标缓存;
 import com.jianji.permissionlens.工具.时间格式;
@@ -130,6 +131,28 @@ public class 事件适配器 extends RecyclerView.Adapter<事件适配器.条目
         }
 
         图标缓存.异步取(视图.getContext(), 事件.包名, 图标);
+
+        TextView 校准 = 视图.findViewById(R.id.event_calib);
+        if (校准 != null) {
+            绑校准标(校准, 事件.校准);
+        }
+    }
+
+    /** 双路核对标：一致不打扰（只有补正与存疑才显示），存疑用琥珀色提醒。 */
+    private static void 绑校准标(TextView 视图, String 校准) {
+        if (校准 == null || 校准.isEmpty() || 双重校准器.一致.equals(校准)) {
+            视图.setVisibility(View.GONE);
+            return;
+        }
+        视图.setVisibility(View.VISIBLE);
+        视图.setText(校准);
+        if (双重校准器.存疑.equals(校准)) {
+            视图.setBackgroundResource(R.drawable.bg_calib_warn);
+            视图.setTextColor(Color.parseColor("#8A5A0B"));
+        } else {
+            视图.setBackgroundResource(R.drawable.bg_calib_tag);
+            视图.setTextColor(Color.parseColor("#0B7A5D"));
+        }
     }
 
     private static GradientDrawable 圆角标签(Context 上下文, String 前后台) {

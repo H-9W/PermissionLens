@@ -173,13 +173,21 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
         }
 
         MaterialButton 导出CSV = 视图.findViewById(R.id.set_export_csv);
-        导出CSV.setOnClickListener(按钮 -> 导出记录(true));
+        if (导出CSV != null) {
+            导出CSV.setOnClickListener(按钮 -> 导出记录());
+        }
 
-        MaterialButton 导出HTML = 视图.findViewById(R.id.set_export_html);
-        导出HTML.setOnClickListener(按钮 -> 导出记录(false));
+        // HTML 导出连同「看上次」「清本次」一起收进了导出页，这里只留一个入口
+        View 导出入口 = 视图.findViewById(R.id.set_export_entry);
+        if (导出入口 != null) {
+            导出入口.setOnClickListener(按钮 ->
+                    startActivity(new Intent(requireContext(), 导出页.class)));
+        }
 
         MaterialButton 清空 = 视图.findViewById(R.id.set_clear);
-        清空.setOnClickListener(按钮 -> 确认清空());
+        if (清空 != null) {
+            清空.setOnClickListener(按钮 -> 确认清空());
+        }
 
         绑定厂商适配(视图);
     }
@@ -618,6 +626,12 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
                 }
                 更新自检(R.id.check_dot_root, R.id.check_state_root, 根结果,
                         "已授权", "未授权");
+                TextView 根说明 = getView() == null ? null : getView().findViewById(R.id.check_root_note);
+                if (根说明 != null) {
+                    根说明.setText(根结果
+                            ? "Root 会话常驻复用：授权一次，之后不再每轮弹窗"
+                            : "在 Root 管理器里选「始终允许」，本应用就不会再反复弹窗");
+                }
                 更新自检(R.id.check_dot_shizuku, R.id.check_state_shizuku, 舒结果,
                         "已连接", "未连接");
                 更新自检(R.id.check_dot_usage, R.id.check_state_usage, 用量结果,
@@ -678,8 +692,27 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
                 if (数据文本 != null) {
                     数据文本.setText(结果);
                 }
+                刷新导出提示();
             });
         });
+    }
+
+    /** 导出入口下面那行小字：导出过一次就说明上次是什么时候、多少条。 */
+    private void 刷新导出提示() {
+        if (!isAdded()) {
+            return;
+        }
+        TextView 提示 = getView() == null ? null : getView().findViewById(R.id.set_export_hint);
+        if (提示 == null) {
+            return;
+        }
+        if (!表格导出.有上次报告(requireContext())) {
+            提示.setText("生成 HTML 报告，也能回看上次那份");
+            return;
+        }
+        long 时刻 = 偏好.上次导出时刻();
+        提示.setText("上次导出 " + (时刻 > 0 ? com.jianji.permissionlens.工具.时间格式.显示日期(时刻) : "")
+                + " · " + 偏好.上次导出条数() + " 条");
     }
 
     private void 重新扫描() {
@@ -710,11 +743,12 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
         });
     }
 
-    private void 导出记录(boolean 只导CSV) {
+    /** 只导 CSV：HTML 报告（含回看上次、清本次）都在导出页里做。 */
+    private void 导出记录() {
         if (!isAdded()) {
             return;
         }
-        界面工具.提示(requireContext(), 只导CSV ? "正在导出 CSV…" : "正在生成网页报告…");
+        界面工具.提示(requireContext(), "正在导出 CSV…");
         后台.execute(() -> {
             String 路径 = null;
             String 错误 = null;
@@ -723,8 +757,7 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
                 if (列表.isEmpty()) {
                     错误 = "暂无记录可导出";
                 } else {
-                    路径 = 只导CSV ? 表格导出.导出CSV(requireContext(), 列表)
-                            : 表格导出.导出HTML(requireContext(), 列表);
+                    路径 = 表格导出.导出CSV(requireContext(), 列表);
                 }
             } catch (Throwable 异常) {
                 错误 = 异常.getMessage();
@@ -738,9 +771,7 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
                 if (导出路径 != null) {
                     new MaterialAlertDialogBuilder(requireContext(), R.style.主题_对话框)
                             .setTitle("导出完成")
-                            .setMessage("文件已保存到：\n" + 导出路径
-                                    + (只导CSV ? "" : "\n\nHTML 报告是一只独立的网页文件，用浏览器打开就能看，"
-                                    + "表格能横向滑，也能直接打印。"))
+                            .setMessage("文件已保存到：\n" + 导出路径)
                             .setPositiveButton("知道了", null)
                             .show();
                 } else {

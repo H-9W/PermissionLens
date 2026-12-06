@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 导出页（二级）：先给用户看这次能导出什么，再决定导出、看上次、还是清掉 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/页面背景"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/export_toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/页面背景"
+        android:minHeight="?attr/actionBarSize"
+        app:navigationIcon="@drawable/ic_back"
+        app:title=""
+        app:titleTextColor="@color/文本主" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/页边距"
+            android:paddingEnd="@dimen/页边距"
+            android:paddingBottom="28dp">
+
+            <TextView
+                style="@style/文本_大标题"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="导出数据" />
+
+            <TextView
+                android:id="@+id/export_range"
+                style="@style/文本_弱"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/页头副标距"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="正在整理记录…"
+                android:textSize="11.5sp" />
+
+            <!-- 本次能导出的规模 -->
+            <LinearLayout
+                style="@style/样式_卡片"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/区块间距"
+                android:baselineAligned="true"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingTop="13dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="13dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/export_count"
+                        style="@style/文本_统计数字"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="—" />
+
+                    <TextView
+                        style="@style/文本_统计标签"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="5dp"
+                        android:text="记录" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/export_apps"
+                        style="@style/文本_统计数字"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="—"
+                        android:textColor="@color/品牌色" />
+
+                    <TextView
+                        style="@style/文本_统计标签"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="5dp"
+                        android:text="应用" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/export_denied"
+                        style="@style/文本_统计数字"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="—"
+                        android:textColor="@color/强调色" />
+
+                    <TextView
+                        style="@style/文本_统计标签"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="5dp"
+                        android:text="被拒绝" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/export_summary"
+                style="@style/文本_次要"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="9dp"
+                android:lineSpacingExtra="3dp"
+                android:text="报告里有时间、应用、权限、前后台、结果与双路核对，网页打开就能看，也能直接打印。" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/export_do"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/主按钮高"
+                android:layout_marginTop="16dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="导出 HTML 报告"
+                android:textSize="14sp"
+                app:cornerRadius="@dimen/胶囊圆角" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/export_last"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/主按钮高"
+                android:layout_marginTop="10dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="查看上次导出的报告"
+                android:textColor="@color/品牌色"
+                android:textSize="14sp"
+                app:cornerRadius="@dimen/胶囊圆角"
+                app:strokeColor="@color/品牌色" />
+
+            <TextView
+                android:id="@+id/export_last_hint"
+                style="@style/文本_弱"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="7dp"
+                android:gravity="center_horizontal"
+                android:text="还没有导出过"
+                android:textSize="10.5sp" />
+
+            <!-- 写清楚存到哪儿，省得用户到处翻 -->
+            <LinearLayout
+                style="@style/样式_卡片"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    style="@style/文本_卡片标题"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="导出说明" />
+
+                <TextView
+                    style="@style/文本_次要"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="7dp"
+                    android:lineSpacingExtra="3dp"
+                    android:text="一次导出最近 1000 条，网页不至于长得滑不完。报告写到「下载 / 权限鉴视 / 权限使用记录.html」，同名文件会被覆盖，不会越堆越多；应用里另存一份副本，所以删掉下载目录里的文件，也能在这里回看。" />
+
+                <TextView
+                    style="@style/文本_次要"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:lineSpacingExtra="3dp"
+                    android:text="「双路核对」一列来自第二路监控：主通道记下每次调用，另一路从前台时间线核对当时到底谁在前台，两边说法不一致的会写明存疑。" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/export_clear"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="14dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="清除本次数据"
+                android:textColor="@color/状态_拒绝"
+                android:textSize="12.5sp" />
+
+            <TextView
+                android:id="@+id/export_clear_hint"
+                style="@style/文本_弱"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:text="删除本次导出的 HTML 与本次范围内的记录"
+                android:textSize="10.5sp" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

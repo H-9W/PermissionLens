@@ -8,7 +8,7 @@ import android.database.sqlite.SQLiteOpenHelper;
 public class 数据库助手 extends SQLiteOpenHelper {
 
     private static final String 库名 = "权限鉴视.db";
-    private static final int 版本号 = 2;
+    private static final int 版本号 = 3;
     private static 数据库助手 单例;
 
     private 数据库助手(Context 上下文) {
@@ -75,6 +75,7 @@ public class 数据库助手 extends SQLiteOpenHelper {
                 + "结果 TEXT,"
                 + "来源 TEXT,"
                 + "原始行 TEXT,"
+                + "校准 TEXT,"
                 + "指纹 TEXT UNIQUE)");
         库.execSQL("CREATE INDEX 索引_事件_时间 ON 事件表(时间 DESC)");
         库.execSQL("CREATE INDEX 索引_事件_包名 ON 事件表(包名)");
@@ -94,12 +95,20 @@ public class 数据库助手 extends SQLiteOpenHelper {
 
     @Override
     public void onUpgrade(SQLiteDatabase 库, int 旧版本, int 新版本) {
-        // 只加索引，不动已有数据
+        // 只加列、加索引，不动已有数据
         try {
             库.execSQL("CREATE INDEX IF NOT EXISTS 索引_事件_权限包名 ON 事件表(权限名, 包名)");
             库.execSQL("CREATE INDEX IF NOT EXISTS 索引_事件_时间权限 ON 事件表(时间, 权限名)");
         } catch (Throwable 忽略) {
             // 索引已存在时忽略
+        }
+        if (旧版本 < 3) {
+            try {
+                // 双重监控的核对结果，旧记录留空表示当时还没做对照
+                库.execSQL("ALTER TABLE 事件表 ADD COLUMN 校准 TEXT");
+            } catch (Throwable 忽略) {
+                // 列已存在时忽略
+            }
         }
     }
 }

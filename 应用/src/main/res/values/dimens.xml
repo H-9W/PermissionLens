@@ -6,7 +6,16 @@
     <dimen name="列表项圆角">18dp</dimen>
     <dimen name="卡片间距">10dp</dimen>
     <dimen name="卡片内边距">18dp</dimen>
-    <dimen name="大标题字号">30sp</dimen>
+    <dimen name="大标题字号">26sp</dimen>
+    <!-- 1.2.2 起的纵向节奏：页头收得更紧，列表多留一屏 -->
+    <dimen name="页头上距">10dp</dimen>
+    <dimen name="页头副标距">5dp</dimen>
+    <dimen name="区块间距">10dp</dimen>
+    <dimen name="统计数字字号">19sp</dimen>
+    <dimen name="统计标签字号">11sp</dimen>
+    <dimen name="分段条高">40dp</dimen>
+    <dimen name="主按钮高">46dp</dimen>
     <!-- 胶囊永远是胶囊：圆角给足，两边不许削平 -->
     <dimen name="胶囊圆角">100dp</dimen>
 </resources>
+

@@ -43,6 +43,7 @@ public class 事件数据器 {
                 值.put("结果", 事件.结果);
                 值.put("来源", 事件.来源);
                 值.put("原始行", 事件.原始行);
+                值.put("校准", 事件.校准);
                 值.put("指纹", 事件.指纹());
                 long 编号 = 库.insertWithOnConflict("事件表", null, 值, SQLiteDatabase.CONFLICT_IGNORE);
                 if (编号 != -1) {
@@ -57,12 +58,12 @@ public class 事件数据器 {
     }
 
     public static List<权限事件> 查询最新(int 限制) {
-        return 查询("SELECT 时间,用户编号,包名,操作名,权限名,权限中文,前台,前后台已判定,结果,来源,原始行 "
+        return 查询("SELECT 时间,用户编号,包名,操作名,权限名,权限中文,前台,前后台已判定,结果,来源,原始行,校准 "
                 + "FROM 事件表 ORDER BY 时间 DESC LIMIT " + Math.max(1, 限制), null);
     }
 
     public static List<权限事件> 查询应用(String 包名, int 限制) {
-        return 查询("SELECT 时间,用户编号,包名,操作名,权限名,权限中文,前台,前后台已判定,结果,来源,原始行 "
+        return 查询("SELECT 时间,用户编号,包名,操作名,权限名,权限中文,前台,前后台已判定,结果,来源,原始行,校准 "
                 + "FROM 事件表 WHERE 包名=? ORDER BY 时间 DESC LIMIT " + Math.max(1, 限制),
                 new String[]{包名});
     }
@@ -92,6 +93,7 @@ public class 事件数据器 {
                 事件.结果 = 文本(游标, 8);
                 事件.来源 = 文本(游标, 9);
                 事件.原始行 = 文本(游标, 10);
+                事件.校准 = 文本(游标, 11);
                 列表.add(事件);
             }
         } finally {
@@ -121,6 +123,41 @@ public class 事件数据器 {
     public static void 清空() {
         SQLiteDatabase 库 = 数据库助手.取().getWritableDatabase();
         库.delete("事件表", null, null);
+    }
+
+    /** 删掉某个时间区间里的记录（含两端），给「清除本次数据」用。 */
+    public static int 删除区间(long 起毫秒, long 止毫秒) {
+        SQLiteDatabase 库 = 数据库助手.取().getWritableDatabase();
+        return 库.delete("事件表", "时间>=? AND 时间<=?",
+                new String[]{String.valueOf(起毫秒), String.valueOf(止毫秒)});
+    }
+
+    /** 最新一条记录的时间，没有任何记录时返回 0。 */
+    public static long 最新时间() {
+        SQLiteDatabase 库 = 数据库助手.取().getReadableDatabase();
+        Cursor 游标 = 库.rawQuery("SELECT MAX(时间) FROM 事件表", null);
+        try {
+            if (游标.moveToFirst()) {
+                return 游标.getLong(0);
+            }
+        } finally {
+            游标.close();
+        }
+        return 0;
+    }
+
+    /** 最早一条记录的时间，没有任何记录时返回 0。 */
+    public static long 最早时间() {
+        SQLiteDatabase 库 = 数据库助手.取().getReadableDatabase();
+        Cursor 游标 = 库.rawQuery("SELECT MIN(时间) FROM 事件表", null);
+        try {
+            if (游标.moveToFirst()) {
+                return 游标.getLong(0);
+            }
+        } finally {
+            游标.close();
+        }
+        return 0;
     }
 
     /** 校准用：把存成英文操作名的中文列，按最新词典重译一遍。 */
@@ -229,6 +266,11 @@ public class 事件数据器 {
                 int 前台 = 游标.getInt(4);
                 int 今日 = 游标.getInt(5);
 
+                // 本应用自己每轮采集都要查一次用量，这类记录是监控本身留下的噪音，不进统计
+                if (是本应用自采集(包名, 权限名)) {
+                    continue;
+                }
+
                 权限汇总 项 = 汇总表.get(权限名);
                 if (项 == null) {
                     项 = new 权限汇总();
@@ -308,8 +350,12 @@ public class 事件数据器 {
                 new String[]{权限名});
         try {
             while (游标.moveToNext()) {
+                String 包名 = 文本(游标, 0);
+                if (是本应用自采集(包名, 权限名)) {
+                    continue;
+                }
                 权限应用用量 项 = new 权限应用用量();
-                项.包名 = 文本(游标, 0);
+                项.包名 = 包名;
                 项.次数 = 游标.getInt(1);
                 项.最早时间 = 游标.getLong(2);
                 项.最晚时间 = 游标.getLong(3);
@@ -323,6 +369,14 @@ public class 事件数据器 {
             游标.close();
         }
         return 结果;
+    }
+
+    /** 本应用每轮采集都会查一次用量，这类记录是监控自身留下的噪音，不该算进权限统计。 */
+    private static boolean 是本应用自采集(String 包名, String 权限名) {
+        if (包名 == null || 权限名 == null) {
+            return false;
+        }
+        return "com.jianji.permissionlens".equals(包名) && 权限名.contains("USAGE_STATS");
     }
 
     private static class 应用次数 {
@@ -383,3 +437,4 @@ public class 事件数据器 {
         return 值 == null ? "" : 值;
     }
 }
+

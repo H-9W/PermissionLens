@@ -38,6 +38,30 @@ public class 校准器 {
         public boolean 有错误;
         public String 错误 = "";
         public long 耗时毫秒;
+        /** 双重监控的第二路：前台时间线 */
+        public int 前台窗口数;
+        public int 核对覆盖;
+        public int 核对一致;
+        public int 核对补正;
+        public int 核对存疑;
+
+        /** 双路核对的一句话，没有对照时返回空串。 */
+        public String 双路简报() {
+            if (核对覆盖 <= 0) {
+                return "";
+            }
+            StringBuilder 文本 = new StringBuilder();
+            文本.append("第二路（前台时间线 ").append(前台窗口数).append(" 段）对了 ")
+                    .append(核对覆盖).append(" 条：一致 ").append(核对一致);
+            if (核对补正 > 0) {
+                文本.append("，补正前台 ").append(核对补正);
+            }
+            if (核对存疑 > 0) {
+                文本.append("，存疑 ").append(核对存疑);
+            }
+            文本.append("。");
+            return 文本.toString();
+        }
 
         /** 给用户看的一句话，不出现技术词。 */
         public String 说明() {
@@ -55,6 +79,7 @@ public class 校准器 {
                 文本.append("（补回 ").append(新增记录).append(" 条）");
             }
             文本.append("。\n");
+            文本.append(双路简报().isEmpty() ? "" : 双路简报() + "\n");
             if (校准后记录数 - 校准前记录数 != 新增记录 && !有错误) {
                 文本.append("校准这会儿监控还在正常记录，所以条数会有几条浮动，属于正常。\n");
             }
@@ -120,6 +145,25 @@ public class 校准器 {
             if (结果.读到系统数据) {
                 历史解析器.结果 解析 = 历史解析器.解析(输出.标准输出, 起点);
                 结果.读到记录 = 解析.记录行数;
+
+                // 第二路：前台时间线，先逐条核对再入库，补上的前台判断会一起写进库里
+                try {
+                    执行结果 任务输出 = 通道网关.执行("dumpsys activity recents", 20_000);
+                    if (任务输出.成功() && 任务输出.标准输出 != null) {
+                        List<前台时间线读取器.窗口> 时间线 =
+                                前台时间线读取器.解析成窗口(任务输出.标准输出,
+                                        System.currentTimeMillis());
+                        结果.前台窗口数 = 时间线.size();
+                        双重校准器.结果 核对 = 双重校准器.比对(解析.事件列表, 时间线);
+                        结果.核对覆盖 = 核对.覆盖条数;
+                        结果.核对一致 = 核对.一致条数;
+                        结果.核对补正 = 核对.更正条数;
+                        结果.核对存疑 = 核对.存疑条数;
+                    }
+                } catch (Throwable 忽略) {
+                    // 第二路读不到就只按主通道校准
+                }
+
                 结果.新增记录 = 事件数据器.批量插入(解析.事件列表);
                 Map<String, Map<String, String>> 操作表 = 解析.各应用操作模式;
                 for (Map.Entry<String, Map<String, String>> 项 : 操作表.entrySet()) {

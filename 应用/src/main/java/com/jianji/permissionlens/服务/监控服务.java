@@ -19,7 +19,9 @@ import com.jianji.permissionlens.工具.轻事件总线;
 import com.jianji.permissionlens.模型.应用信息;
 import com.jianji.permissionlens.模型.权限事件;
 import com.jianji.permissionlens.采集.历史解析器;
+import com.jianji.permissionlens.采集.前台时间线读取器;
 import com.jianji.permissionlens.采集.前台追踪器;
+import com.jianji.permissionlens.采集.双重校准器;
 import com.jianji.permissionlens.采集.应用扫描器;
 import com.jianji.permissionlens.采集.后台运行读取器;
 import com.jianji.permissionlens.采集.快照采集器;
@@ -33,6 +35,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -368,7 +371,17 @@ public class 监控服务 extends Service {
             }
         }
 
+        // 第二路：最近任务里的前台时间线，和主通道逐条对照后再入库。
+        // 两路来自同一次系统快照，时间基准一致，比对才有意义。
+        try {
+            List<前台时间线读取器.窗口> 时间线 = 前台时间线读取器.解析成窗口(快照.任务输出, 现在);
+            双重校准器.比对(解析结果.事件列表, 时间线);
+        } catch (Throwable 忽略) {
+            // 第二路读不到时按主通道记录，监控不能因为校准失败停掉
+        }
+
         if (!解析结果.事件列表.isEmpty()) {
+            剔除自采集(解析结果.事件列表);
             int 新增 = 事件数据器.批量插入(解析结果.事件列表);
             if (新增 > 0) {
                 List<权限事件> 重点事件 = 筛选重点(解析结果.事件列表);
@@ -392,6 +405,22 @@ public class 监控服务 extends Service {
         }
         轻事件总线.发布(轻事件总线.采集完成,
                 new long[]{System.currentTimeMillis(), 上次采集用时毫秒});
+    }
+
+    /** 监控自己每轮都要查一次用量，这类事件是自采集噪音，入库前直接丢掉。 */
+    private void 剔除自采集(List<权限事件> 列表) {
+        String 自身 = getPackageName();
+        Iterator<权限事件> 迭代 = 列表.iterator();
+        while (迭代.hasNext()) {
+            权限事件 事件 = 迭代.next();
+            if (事件 == null) {
+                迭代.remove();
+                continue;
+            }
+            if (自身.equals(事件.包名) && 事件.权限名 != null && 事件.权限名.contains("USAGE_STATS")) {
+                迭代.remove();
+            }
+        }
     }
 
     /** 后台运行检测：是否还有别的应用在后台活着，系统应用和第三方分开报。 */

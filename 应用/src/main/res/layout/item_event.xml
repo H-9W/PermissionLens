@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 一条权限记录：左时间、中应用与权限、右前后台与结果，右侧固定宽度保证每行对齐 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     style="@style/样式_列表项"
     android:layout_width="match_parent"
@@ -7,19 +8,20 @@
     android:gravity="center_vertical"
     android:orientation="horizontal"
     android:paddingStart="12dp"
-    android:paddingTop="10dp"
+    android:paddingTop="11dp"
     android:paddingEnd="12dp"
-    android:paddingBottom="10dp">
+    android:paddingBottom="11dp">
 
     <TextView
         android:id="@+id/event_time"
-        android:layout_width="58dp"
+        android:layout_width="56dp"
         android:layout_height="wrap_content"
         android:fontFamily="monospace"
         android:includeFontPadding="false"
+        android:letterSpacing="-0.03"
         android:maxLines="1"
         android:textColor="@color/文本弱"
-        android:textSize="10sp" />
+        android:textSize="9.5sp" />
 
     <ImageView
         android:id="@+id/event_icon"
@@ -45,20 +47,44 @@
             android:textSize="14sp"
             android:textStyle="bold" />
 
-        <TextView
-            android:id="@+id/event_perm"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
-            android:ellipsize="end"
-            android:includeFontPadding="false"
-            android:maxLines="1"
-            android:textColor="@color/文本次级"
-            android:textSize="11sp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/event_perm"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="@color/文本次级"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/event_calib"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/bg_calib_tag"
+                android:includeFontPadding="false"
+                android:paddingStart="6dp"
+                android:paddingTop="1dp"
+                android:paddingEnd="6dp"
+                android:paddingBottom="1dp"
+                android:text="一致"
+                android:textColor="@color/品牌色深"
+                android:textSize="9sp"
+                android:visibility="gone" />
+        </LinearLayout>
     </LinearLayout>
 
     <LinearLayout
-        android:layout_width="wrap_content"
+        android:layout_width="56dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
         android:gravity="end"
@@ -89,4 +115,3 @@
             android:textSize="10.5sp" />
     </LinearLayout>
 </LinearLayout>
-

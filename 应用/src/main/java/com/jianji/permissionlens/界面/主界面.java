@@ -98,6 +98,7 @@ public class 主界面 extends AppCompatActivity {
         接管已恢复页面();
         初始化页签();
 
+        // 命令行/外部指定优先于“上次停在哪儿”，否则冷启动恢复的页面会把指定吞掉
         int 初始页面 = 当前编号 != 0 ? 当前编号 : 页_应用;
         Intent 意图 = getIntent();
         if (意图 != null) {
@@ -110,6 +111,11 @@ public class 主界面 extends AppCompatActivity {
                 初始页面 = 页_设置;
             } else if ("应用".equals(指定)) {
                 初始页面 = 页_应用;
+            }
+            // 中文经 adb shell 传递容易被转码弄坏，再留一个纯数字入口（1 应用 / 2 实时 / 3 权限 / 4 设置）
+            int 序号 = 意图.getIntExtra("页序号", -1);
+            if (序号 >= 页_应用 && 序号 <= 页_设置) {
+                初始页面 = 序号;
             }
         }
         选中(初始页面);
@@ -280,6 +286,10 @@ public class 主界面 extends AppCompatActivity {
             编号 = 页_设置;
         } else if ("应用".equals(指定)) {
             编号 = 页_应用;
+        }
+        int 序号 = 意图.getIntExtra("页序号", -1);
+        if (序号 >= 页_应用 && 序号 <= 页_设置) {
+            编号 = 序号;
         }
         if (编号 != 0) {
             选中(编号);

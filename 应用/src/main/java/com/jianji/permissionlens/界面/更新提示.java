@@ -50,6 +50,13 @@ public class 更新提示 {
     /** 排障用：把接口地址换成别的地方（默认官方仓库，正常途径不会改）。 */
     private static volatile String 地址覆盖;
 
+    // ── 下载进度的对外状态：切走页面、系统重建界面之后，设置页还能接着显示 ──
+    private static volatile 更新信息 下载目标;
+    private static volatile long 下载已;
+    private static volatile long 下载总;
+    private static volatile AlertDialog 进度框;
+    private static Activity 进度框所属;
+
     private 更新提示() {
     }
 
@@ -59,6 +66,23 @@ public class 更新提示 {
 
     public static boolean 正在下载() {
         return 下载中;
+    }
+
+    /** 设置页那行在下载时显示的文案；没在下载就返回空串。 */
+    public static String 下载进度文案() {
+        if (!下载中) {
+            return "";
+        }
+        if (下载总 > 0) {
+            int 百分比值 = (int) Math.min(100, 下载已 * 100 / 下载总);
+            return "正在下载 " + 百分比值 + "%";
+        }
+        return "正在下载 " + 体积文案(下载已);
+    }
+
+    public static String 下载版本() {
+        更新信息 信息 = 下载目标;
+        return 信息 == null ? "" : 信息.版本名;
     }
 
     public static boolean 已发起安装() {
@@ -82,21 +106,33 @@ public class 更新提示 {
             return;
         }
         String 已装 = 当前版本名(上下文);
-        String 目标 = 文件名里的版本(包.getName());
+        String 目标 = 偏好.待安装版本();
+        if (目标.isEmpty()) {
+            // 没有记录时退一步：直接读这个 APK 自己的 versionName，不猜文件名
+            目标 = 包内版本(上下文, 包);
+        }
         if (!目标.isEmpty() && 更新检查器.比较版本(已装, 目标) >= 0) {
             // 已经装上新版本了，缓存里那个包没用了
             更新安装器.清理(包);
+            更新安装器.清空缓存(上下文);
             偏好.设待安装包("");
+            偏好.设待安装版本("");
             安装已发起 = false;
+            return;
         }
+        // 装到一半又回来了：说明系统那一步没走完，允许再点一次
+        安装已发起 = false;
     }
 
-    private static String 文件名里的版本(String 文件名) {
-        if (文件名 == null || !文件名.contains("-")) {
+    /** 从安装包自身读版本号：APK 里就带着 versionName，比文件名可靠，也不需要额外权限。 */
+    private static String 包内版本(Context 上下文, File 包) {
+        try {
+            PackageInfo 信息 = 上下文.getPackageManager()
+                    .getPackageArchiveInfo(包.getAbsolutePath(), 0);
+            return 信息 == null || 信息.versionName == null ? "" : 信息.versionName;
+        } catch (Throwable 异常) {
             return "";
         }
-        String 段 = 文件名.substring(文件名.indexOf('-') + 1);
-        return 段.endsWith(".apk") ? 段.substring(0, 段.length() - 4) : 段;
     }
 
     public static void 设地址覆盖(String 地址) {
@@ -197,12 +233,13 @@ public class 更新提示 {
                 .setMessage("检查更新需要访问 api.github.com。\n"
                         + "请确认手机能正常上网（有些网络会屏蔽 GitHub），然后再点一次。\n"
                         + "本应用除了这一步之外不联网。")
-                .setPositiveButton("知道了", null)
+                .setNegativeButton("知道了", null)
+                .setPositiveButton("重试", (对话, 序号) -> 检查(界面, false, null))
                 .show();
     }
 
     private static void 询问是否更新(Activity 界面, 更新信息 信息) {
-         String 正文 = 信息.摘要();
+        String 正文 = 信息.摘要();
         String 说明 = 短说明(信息.说明);
         if (!说明.isEmpty()) {
             正文 += "\n\n" + 说明;
@@ -213,7 +250,9 @@ public class 更新提示 {
         MaterialAlertDialogBuilder 对话框 = new MaterialAlertDialogBuilder(界面, R.style.主题_对话框)
                 .setTitle("发现新版本 " + 信息.版本名)
                 .setMessage(正文)
-                .setNegativeButton("以后再说", (对话, 序号) -> 偏好.设跳过版本(信息.版本名));
+                // 稍后还会再问；「跳过这个版本」才是不再打扰
+                .setNegativeButton("稍后", null)
+                .setNeutralButton("跳过这个版本", (对话, 序号) -> 偏好.设跳过版本(信息.版本名));
         if (!信息.下载地址.isEmpty()) {
             对话框.setPositiveButton("下载并安装", (对话, 序号) -> 开始下载(界面, 信息));
         } else {
@@ -249,20 +288,10 @@ public class 更新提示 {
         }
         下载中 = true;
         取消下载.set(false);
-        View 视图 = LayoutInflater.from(界面).inflate(R.layout.dialog_update_progress, null);
-        TextView 百分比 = 视图.findViewById(R.id.dlg_update_percent);
-        ProgressBar 进度条 = 视图.findViewById(R.id.dlg_update_bar);
-        TextView 体积 = 视图.findViewById(R.id.dlg_update_size);
-        AlertDialog 对话框 = new MaterialAlertDialogBuilder(界面, R.style.主题_对话框)
-                .setTitle("正在下载 " + 信息.版本名)
-                .setView(视图)
-                .setNegativeButton("取消", (对话, 序号) -> {
-                    取消下载.set(true);
-                    下载中 = false;
-                })
-                .setCancelable(false)
-                .create();
-        对话框.show();
+        下载目标 = 信息;
+        下载已 = 0;
+        下载总 = 信息.体积;
+        显示进度框(界面, 信息);
 
         后台.execute(() -> {
             File 包 = null;
@@ -272,20 +301,11 @@ public class 更新提示 {
                     if (取消下载.get()) {
                         throw new RuntimeException("用户取消");
                     }
-                    主线程.post(() -> {
-                        if (界面.isDestroyed() || !对话框.isShowing()) {
-                            return;
-                        }
-                        if (总 > 0) {
-                            int 百分比值 = (int) (已 * 100 / 总);
-                            进度条.setProgress(百分比值);
-                            百分比.setText(百分比值 + "%");
-                            体积.setText(体积文案(已) + " / " + 体积文案(总));
-                        } else {
-                            百分比.setText("下载中…");
-                            体积.setText(体积文案(已));
-                        }
-                    });
+                    下载已 = 已;
+                    if (总 > 0) {
+                        下载总 = 总;
+                    }
+                    主线程.post(更新提示::刷新进度框);
                 });
             } catch (Throwable 异常) {
                 错误 = 异常.getMessage() == null ? "下载失败" : 异常.getMessage();
@@ -294,10 +314,7 @@ public class 更新提示 {
             final String 失败 = 错误;
             主线程.post(() -> {
                 下载中 = false;
-                try {
-                    对话框.dismiss();
-                } catch (Throwable 忽略) {
-                }
+                关闭进度框();
                 if (界面.isDestroyed() || 界面.isFinishing()) {
                     return;
                 }
@@ -313,9 +330,89 @@ public class 更新提示 {
                     return;
                 }
                 偏好.设待安装包(结果.getAbsolutePath());
+                偏好.设待安装版本(信息.版本名);
                 继续安装(界面);
             });
         });
+    }
+
+    /** 进度框只负责显示，进度本身记在静态字段里，所以界面重建后能重开一个继续看。 */
+    private static void 显示进度框(Activity 界面, 更新信息 信息) {
+        View 视图 = LayoutInflater.from(界面).inflate(R.layout.dialog_update_progress, null);
+        AlertDialog 对话框 = new MaterialAlertDialogBuilder(界面, R.style.主题_对话框)
+                .setTitle("正在下载 " + 信息.版本名)
+                .setView(视图)
+                .setNegativeButton("取消", (对话, 序号) -> {
+                    取消下载.set(true);
+                    下载中 = false;
+                    关闭进度框();
+                })
+                .setCancelable(false)
+                .create();
+        对话框.show();
+        进度框 = 对话框;
+        进度框所属 = 界面;
+        刷新进度框();
+    }
+
+    private static void 刷新进度框() {
+        AlertDialog 对话框 = 进度框;
+        Activity 界面 = 进度框所属;
+        if (对话框 == null || 界面 == null || 界面.isDestroyed() || !对话框.isShowing()) {
+            return;
+        }
+        View 视图 = 对话框.getWindow() == null ? null : 对话框.findViewById(R.id.dlg_update_bar);
+        if (视图 == null) {
+            return;
+        }
+        TextView 百分比 = 对话框.findViewById(R.id.dlg_update_percent);
+        TextView 体积 = 对话框.findViewById(R.id.dlg_update_size);
+        long 总 = 下载总;
+        long 已 = 下载已;
+        if (总 > 0) {
+            int 值 = (int) Math.min(100, 已 * 100 / 总);
+            ((ProgressBar) 视图).setProgress(值);
+            百分比.setText(值 + "%");
+            体积.setText(体积文案(已) + " / " + 体积文案(总));
+        } else {
+            ((ProgressBar) 视图).setProgress(0);
+            百分比.setText("下载中…");
+            体积.setText(体积文案(已));
+        }
+    }
+
+    private static void 关闭进度框() {        try {
+            AlertDialog 对话框 = 进度框;
+            if (对话框 != null && 对话框.isShowing()) {
+                对话框.dismiss();
+            }
+        } catch (Throwable 忽略) {
+        }
+        进度框 = null;
+        进度框所属 = null;
+    }
+
+    /** 主界面关掉时把进度框收掉，免得窗口跟着已经销毁的 Activity 一起泄漏。 */
+    public static void 收起进度框() {
+        关闭进度框();
+    }
+
+    /** 用户切到别的页面又回来、或者系统重建了界面时，把还在跑的下载重新摆出来。 */
+    public static boolean 恢复下载界面(Activity 界面) {
+        if (!下载中 || 界面 == null || 界面.isDestroyed()) {
+            return false;
+        }
+        更新信息 信息 = 下载目标;
+        if (信息 == null) {
+            return false;
+        }
+        AlertDialog 旧 = 进度框;
+        if (旧 != null && 旧.isShowing() && 进度框所属 == 界面) {
+            return true;
+        }
+        关闭进度框();
+        显示进度框(界面, 信息);
+        return true;
     }
 
     /**

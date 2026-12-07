@@ -129,6 +129,15 @@ public class 偏好 {
         取().edit().putString("待安装包", 路径 == null ? "" : 路径).apply();
     }
 
+    /** 已经下好待装的是哪一版；用它判断装成功没有，比从文件名里抠版本可靠。 */
+    public static String 待安装版本() {
+        return 取().getString("待安装版本", "");
+    }
+
+    public static void 设待安装版本(String 版本) {
+        取().edit().putString("待安装版本", 版本 == null ? "" : 版本).apply();
+    }
+
     // ── 导出：记住上一次那份报告，导出页才能“查看上次导出的报告” ──
 
     public static long 上次导出时刻() {

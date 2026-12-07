@@ -134,6 +134,13 @@ public class 主界面 extends AppCompatActivity {
         打开直达详情(意图);
     }
 
+    @Override
+    protected void onDestroy() {
+        // 下载可以继续在后台跑，但进度框必须跟着这个界面一起收掉
+        更新提示.收起进度框();
+        super.onDestroy();
+    }
+
     /**
      * 启动时自己去看一眼有没有新版（12 小时最多一次，失败不打扰）。
      * 排障入口：--es update 1 立刻检查一次；--es updateBase <地址> 换成别的接口地址。

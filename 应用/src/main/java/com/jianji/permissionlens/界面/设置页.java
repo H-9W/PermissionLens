@@ -54,6 +54,16 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
     private TextView 数据文本;
     private TextView 更新状态文本;
     private TextView 更新说明文本;
+    /** 下载中让那行副标题跟着进度走；下载一结束就停。 */
+    private final Runnable 进度轮询 = new Runnable() {
+        @Override
+        public void run() {
+            if (!isAdded() || getView() == null) {
+                return;
+            }
+            续装已下载的包();
+        }
+    };
     private 滑动分段条 优先组;
     private 滑动分段条 间隔组;
     private 滑动分段条 保留组;
@@ -540,8 +550,19 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
             return;
         }
         if (更新提示.正在下载()) {
-            界面工具.提示(requireContext(), "新版本正在下载，稍等一下");
+            // 进度框可能因为切页面被关掉了，这里重新摆回来
+            if (!更新提示.恢复下载界面(requireActivity())) {
+                界面工具.提示(requireContext(), "新版本正在下载，稍等一下");
+            }
             return;
+        }
+        // 已经下好、只差最后一步：这一行就当成「点这里安装」
+        if (!偏好.待安装包().isEmpty()) {
+            更新提示.核对安装结果(requireContext());
+            if (!偏好.待安装包().isEmpty()) {
+                更新提示.继续安装(requireActivity());
+                return;
+            }
         }
         if (更新提示.正在检查()) {
             界面工具.提示(requireContext(), "正在检查，稍等一下");
@@ -569,14 +590,46 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
         if (!isAdded()) {
             return;
         }
+        // 下载正在跑：把那行改成进度，顺手把进度框摆回来
+        if (更新提示.正在下载()) {
+            String 文案 = 更新提示.下载进度文案();
+            写更新状态(文案, true);
+            if (更新状态文本 != null) {
+                更新状态文本.setText("下载中");
+            }
+            更新提示.恢复下载界面(requireActivity());
+            // 边下边长：每 800ms 把百分比刷到那一行上
+            主线程.removeCallbacks(进度轮询);
+            主线程.postDelayed(进度轮询, 800);
+            return;
+        }
+        主线程.removeCallbacks(进度轮询);
         更新提示.核对安装结果(requireContext());
         if (偏好.待安装包().isEmpty()) {
+            // 没有待装包就回到「去检查」的初始文案，别一直停在旧状态
+            if (更新说明文本 != null && !更新提示.正在检查()) {
+                更新说明文本.setText("当前 " + 更新提示.当前版本名(requireContext())
+                        + " · 点一下取最新发布，有新版在这里下好再装");
+                if (更新状态文本 != null) {
+                    更新状态文本.setText("去检查");
+                    更新状态文本.setTextColor(androidx.core.content.ContextCompat.getColor(
+                            requireContext(), R.color.文本弱));
+                }
+            }
             return;
         }
         if (更新提示.已发起安装() || !com.jianji.permissionlens.更新.更新安装器.可安装(requireContext())) {
+            // 授权还没开：这一行变成「点这里安装」，点下去会引导去开开关
+            写更新状态("新版本已下载，点这里安装", true);
+            if (更新状态文本 != null) {
+                更新状态文本.setText("去安装");
+            }
             return;
         }
         写更新状态("新版本已下载，正在打开安装器…", true);
+        if (更新状态文本 != null) {
+            更新状态文本.setText("安装中");
+        }
         更新提示.继续安装(requireActivity());
     }
 

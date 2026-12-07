@@ -48,7 +48,15 @@ public class 更新下载器 {
             return 目标;
         }
         File 临时 = new File(目标.getAbsolutePath() + ".part");
-        下载到(信息.下载地址, 临时, 回调);
+        try {
+            下载到(信息.下载地址, 临时, 回调);
+        } catch (Exception 异常) {
+            // 下到一半断了（取消 / 断网）：把残留删掉，别在缓存里留半个 APK
+            if (临时.exists()) {
+                临时.delete();
+            }
+            throw 异常;
+        }
         if (目标.exists() && !目标.delete()) {
             throw new IOException("旧文件删不掉");
         }

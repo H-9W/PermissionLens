@@ -31,7 +31,7 @@
 
 <table>
 <tr>
-<td align="center"><sub>源码</sub><br><b>73</b> 个 Java 文件<br><sub>12,679 行</sub></td>
+<td align="center"><sub>源码</sub><br><b>73</b> 个 Java 文件<br><sub>12,842 行</sub></td>
 <td align="center"><sub>资源</sub><br><b>83</b> 个 XML<br><sub>4,035 行</sub></td>
 <td align="center"><sub>权限词典</sub><br><b>82</b> 条权限<br><sub>10 个分组</sub></td>
 <td align="center"><sub>AppOps</sub><br><b>61</b> 个操作<br><sub>中文释义</sub></td>
@@ -44,6 +44,7 @@
 <a href="#界面预览">界面预览</a> ·
 <a href="#解决什么问题">为什么需要</a> ·
 <a href="#核心能力">核心能力</a> ·
+<a href="#1-3-2-做了什么">1.3.2 做了什么</a> ·
 <a href="#1-3-1-做了什么">1.3.1 做了什么</a> ·
 <a href="#1-3-做了什么">1.3 做了什么</a> ·
 <a href="#1-2-3-做了什么">1.2.3 做了什么</a> ·
@@ -68,7 +69,7 @@
 
 ## 界面预览
 
-以下全部是真机截图，取自当前版本 **v1.3.1**（Redmi 24069RA21C · Android 16 · Root 通道 · 456 个应用 · 1220×2712）；实时与权限两页这一版没有改动，沿用 1.2.3 的图。
+以下全部是真机截图，取自 **v1.3.1**（Redmi 24069RA21C · Android 16 · Root 通道 · 456 个应用 · 1220×2712）；1.3.2 只动了在线更新的行为与文案，四个页面的外观没有变化，因此沿用这批图；实时与权限两页沿用 1.2.3 的图。
 
 <table>
 <tr>
@@ -82,8 +83,8 @@
 <td align="center"><img src="docs/screenshots/04-settings.png" width="300"><br><b>设置 · 授权通道</b><br><sub>Root 已授权 · 常驻会话复用 · 监控开启</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="docs/screenshots/08-update-row.png" width="300"><br><b>设置 · 检查更新</b><br><sub>一行入口 · 当前 1.3.1 · 右侧写状态</sub></td>
-<td align="center"><img src="docs/screenshots/09-check-latest.png" width="300"><br><b>检查结果</b><br><sub>已是最新 1.3.1 · 真实 GitHub 接口</sub></td>
+<td align="center"><img src="docs/screenshots/08-update-row.png" width="300"><br><b>设置 · 检查更新</b><br><sub>一行入口 · 右侧写状态（图取 1.3.1，1.3.2 界面同构）</sub></td>
+<td align="center"><img src="docs/screenshots/09-check-latest.png" width="300"><br><b>检查结果</b><br><sub>已是最新 · 真实 GitHub 接口（图取 1.3.1）</sub></td>
 <td align="center" width="33%"></td>
 </tr>
 </table>
@@ -209,6 +210,63 @@
 <td><b>仓库存档入口</b></td>
 <td>设置页 → GitHub 仓库</td>
 <td>卡片直接跳 <code>github.com/H-9W/PermissionLens</code>，源码、问题、历史版本都在那儿</td>
+</tr>
+</table>
+
+## 1.3.2 做了什么
+
+1.3.1 把「检查 → 下载 → 安装」从仓库搬进了应用里，链路是通的，但真机跑起来还有几处硌手：下载到一半切走页面就看不见进度、断网或取消之后缓存里留着半个 APK、装没装成只能靠文件名猜。1.3.2 不加新功能，只把这些毛边收掉——同一条链路的第二次打磨。
+
+<table>
+<tr>
+<th align="left">版本</th>
+<th align="left">改了什么</th>
+<th align="left">能感觉到的地方</th>
+</tr>
+<tr>
+<td><b>1.3.2</b></td>
+<td><code>工具/偏好.java</code> 新增 <code>待安装版本</code>：下载完成时把版本名和包路径一起记下，<code>更新提示.核对安装结果()</code> 读它来判断「装上了没有」，不再从 <code>权限鉴视-&lt;版本&gt;.apk</code> 的文件名里抠版本；确认装成功后连包带缓存一起清</td>
+<td>装完不会再把旧包留在缓存里，也不会因为文件名不规范误判成「还没装」</td>
+</tr>
+<tr>
+<td><b>1.3.2</b></td>
+<td>下载进度从「某一次界面」改成静态状态：<code>更新提示</code> 新增 <code>下载目标 / 下载已 / 下载总 / 进度框 / 进度框所属</code> 五个字段与 <code>下载进度文案()</code>、<code>下载版本()</code>、<code>恢复下载界面()</code>、<code>收起进度框()</code></td>
+<td>下载中切到别的页面再回来，进度框会重新摆出来接着走；关掉之后状态也不会变成一个既看不见又取消不掉的哑状态</td>
+</tr>
+<tr>
+<td><b>1.3.2</b></td>
+<td><code>界面/设置页.java</code> 的 <code>续装已下载的包()</code> 在下载中把那一行副标题写成「正在下载 42%」、右侧写「下载中」，每 800ms 刷一次，下载结束自动停；点这一行也会把进度框摆回来</td>
+<td>不盯着弹窗也能知道下到哪儿了，从别的页面回设置页就是当前进度</td>
+</tr>
+<tr>
+<td><b>1.3.2</b></td>
+<td>「已下未装」变成可点：没给「安装未知应用」授权、或在系统安装器里取消之后，那一行变成「新版本已下载，点这里安装」/「去安装」，点一下直接续装；<code>执行检查更新()</code> 里也先看有没有待装包，有就先装、不重新查</td>
+<td>不用再「检查一次 → 下一遍 → 再装」，已经下好的包点一下就进安装器</td>
+</tr>
+<tr>
+<td><b>1.3.2</b></td>
+<td><code>更新/更新下载器.java</code> 的 <code>下载()</code> 在失败或被取消时删掉 <code>*.part</code>；原来只在 <code>.part</code> 改成正式名之前不做收尾，断网会留下半个文件</td>
+<td>缓存目录不再堆半截 APK，取消就是真的取消</td>
+</tr>
+<tr>
+<td><b>1.3.2</b></td>
+<td>检查失败的弹窗从单个「知道了」改成「重试」+「知道了」，<code>重试</code> 直接再跑一次检查</td>
+<td>网络恢复后一次点击就能重来，不用退出去再进设置页</td>
+</tr>
+<tr>
+<td><b>1.3.2</b></td>
+<td>发现新版本的弹窗把两个意思拆开：<code>NegativeButton</code> 从「以后再说」（等于永久跳过）改成「稍后」——下次启动还会问；「跳过这个版本」单独做 <code>NeutralButton</code>，只对这一版沉默</td>
+<td>「这次先不装」和「以后别再提这一版」不再是同一个按钮</td>
+</tr>
+<tr>
+<td><b>1.3.2</b></td>
+<td><code>界面/主界面.java</code> 新增 <code>onDestroy()</code> 调用 <code>更新提示.收起进度框()</code>：下载线程可以继续在后台跑，但进度框跟着界面一起收</td>
+<td>退出应用不会留下一个跟着已销毁 Activity 的窗口</td>
+</tr>
+<tr>
+<td><b>1.3.2</b></td>
+<td>版本推进：<code>versionCode 17</code> / <code>versionName "1.3.2"</code></td>
+<td>设置页、关于页都显示 1.3.2</td>
 </tr>
 </table>
 
@@ -833,16 +891,16 @@ flowchart TD
 
 ## 快速开始
 
-**① 装上应用** —— 到 [Releases](https://github.com/H-9W/PermissionLens/releases/latest) 下载 `PermissionLens-1.3.1.apk`（debug 签名，Android 8.0+）：
+**① 装上应用** —— 到 [Releases](https://github.com/H-9W/PermissionLens/releases/latest) 下载 `PermissionLens-1.3.2.apk`（debug 签名，Android 8.0+）：
 
 ```bash
-adb install -r PermissionLens-1.3.1.apk
+adb install -r PermissionLens-1.3.2.apk
 ```
 
 被系统拦截时（HyperOS 提示「安装被用户取消」）用 Root 安装：
 
 ```bash
-adb push PermissionLens-1.3.1.apk /data/local/tmp/q.apk
+adb push PermissionLens-1.3.2.apk /data/local/tmp/q.apk
 adb shell su -c "pm install -r /data/local/tmp/q.apk"
 ```
 
@@ -942,8 +1000,8 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 <th align="left">数值</th>
 <th align="left">说明</th>
 </tr>
-<tr><td>APK</td><td>6,918,176 字节（6.6 MB）</td><td>debug 构建，含全部词典与图标缓存逻辑</td></tr>
-<tr><td>Java 代码</td><td>73 个文件 / 12,679 行</td><td>类名、方法名、字段名全中文</td></tr>
+<tr><td>APK</td><td>5,955,135 字节（5.7 MB）</td><td>debug 构建，含全部词典与图标缓存逻辑</td></tr>
+<tr><td>Java 代码</td><td>73 个文件 / 12,842 行</td><td>类名、方法名、字段名全中文</td></tr>
 <tr><td>资源</td><td>83 个 XML / 4,035 行</td><td>布局、主题、drawable、菜单</td></tr>
 <tr><td>列表刷新</td><td>只刷变化行</td><td>应用详情整页单列表，屏外行不参与绑定</td></tr>
 <tr><td>全量校准</td><td>6 秒 / 456 应用</td><td>HyperOS 16 + Root 实测</td></tr>
@@ -1026,7 +1084,14 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 <th align="center">下载</th>
 </tr>
 <tr>
-<td><b>v1.3.1</b><br><sub>versionCode 16 · 当前</sub></td>
+<td><b>v1.3.2</b><br><sub>versionCode 17 · 当前</sub></td>
+<td><code>PermissionLens-1.3.2.apk</code></td>
+<td align="right">5,955,135</td>
+<td><code>E36725AF039D15DA</code></td>
+<td align="center"><a href="https://github.com/H-9W/PermissionLens/releases/download/v1.3.2/PermissionLens-1.3.2.apk">下载</a></td>
+</tr>
+<tr>
+<td><b>v1.3.1</b><br><sub>versionCode 16</sub></td>
 <td><code>PermissionLens-1.3.1.apk</code></td>
 <td align="right">6,918,176</td>
 <td><code>EFBDA7A53C919B8E</code></td>
@@ -1126,7 +1191,11 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 <th align="left">变更</th>
 </tr>
 <tr>
-<td><b>v1.3.1</b><br><sub>当前版本</sub><br><sub>versionCode 16</sub></td>
+<td><b>v1.3.2</b><br><sub>当前版本</sub><br><sub>versionCode 17</sub></td>
+<td>1.3.1 那条在线更新的第二次打磨，不加新功能：下载进度从「某一次界面」改成静态状态（<code>下载目标 / 下载已 / 下载总 / 进度框</code>），切页面回来能重新摆出进度框，设置页那行每 800ms 跟着写「正在下载 42%」；下载完成时把版本名记进 <code>待安装版本</code>，「装上了没有」不再从文件名猜；失败或取消时删掉 <code>*.part</code>，缓存里不留半个 APK；「已下未装」那一行变成可点的「点这里安装 / 去安装」，点一下直接续装而不是重新检查重下；检查失败给「重试」；发现新版本的弹窗把「稍后」与「跳过这个版本」拆成两个按钮；主界面销毁时收起进度框。versionCode 16 → 17。</td>
+</tr>
+<tr>
+<td><b>v1.3.1</b><br><sub>versionCode 16</sub></td>
 <td>装进应用内的在线更新：设置页「检查更新」整行入口 + 启动 12 小时节流检查，读 GitHub 的 <code>releases/latest</code>、按版本段比数字，有新版就询问，选择更新后在应用里下载（进度、体积、可取消、跟重定向、先写 <code>.part</code>）、经 <code>FileProvider</code> 交给系统安装器，全程不跳浏览器与仓库；「安装未知应用」只引导一次，回来自动续装。为此新增 <code>INTERNET</code> 与 <code>REQUEST_INSTALL_PACKAGES</code>，隐私口径改为「只在检查/下载更新时联网」，正式地址仍强制 HTTPS。同版修三处：列表的「已授予 x / y」改用 <code>权限表</code> 的实时口径，与详情页对齐；风险分的后台占比只统计已判定的前后台记录，不再把早期未判定记录算成后台；应用行长名称改由右侧竖排徽标让出整宽。versionCode 15 → 16。</td>
 </tr>
 <tr>
@@ -1233,10 +1302,10 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 <tr><td>Data</td><td>Parses <code>pm list packages</code>, <code>dumpsys package</code>, <code>appops get</code>, <code>dumpsys appops</code>, <code>dumpsys activity recents</code>, <code>ps -A</code> — no daemon, no network</td></tr>
 <tr><td>Storage</td><td>Four SQLite tables deduplicated by an event fingerprint; one-tap calibration re-reads everything and fixes wrong foreground / background flags</td></tr>
 <tr><td>Privacy</td><td><code>INTERNET</code> is used once per update check to read GitHub Releases and to download the APK; nothing else leaves the device, all records stay in a local database</td></tr>
-<tr><td>Source</td><td>73 Java files / 12,679 lines, fully Chinese-identified classes / methods / layouts / DB columns, no Kotlin or Compose</td></tr>
+<tr><td>Source</td><td>73 Java files / 12,842 lines, fully Chinese-identified classes / methods / layouts / DB columns, no Kotlin or Compose</td></tr>
 </table>
 
-Build: AGP 8.10.0 · Gradle 8.14.3 · JDK 17 · minSdk 26 · targetSdk 35. Download the latest APK (6.6 MB, v1.3.1) from [Releases](https://github.com/H-9W/PermissionLens/releases/latest).
+Build: AGP 8.10.0 · Gradle 8.14.3 · JDK 17 · minSdk 26 · targetSdk 35. Download the latest APK (5.7 MB, v1.3.2) from [Releases](https://github.com/H-9W/PermissionLens/releases/latest).
 
 </details>
 

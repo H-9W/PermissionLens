@@ -38,7 +38,7 @@ public class 风险数据器 {
                 计数 = new 事件计数();
             }
             结果.put(应用.包名, 风险评分器.评分(应用.系统应用, 高危,
-                    计数.总数, 计数.后台, 计数.拒绝, 计数.近一日, 应用.最近使用时间, 现在));
+                    计数.总数, 计数.可判定, 计数.后台, 计数.拒绝, 计数.近一日, 应用.最近使用时间, 现在));
         }
         return 结果;
     }
@@ -96,7 +96,9 @@ public class 风险数据器 {
     private static Map<String, 事件计数> 事件计数(long 近七日起点, long 近一日起点) {
         Map<String, 事件计数> 表 = new HashMap<>();
         SQLiteDatabase 库 = 数据库助手.取().getReadableDatabase();
-        Cursor 游标 = 库.rawQuery("SELECT 包名, COUNT(*), SUM(前台), "
+        Cursor 游标 = 库.rawQuery("SELECT 包名, COUNT(*), "
+                        + "SUM(CASE WHEN 前后台已判定=1 THEN 1 ELSE 0 END), "
+                        + "SUM(CASE WHEN 前后台已判定=1 AND 前台=0 THEN 1 ELSE 0 END), "
                         + "SUM(CASE WHEN 结果='拒绝' THEN 1 ELSE 0 END), "
                         + "SUM(CASE WHEN 时间>=? THEN 1 ELSE 0 END) "
                         + "FROM 事件表 WHERE 时间>=? GROUP BY 包名",
@@ -109,10 +111,10 @@ public class 风险数据器 {
                 }
                 事件计数 计数 = new 事件计数();
                 计数.总数 = 游标.getInt(1);
-                int 前台 = 游标.getInt(2);
-                计数.后台 = Math.max(0, 计数.总数 - 前台);
-                计数.拒绝 = 游标.getInt(3);
-                计数.近一日 = 游标.getInt(4);
+                计数.可判定 = 游标.getInt(2);
+                计数.后台 = 游标.getInt(3);
+                计数.拒绝 = 游标.getInt(4);
+                计数.近一日 = 游标.getInt(5);
                 表.put(包名, 计数);
             }
         } finally {
@@ -123,6 +125,8 @@ public class 风险数据器 {
 
     private static class 事件计数 {
         int 总数;
+        /** 前后台说得清的次数，后台占比的分母。 */
+        int 可判定;
         int 后台;
         int 拒绝;
         int 近一日;

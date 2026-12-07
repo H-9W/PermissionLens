@@ -131,6 +131,31 @@ public class 权限数据器 {
         return 0;
     }
 
+    /**
+     * 一次查出每个包的「已授予 / 总数」，供列表使用。
+     *
+     * 列表原来显示的是应用表里的扫描快照，详情页读的是权限表，两边会差几个数；
+     * 统一走这一条 GROUP BY，同一个应用在列表和详情里就是同一个数字。
+     */
+    public static java.util.Map<String, int[]> 计数表() {
+        java.util.Map<String, int[]> 表 = new java.util.HashMap<>();
+        SQLiteDatabase 库 = 数据库助手.取().getReadableDatabase();
+        Cursor 游标 = 库.rawQuery(
+                "SELECT 包名, SUM(已授予), COUNT(*) FROM 权限表 GROUP BY 包名", null);
+        try {
+            while (游标.moveToNext()) {
+                String 包名 = 游标.getString(0);
+                if (包名 == null || 包名.isEmpty()) {
+                    continue;
+                }
+                表.put(包名, new int[]{游标.getInt(1), 游标.getInt(2)});
+            }
+        } finally {
+            游标.close();
+        }
+        return 表;
+    }
+
     /** 已授予高敏感权限的应用包名集合，用于列表筛选。 */
     public static java.util.Set<String> 敏感包名集合() {
         java.util.Set<String> 集合 = new java.util.HashSet<>();

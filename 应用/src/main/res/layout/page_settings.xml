@@ -836,6 +836,61 @@
                 android:textSize="18sp" />
         </LinearLayout>
 
+        <!-- 检查更新：自己查、自己下、自己装，不把人送去浏览器 -->
+        <LinearLayout
+            style="@style/样式_列表项"
+            android:id="@+id/set_update_card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="18dp"
+            android:paddingTop="16dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="16dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/set_update_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
+                    android:text="检查更新"
+                    android:textColor="@color/文本主"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/set_update_hint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="点一下去 GitHub 取最新发布，有新版就在这里下好再装"
+                    android:textColor="@color/文本次级"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/set_update_state"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:maxWidth="96dp"
+                android:text="去检查"
+                android:textColor="@color/文本弱"
+                android:textSize="12sp" />
+        </LinearLayout>
+
         <!-- 关于：文字收进 HTML 页面，设置页不用再排版几屏说明 -->
         <LinearLayout
             style="@style/样式_列表项"

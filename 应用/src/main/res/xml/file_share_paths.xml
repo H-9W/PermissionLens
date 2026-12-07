@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 只把下载缓存里的 APK 交出去，别的目录一概不共享 -->
+<paths>
+    <cache-path
+        name="update"
+        path="更新/" />
+</paths>

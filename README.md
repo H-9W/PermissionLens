@@ -7,7 +7,7 @@
 </h1>
 
 <p align="center"><b>看清每个应用在前台 / 后台用过什么权限，并当场改掉。</b></p>
-<p align="center"><sub>纯 Java · Material 3 · Root / Shizuku 双通道 · 不申请网络权限</sub></p>
+<p align="center"><sub>纯 Java · Material 3 · Root / Shizuku 双通道 · 只在更新时联网</sub></p>
 
 <p align="center">
 <a href="https://github.com/H-9W/PermissionLens/releases/latest"><img src="docs/badges/version.svg" height="26" alt="版本"></a>
@@ -31,12 +31,12 @@
 
 <table>
 <tr>
-<td align="center"><sub>源码</sub><br><b>68</b> 个 Java 文件<br><sub>11,803 行</sub></td>
-<td align="center"><sub>资源</sub><br><b>79</b> 个 XML<br><sub>3,896 行</sub></td>
+<td align="center"><sub>源码</sub><br><b>73</b> 个 Java 文件<br><sub>12,679 行</sub></td>
+<td align="center"><sub>资源</sub><br><b>83</b> 个 XML<br><sub>4,035 行</sub></td>
 <td align="center"><sub>权限词典</sub><br><b>82</b> 条权限<br><sub>10 个分组</sub></td>
 <td align="center"><sub>AppOps</sub><br><b>61</b> 个操作<br><sub>中文释义</sub></td>
 <td align="center"><sub>数据表</sub><br><b>4</b> 张<br><sub>5 个索引</sub></td>
-<td align="center"><sub>联网请求</sub><br><b>0</b><br><sub>无 INTERNET 权限</sub></td>
+<td align="center"><sub>联网用途</sub><br><b>1</b><br><sub>仅检查更新</sub></td>
 </tr>
 </table>
 
@@ -44,6 +44,7 @@
 <a href="#界面预览">界面预览</a> ·
 <a href="#解决什么问题">为什么需要</a> ·
 <a href="#核心能力">核心能力</a> ·
+<a href="#1-3-1-做了什么">1.3.1 做了什么</a> ·
 <a href="#1-3-做了什么">1.3 做了什么</a> ·
 <a href="#1-2-3-做了什么">1.2.3 做了什么</a> ·
 <a href="#1-2-2-做了什么">1.2.2 做了什么</a> ·
@@ -67,7 +68,7 @@
 
 ## 界面预览
 
-以下全部是真机截图，取自当前版本 **v1.3**（Redmi 24069RA21C · Android 16 · Root 通道 · 456 个应用 · 1220×2712）；实时、权限、设置三页这一版没有改动，沿用 1.2.3 的图。
+以下全部是真机截图，取自当前版本 **v1.3.1**（Redmi 24069RA21C · Android 16 · Root 通道 · 456 个应用 · 1220×2712）；实时与权限两页这一版没有改动，沿用 1.2.3 的图。
 
 <table>
 <tr>
@@ -79,6 +80,11 @@
 <td align="center"><img src="docs/screenshots/03-permissions.png" width="300"><br><b>权限</b><br><sub>49 项 · 9,646 次调用 · 22 项敏感 · 噪音降权</sub></td>
 <td align="center"><img src="docs/screenshots/05-export.png" width="300"><br><b>导出页</b><br><sub>1000 条 · 31 个应用 · 476 次拒绝</sub></td>
 <td align="center"><img src="docs/screenshots/04-settings.png" width="300"><br><b>设置 · 授权通道</b><br><sub>Root 已授权 · 常驻会话复用 · 监控开启</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/screenshots/08-update-row.png" width="300"><br><b>设置 · 检查更新</b><br><sub>一行入口 · 当前 1.3.1 · 右侧写状态</sub></td>
+<td align="center"><img src="docs/screenshots/09-check-latest.png" width="300"><br><b>检查结果</b><br><sub>已是最新 1.3.1 · 真实 GitHub 接口</sub></td>
+<td align="center" width="33%"></td>
 </tr>
 </table>
 
@@ -203,6 +209,65 @@
 <td><b>仓库存档入口</b></td>
 <td>设置页 → GitHub 仓库</td>
 <td>卡片直接跳 <code>github.com/H-9W/PermissionLens</code>，源码、问题、历史版本都在那儿</td>
+</tr>
+</table>
+
+## 1.3.1 做了什么
+
+1.3 让「先看谁」有了答案，1.3.1 处理的是另一件一直绕不过去的事：**装上去之后怎么更新**。以前只能靠人记得去 GitHub 翻 Releases，仓库一多就忘。这一版把整条链路搬进了应用里——自己查、自己下、自己装。
+
+代价是**第一次**要为「联网」这件事改口径：清单里加了 `INTERNET` 与 `REQUEST_INSTALL_PACKAGES`。这是坦白写进 README 的让步，不是偷偷加的：联网只发生在检查发布和下载更新包这两个动作上，不采集、不上报、不带任何本地记录出设备。
+
+<table>
+<tr>
+<th align="left">版本</th>
+<th align="left">改了什么</th>
+<th align="left">能感觉到的地方</th>
+</tr>
+<tr>
+<td><b>1.3.1</b></td>
+<td>新增 <code>更新/更新检查器.java</code>：<code>HttpURLConnection</code> 读 <code>api.github.com/repos/H-9W/PermissionLens/releases/latest</code>，用系统自带的 <code>org.json</code> 取 <code>tag_name</code>、<code>assets[].browser_download_url</code>、<code>body</code>；版本按 <code>.</code> 分段比数字（<code>1.3 &lt; 1.3.1 &lt; 1.4</code>，缺段按 0），连不上就静默降级</td>
+<td>打开发布页不用手动比对版本号，点一下就知道有没有新版</td>
+</tr>
+<tr>
+<td><b>1.3.1</b></td>
+<td>新增 <code>更新/更新下载器.java</code>：后台线程下到 <code>cacheDir/更新/</code>，先写 <code>.part</code> 再改名，手动跟 5 次重定向（GitHub 的资源地址会跳到 <code>objects.githubusercontent.com</code>），每 200ms 回调一次进度；下完校验长度，中断不会留下半个包</td>
+<td>下载在应用里进行，有百分比、有体积、能取消，不跳浏览器也不跳仓库</td>
+</tr>
+<tr>
+<td><b>1.3.1</b></td>
+<td>新增 <code>更新/更新安装器.java</code>：下好的包在私有缓存里，经 <code>FileProvider</code> 换成 <code>content://</code> 再走 <code>ACTION_VIEW</code> + <code>application/vnd.android.package-archive</code>；缺「安装未知应用」时先引导去系统开关页，回来 <code>onResume</code> 自动接着装，且只引导这一次</td>
+<td>点「下载并安装」之后不用再做别的；Android 强制的那一步系统确认仍然会有，但不会每版重来</td>
+</tr>
+<tr>
+<td><b>1.3.1</b></td>
+<td>设置页新增整行 <code>set_update_card</code>（复用 <code>样式_列表项</code>）：主标题「检查更新」，副标题写「当前 1.3.1 · 点一下取最新发布」，右侧状态在「去检查 / 正在检查… / 发现有新版本」之间切换；主界面冷启动 2.5 秒后自动检查一次，12 小时最多一次，点过「以后再说」的版本不再打扰</td>
+<td>不需要主动想起来这件事；有新版时才会弹出询问，失败不吵人</td>
+</tr>
+<tr>
+<td><b>1.3.1</b></td>
+<td>隐私口径改写：<code>AndroidManifest.xml</code> 新增 <code>INTERNET</code>、<code>REQUEST_INSTALL_PACKAGES</code>；<code>network_security_config.xml</code> 只对 <code>127.0.0.1</code> / <code>localhost</code> 放开明文（留给排障入口 <code>--es updateBase</code>），正式地址仍然强制 HTTPS</td>
+<td>README、关于页、使用说明里「不申请网络权限」统一改成「只在检查/下载更新时联网」</td>
+</tr>
+<tr>
+<td><b>1.3.1</b></td>
+<td>修 1.3 的口径不一致：应用列表的「已授予 x / y」原来读 <code>应用表</code> 的扫描快照、详情页读 <code>权限表</code>，同一个应用两处数字不同；新增 <code>权限数据器.计数表()</code> 一条 <code>GROUP BY 包名</code> 批量查询，列表改用与详情相同的口径</td>
+<td>列表和详情现在对得上，不再出现「67 / 143」与「61 / 143」并存</td>
+</tr>
+<tr>
+<td><b>1.3.1</b></td>
+<td>修风险分的后台口径：原来 <code>后台 = 总数 - SUM(前台)</code>，把 <code>前后台已判定=0</code> 的早期记录也算成了后台，占比虚高；改成只统计已判定的行（<code>后台 = SUM(前后台已判定=1 AND 前台=0)</code>，分母同口径），<code>风险评分器.评分()</code> 多一个 <code>近七日可判定</code> 参数</td>
+<td>分数更贴近实际：未判定的记录不再把应用往「极高」推</td>
+</tr>
+<tr>
+<td><b>1.3.1</b></td>
+<td>修应用行排版：风险分与「第三方 / 系统」徽标原来各占名称行、右对齐，长应用名被挤成省略号；改成右侧一列竖排（风险分在上、徽标在下），名称行独占整宽</td>
+<td>「Google Play 服务」这类长名字能完整显示</td>
+</tr>
+<tr>
+<td><b>1.3.1</b></td>
+<td>版本推进：<code>versionCode 16</code> / <code>versionName "1.3.1"</code></td>
+<td>设置页、关于页都显示 1.3.1</td>
 </tr>
 </table>
 
@@ -574,7 +639,7 @@
 
 ## 架构与数据流
 
-五层结构，界面与服务通过轻事件总线通信，采集只读系统命令，写入本地 SQLite。没有任何自建守护进程，也不需要联网。
+五层结构，界面与服务通过轻事件总线通信，采集只读系统命令，写入本地 SQLite。没有任何自建守护进程，也不需要联网（除了检查更新那一下）。
 
 <img src="docs/diagrams/architecture.svg" width="100%" alt="分层架构">
 
@@ -768,16 +833,16 @@ flowchart TD
 
 ## 快速开始
 
-**① 装上应用** —— 到 [Releases](https://github.com/H-9W/PermissionLens/releases/latest) 下载 `PermissionLens-1.3.apk`（debug 签名，Android 8.0+）：
+**① 装上应用** —— 到 [Releases](https://github.com/H-9W/PermissionLens/releases/latest) 下载 `PermissionLens-1.3.1.apk`（debug 签名，Android 8.0+）：
 
 ```bash
-adb install -r PermissionLens-1.3.apk
+adb install -r PermissionLens-1.3.1.apk
 ```
 
 被系统拦截时（HyperOS 提示「安装被用户取消」）用 Root 安装：
 
 ```bash
-adb push PermissionLens-1.3.apk /data/local/tmp/q.apk
+adb push PermissionLens-1.3.1.apk /data/local/tmp/q.apk
 adb shell su -c "pm install -r /data/local/tmp/q.apk"
 ```
 
@@ -848,7 +913,7 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 <details>
 <summary><b>会不会偷偷联网？</b></summary>
 
-不会。清单里根本没有 `INTERNET` 权限，系统层面就装不上下载逻辑，也没有统计 SDK 与崩溃上报。
+只在检查更新与下载新版本时联网：一次 `GET api.github.com/repos/H-9W/PermissionLens/releases/latest`，和一次指向 GitHub 资源地址的 APK 下载。请求里只有固定的 User-Agent，没有任何本地记录；下载的包直接进应用缓存并交给系统安装器。没有统计 SDK、没有崩溃上报，也没有第二个接口。清单里能看到 `INTERNET` 与 `REQUEST_INSTALL_PACKAGES` 这两条，不需要的话可以在自行构建时删掉——代价是更新只能手动装。
 </details>
 
 <details>
@@ -877,14 +942,14 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 <th align="left">数值</th>
 <th align="left">说明</th>
 </tr>
-<tr><td>APK</td><td>6,994,002 字节（6.7 MB）</td><td>debug 构建，含全部词典与图标缓存逻辑</td></tr>
-<tr><td>Java 代码</td><td>68 个文件 / 11,803 行</td><td>类名、方法名、字段名全中文</td></tr>
-<tr><td>资源</td><td>79 个 XML / 3,896 行</td><td>布局、主题、drawable、菜单</td></tr>
+<tr><td>APK</td><td>6,918,176 字节（6.6 MB）</td><td>debug 构建，含全部词典与图标缓存逻辑</td></tr>
+<tr><td>Java 代码</td><td>73 个文件 / 12,679 行</td><td>类名、方法名、字段名全中文</td></tr>
+<tr><td>资源</td><td>83 个 XML / 4,035 行</td><td>布局、主题、drawable、菜单</td></tr>
 <tr><td>列表刷新</td><td>只刷变化行</td><td>应用详情整页单列表，屏外行不参与绑定</td></tr>
 <tr><td>全量校准</td><td>6 秒 / 456 应用</td><td>HyperOS 16 + Root 实测</td></tr>
 <tr><td>事件索引</td><td>5 个</td><td>时间、包名、权限名及两组组合索引</td></tr>
 <tr><td>常驻组件</td><td>1 个前台服务</td><td>无守护进程、无定时轮询任务</td></tr>
-<tr><td>网络请求</td><td>0</td><td>没有 INTERNET 权限</td></tr>
+<tr><td>网络请求</td><td>仅更新时</td><td>只在检查 / 下载新版本时访问 GitHub</td></tr>
 </table>
 
 ## 隐私与安全
@@ -894,7 +959,7 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 <th align="left">项目</th>
 <th align="left">做法</th>
 </tr>
-<tr><td>网络</td><td>不申请 <code>INTERNET</code> 权限，应用没有联网能力</td></tr>
+<tr><td>网络</td><td>申请 <code>INTERNET</code> 权限，但只用于检查更新与下载 APK；正式地址强制 HTTPS，只有本机回环地址允许明文（排障用）</td></tr>
 <tr><td>数据</td><td>只写本地 <code>权限鉴视.db</code>，卸载即删</td></tr>
 <tr><td>收集</td><td>不收集设备标识、不上报崩溃、不内置统计 SDK</td></tr>
 <tr><td>命令</td><td>所有拼接命令先过命令守卫：包名 <code>^[A-Za-z0-9._]{1,200}$</code>、操作名 <code>^[A-Z][A-Z0-9_()]{0,64}$</code></td></tr>
@@ -961,7 +1026,14 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 <th align="center">下载</th>
 </tr>
 <tr>
-<td><b>v1.3</b><br><sub>versionCode 15 · 当前</sub></td>
+<td><b>v1.3.1</b><br><sub>versionCode 16 · 当前</sub></td>
+<td><code>PermissionLens-1.3.1.apk</code></td>
+<td align="right">6,918,176</td>
+<td><code>EFBDA7A53C919B8E</code></td>
+<td align="center"><a href="https://github.com/H-9W/PermissionLens/releases/download/v1.3.1/PermissionLens-1.3.1.apk">下载</a></td>
+</tr>
+<tr>
+<td><b>v1.3</b><br><sub>versionCode 15</sub></td>
 <td><code>PermissionLens-1.3.apk</code></td>
 <td align="right">6,994,002</td>
 <td><code>B45CFE0BEDB12539</code></td>
@@ -1054,7 +1126,11 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 <th align="left">变更</th>
 </tr>
 <tr>
-<td><b>v1.3</b><br><sub>当前版本</sub><br><sub>versionCode 15</sub></td>
+<td><b>v1.3.1</b><br><sub>当前版本</sub><br><sub>versionCode 16</sub></td>
+<td>装进应用内的在线更新：设置页「检查更新」整行入口 + 启动 12 小时节流检查，读 GitHub 的 <code>releases/latest</code>、按版本段比数字，有新版就询问，选择更新后在应用里下载（进度、体积、可取消、跟重定向、先写 <code>.part</code>）、经 <code>FileProvider</code> 交给系统安装器，全程不跳浏览器与仓库；「安装未知应用」只引导一次，回来自动续装。为此新增 <code>INTERNET</code> 与 <code>REQUEST_INSTALL_PACKAGES</code>，隐私口径改为「只在检查/下载更新时联网」，正式地址仍强制 HTTPS。同版修三处：列表的「已授予 x / y」改用 <code>权限表</code> 的实时口径，与详情页对齐；风险分的后台占比只统计已判定的前后台记录，不再把早期未判定记录算成后台；应用行长名称改由右侧竖排徽标让出整宽。versionCode 15 → 16。</td>
+</tr>
+<tr>
+<td><b>v1.3</b><br><sub>versionCode 15</sub></td>
 <td>给每个应用算一个 0–100 的风险分（高危权限、后台占比、被拒重试、影子活跃四类证据，系统应用 55% 折算），规则写在 <code>风险评分器</code> 里、理由逐条显示；应用页改为按风险降序、筛选新增「高风险」档、第三格统计换成「高风险 N」，行内只在高低两档显示分数；详情页加风险胶囊与依据说明；新增 <code>--es open 包名</code> 排障入口；versionCode 14 → 15。</td>
 </tr>
 <tr>
@@ -1136,7 +1212,7 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 
 - 发现机型适配问题，请附 ROM 名称、Android 版本、通道类型（Root / Shizuku）与相关页面截图。
 - 提 PR 请保持全中文命名风格；新增权限或操作请同时补进 `工具/权限词典.java`。
-- 不接受把数据上报到远端、加入统计 SDK、申请 `INTERNET` 权限的改动。
+- 不接受把数据上报到远端、加入统计 SDK、把联网用在「检查更新 / 下载安装包」以外的任何用途。
 
 ## 许可证
 
@@ -1156,11 +1232,11 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 <tr><td>Privilege</td><td>Root (<code>uid=0</code>) or Shizuku (<code>uid=2000</code>); without either, a limited read-only mode</td></tr>
 <tr><td>Data</td><td>Parses <code>pm list packages</code>, <code>dumpsys package</code>, <code>appops get</code>, <code>dumpsys appops</code>, <code>dumpsys activity recents</code>, <code>ps -A</code> — no daemon, no network</td></tr>
 <tr><td>Storage</td><td>Four SQLite tables deduplicated by an event fingerprint; one-tap calibration re-reads everything and fixes wrong foreground / background flags</td></tr>
-<tr><td>Privacy</td><td>No <code>INTERNET</code> permission at all; everything stays in a local database</td></tr>
-<tr><td>Source</td><td>68 Java files / 11,803 lines, fully Chinese-identified classes / methods / layouts / DB columns, no Kotlin or Compose</td></tr>
+<tr><td>Privacy</td><td><code>INTERNET</code> is used once per update check to read GitHub Releases and to download the APK; nothing else leaves the device, all records stay in a local database</td></tr>
+<tr><td>Source</td><td>73 Java files / 12,679 lines, fully Chinese-identified classes / methods / layouts / DB columns, no Kotlin or Compose</td></tr>
 </table>
 
-Build: AGP 8.10.0 · Gradle 8.14.3 · JDK 17 · minSdk 26 · targetSdk 35. Download the latest APK (6.7 MB, v1.3) from [Releases](https://github.com/H-9W/PermissionLens/releases/latest).
+Build: AGP 8.10.0 · Gradle 8.14.3 · JDK 17 · minSdk 26 · targetSdk 35. Download the latest APK (6.6 MB, v1.3.1) from [Releases](https://github.com/H-9W/PermissionLens/releases/latest).
 
 </details>
 

@@ -102,6 +102,33 @@ public class 偏好 {
         取().edit().putLong("上次解析时间", 毫秒).apply();
     }
 
+    // ── 在线更新：节流、以及「以后再说」过的版本 ──
+
+    public static long 上次查更新() {
+        return 取().getLong("上次查更新", 0L);
+    }
+
+    public static void 设上次查更新(long 毫秒) {
+        取().edit().putLong("上次查更新", 毫秒).apply();
+    }
+
+    public static String 跳过的版本() {
+        return 取().getString("跳过的版本", "");
+    }
+
+    public static void 设跳过版本(String 版本) {
+        取().edit().putString("跳过的版本", 版本).apply();
+    }
+
+    /** 授权回来之后接着装：记下已经下好的那个包。 */
+    public static String 待安装包() {
+        return 取().getString("待安装包", "");
+    }
+
+    public static void 设待安装包(String 路径) {
+        取().edit().putString("待安装包", 路径 == null ? "" : 路径).apply();
+    }
+
     // ── 导出：记住上一次那份报告，导出页才能“查看上次导出的报告” ──
 
     public static long 上次导出时刻() {

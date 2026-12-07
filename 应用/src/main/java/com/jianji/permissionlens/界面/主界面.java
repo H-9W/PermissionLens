@@ -130,7 +130,39 @@ public class 主界面 extends AppCompatActivity {
         }
         申请通知权限();
         恢复监控();
+        启动自动检查更新(意图);
         打开直达详情(意图);
+    }
+
+    /**
+     * 启动时自己去看一眼有没有新版（12 小时最多一次，失败不打扰）。
+     * 排障入口：--es update 1 立刻检查一次；--es updateBase <地址> 换成别的接口地址。
+     */
+    private void 启动自动检查更新(Intent 意图) {
+        boolean 强制 = false;
+        if (意图 != null) {
+            String 覆盖 = 意图.getStringExtra("updateBase");
+            if (覆盖 != null && !覆盖.isEmpty()) {
+                更新提示.设地址覆盖(覆盖);
+            }
+            String 马上 = 意图.getStringExtra("update");
+            强制 = "1".equals(马上) || "true".equalsIgnoreCase(马上);
+        }
+        long 上次 = 偏好.上次查更新();
+        final boolean 强制检查 = 强制;
+        if (!强制 && 上次 > 0 && System.currentTimeMillis() - 上次 < 12L * 3600L * 1000L) {
+            return;
+        }
+        View 根 = findViewById(R.id.main_root);
+        if (根 == null) {
+            return;
+        }
+        // 等首屏和列表都落下来再联网，冷启动不该被一次请求拖慢
+        根.postDelayed(() -> {
+            if (!isFinishing() && !isDestroyed()) {
+                更新提示.检查(this, !强制检查, null);
+            }
+        }, 2500);
     }
 
     /**

@@ -4,7 +4,41 @@
 
 ---
 
-## v1.3 · 当前版本
+## v1.3.1 · 当前版本
+
+`versionCode 16` · 更新这件事搬进应用：设置页点一下「检查更新」，读 GitHub 上的最新发布、和本机版本比数字，有新版就直接在应用里下载、交给系统安装器，不跳浏览器也不用去仓库翻包。同时修掉 1.3 留下的三处口径与排版问题。
+
+### 在线更新（新）
+
+- 新增 `更新/更新检查器.java`：`HttpURLConnection` GET `https://api.github.com/repos/H-9W/PermissionLens/releases/latest`，连接 6s / 读取 10s 超时，带固定 `User-Agent`（GitHub 会拒掉无 UA 的请求）；用系统内置 `org.json` 解析 `tag_name`、`assets[].browser_download_url`、`body`、`published_at`。
+- 版本比较 `比较版本(当前, 最新)`：按 `.` 分段取数字，缺段补 0 —— `1.3 < 1.3.1 < 1.4`，`v1.3.1-beta` 这类后缀在第一个非数字字符处截断。
+- 新增 `更新/更新信息.java`：版本名、下载地址、体积、发布时间与一句摘要（`1.3.2 · 2026-12-07 · 6.6 MB`）。
+- 新增 `更新/更新下载器.java`：下到 `cacheDir/更新/权限鉴视-<版本>.apk`，先写 `.part` 再改名，避免中断留下半个包被当成完整包；手动跟 5 次重定向（GitHub 资源地址会 302 到 `objects.githubusercontent.com`）；每 200ms 回调一次进度，长度未知时显示已下载量；写完校验总长度。
+- 新增 `更新/更新安装器.java`：`FileProvider` 把私有缓存里的包换成 `content://`，`ACTION_VIEW` + `application/vnd.android.package-archive` + `FLAG_GRANT_READ_URI_PERMISSION` 交给系统安装器；`canRequestPackageInstalls()` 为假时跳 `ACTION_MANAGE_UNKNOWN_APP_SOURCES`，跳不过去退回全局未知来源页。
+- 新增 `界面/更新提示.java`：查一次 → 问一句 → 下载（进度对话框、百分比、体积、可取消）→ 安装，四步都在应用内。自动模式失败静默、点过「以后再说」的版本不再打扰；手动模式一定给结果（含「没连上 GitHub」的人话提示）。
+- 设置页新增整行 `set_update_card`（标题「检查更新」、副标题「当前 1.3.1 · 点一下取最新发布」、右侧状态「去检查 / 正在检查… / 有新版本」）；主界面冷启动 2.5 秒后自动检查，12 小时最多一次（`偏好.上次查更新()` 节流）。
+- 「安装未知应用」只引导一次：授权后 `设置页.onResume` 里 `核对安装结果()` 判断本地版本是否已经越过目标版本，越过就清缓存，没装成且授权已到位就自动续装（`安装已发起` 防重复弹）。
+- 排障入口：`--es update 1` 立即检查一次，`--es updateBase <地址>` 换接口地址。
+
+### 权限与隐私口径（变化）
+
+- `AndroidManifest.xml` 新增 `INTERNET` 与 `REQUEST_INSTALL_PACKAGES`；`<provider androidx.core.content.FileProvider>` + `res/xml/file_share_paths.xml` 只共享 `cache/更新/`。
+- 新增 `res/xml/network_security_config.xml`：`base-config` 禁明文，只对 `127.0.0.1` / `localhost` 放开 —— 正式地址仍强制 HTTPS，回环地址留给本地模拟接口排障。
+- README、关于页、使用说明里「不申请网络权限 / 没有联网能力」统一改成「只在检查更新与下载 APK 时联网」。
+
+### 修复
+
+- **应用列表与详情页数字不一致**：列表读 `应用表` 的扫描快照、详情读 `权限表`，同一应用会显示「67 / 143」与「61 / 143」。新增 `权限数据器.计数表()`（`SELECT 包名,SUM(已授予),COUNT(*) FROM 权限表 GROUP BY 包名`），`应用页.刷新()` 用它覆盖 `已授予数 / 权限总数`，两边同口径。
+- **风险分的后台占比虚高**：原来 `后台 = 总数 - SUM(前台)`，`前后台已判定=0` 的早期记录被算成后台。改为 `SUM(CASE WHEN 前后台已判定=1 AND 前台=0 …)` 作后台、`SUM(CASE WHEN 前后台已判定=1 …)` 作分母；`风险评分器.评分()` 增加 `近七日可判定` 参数，理由里仍写真实总数。
+- **长应用名被挤成省略号**：`item_app.xml` 去掉名称行里的风险文字，右侧改成一列（风险分在上、`第三方 / 系统` 徽标在下），名称独占整宽。
+
+### 版本
+
+- `versionCode 15 → 16`，`versionName "1.3" → "1.3.1"`。
+
+---
+
+## v1.3
 
 `versionCode 15` · 从「看得见」走到「看得懂轻重」：每个应用一个 0–100 的风险分，规则写死在代码里、理由逐条摆在界面上；应用页按分数排序、新增「高风险」筛选，详情页把分数的来由摊开。
 

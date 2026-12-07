@@ -34,6 +34,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -146,6 +147,15 @@ public class 应用页 extends Fragment implements 轻事件总线.监听器, �
                 }
                 敏感 = 权限数据器.敏感包名集合();
                 有记录 = 应用数据器.有使用记录包名集合();
+                // 列表上的「已授予 x / y」改用权限表的实时口径，和详情页对齐
+                Map<String, int[]> 计数 = 权限数据器.计数表();
+                for (应用信息 应用 : 应用列表) {
+                    int[] 项 = 计数.get(应用.包名);
+                    if (项 != null && 项[1] > 0) {
+                        应用.已授予数 = 项[0];
+                        应用.权限总数 = 项[1];
+                    }
+                }
                 风险数据器.算出并挂上(应用列表);
             } catch (Throwable 异常) {
                 应用列表 = new ArrayList<>();

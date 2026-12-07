@@ -52,6 +52,8 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
     private MaterialSwitch 开机开关;
     private TextView 通道文本;
     private TextView 数据文本;
+    private TextView 更新状态文本;
+    private TextView 更新说明文本;
     private 滑动分段条 优先组;
     private 滑动分段条 间隔组;
     private 滑动分段条 保留组;
@@ -101,6 +103,7 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
         绑定按钮(视图);
         绑定开关();
         初始化仓库(视图);
+        初始化更新(视图);
         初始化关于(视图);
         初始化版本历史(视图);
         轻事件总线.订阅(this);
@@ -519,6 +522,64 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
         保留组.设选中(当前索引, false);
     }
 
+    private void 初始化更新(View 视图) {
+        更新说明文本 = 视图.findViewById(R.id.set_update_hint);
+        更新状态文本 = 视图.findViewById(R.id.set_update_state);
+        if (更新说明文本 != null) {
+            更新说明文本.setText("当前 " + 更新提示.当前版本名(requireContext())
+                    + " · 点一下取最新发布，有新版在这里下好再装");
+        }
+        View 卡片 = 视图.findViewById(R.id.set_update_card);
+        if (卡片 != null) {
+            卡片.setOnClickListener(对象 -> 执行检查更新());
+        }
+    }
+
+    private void 执行检查更新() {
+        if (!isAdded()) {
+            return;
+        }
+        if (更新提示.正在下载()) {
+            界面工具.提示(requireContext(), "新版本正在下载，稍等一下");
+            return;
+        }
+        if (更新提示.正在检查()) {
+            界面工具.提示(requireContext(), "正在检查，稍等一下");
+            return;
+        }
+        写更新状态("正在检查…", false);
+        更新提示.检查(requireActivity(), false, this::写更新状态);
+    }
+
+    /** 设置页只负责把状态写回那行副标题，别的都交给 更新提示。 */
+    private void 写更新状态(String 文案, boolean 有新版) {
+        if (!isAdded() || 更新说明文本 == null) {
+            return;
+        }
+        更新说明文本.setText(文案);
+        if (更新状态文本 != null) {
+            更新状态文本.setText(有新版 ? "有新版本" : "去检查");
+            更新状态文本.setTextColor(androidx.core.content.ContextCompat.getColor(
+                    requireContext(), 有新版 ? R.color.强调色 : R.color.文本弱));
+        }
+    }
+
+    /** 从「安装未知应用」页回来时，把已经下好的包接着装上。 */
+    private void 续装已下载的包() {
+        if (!isAdded()) {
+            return;
+        }
+        更新提示.核对安装结果(requireContext());
+        if (偏好.待安装包().isEmpty()) {
+            return;
+        }
+        if (更新提示.已发起安装() || !com.jianji.permissionlens.更新.更新安装器.可安装(requireContext())) {
+            return;
+        }
+        写更新状态("新版本已下载，正在打开安装器…", true);
+        更新提示.继续安装(requireActivity());
+    }
+
     private void 初始化关于(View 视图) {
         TextView 关于 = 视图.findViewById(R.id.set_about);
         if (关于 != null) {
@@ -847,6 +908,8 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
         }
         同步开关();
         刷新数据摘要();
+        // 从「安装未知应用」的系统页回来：授权一到位就把下好的包接着装
+        主线程.postDelayed(this::续装已下载的包, 400);
         if (System.currentTimeMillis() - 上次通道刷新 > 5000) {
             刷新通道状态();
         }

@@ -114,6 +114,10 @@ public class 主界面 extends AppCompatActivity {
             }
             // 中文经 adb shell 传递容易被转码弄坏，再留一个纯数字入口（1 应用 / 2 实时 / 3 权限 / 4 设置）
             int 序号 = 意图.getIntExtra("页序号", -1);
+            if (序号 < 页_应用 || 序号 > 页_设置) {
+                // 键名本身也可能被转坏（实测 Android 17 上中文键就丢了），所以再认一个纯 ASCII 键
+                序号 = 意图.getIntExtra("page", -1);
+            }
             if (序号 >= 页_应用 && 序号 <= 页_设置) {
                 初始页面 = 序号;
             }
@@ -288,6 +292,9 @@ public class 主界面 extends AppCompatActivity {
             编号 = 页_应用;
         }
         int 序号 = 意图.getIntExtra("页序号", -1);
+        if (序号 < 页_应用 || 序号 > 页_设置) {
+            序号 = 意图.getIntExtra("page", -1);
+        }
         if (序号 >= 页_应用 && 序号 <= 页_设置) {
             编号 = 序号;
         }

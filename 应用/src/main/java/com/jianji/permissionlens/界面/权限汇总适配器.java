@@ -95,7 +95,7 @@ public class 权限汇总适配器 extends RecyclerView.Adapter<权限汇总适�
     @Override
     public void onBindViewHolder(@NonNull 条目 持有, int 位置) {
         权限汇总 项 = 数据.get(位置);
-        持有.名称.setText(项.中文名);
+        持有.名称.setText(项.系统噪音 ? 项.中文名 + " · 系统噪音" : 项.中文名);
         持有.次数.setText(项.总次数 + " 次");
 
         StringBuilder 元信息 = new StringBuilder();

@@ -14,6 +14,8 @@ public class 权限汇总 {
     public int 后台次数;
     public long 最近时间;
     public String 头部应用 = "";
+    /** 整项都由系统自己的运转操作构成（保活、通知、播放音频、查用量等），排序时往后放。 */
+    public boolean 系统噪音;
 
     public String 次数文案() {
         if (总次数 <= 0) {

@@ -31,7 +31,7 @@
 
 <table>
 <tr>
-<td align="center"><sub>源码</sub><br><b>65</b> 个 Java 文件<br><sub>11,351 行</sub></td>
+<td align="center"><sub>源码</sub><br><b>65</b> 个 Java 文件<br><sub>11,425 行</sub></td>
 <td align="center"><sub>资源</sub><br><b>78</b> 个 XML<br><sub>3,842 行</sub></td>
 <td align="center"><sub>权限词典</sub><br><b>82</b> 条权限<br><sub>10 个分组</sub></td>
 <td align="center"><sub>AppOps</sub><br><b>61</b> 个操作<br><sub>中文释义</sub></td>
@@ -44,6 +44,7 @@
 <a href="#界面预览">界面预览</a> ·
 <a href="#解决什么问题">为什么需要</a> ·
 <a href="#核心能力">核心能力</a> ·
+<a href="#1-2-3-做了什么">1.2.3 做了什么</a> ·
 <a href="#1-2-2-做了什么">1.2.2 做了什么</a> ·
 <a href="#1-2-1-做了什么">1.2.1 做了什么</a> ·
 <a href="#1-2-做了什么">1.2 做了什么</a> ·
@@ -65,18 +66,18 @@
 
 ## 界面预览
 
-以下全部是真机截图，取自当前版本 **v1.2.2**（OPPO · ColorOS · Android 13 · Root 通道 · 380 个应用 · 1220×2712）。
+以下全部是真机截图，取自当前版本 **v1.2.3**（Redmi 24069RA21C · Android 16 · Root 通道 · 456 个应用 · 1220×2712）；导出页与报告页这一版没有改动，沿用 1.2.2 的图。
 
 <table>
 <tr>
-<td align="center" width="33%"><img src="docs/screenshots/01-apps.png" width="300"><br><b>应用</b><br><sub>380 个应用 · 统计内联 · 五档分段筛选</sub></td>
-<td align="center" width="33%"><img src="docs/screenshots/02-live.png" width="300"><br><b>实时</b><br><sub>双路核对 100% 一致 · 前台 8 / 后台 123</sub></td>
-<td align="center" width="33%"><img src="docs/screenshots/03-permissions.png" width="300"><br><b>权限</b><br><sub>41 项汇总 · 50,729 次调用 · 16 项敏感</sub></td>
+<td align="center" width="33%"><img src="docs/screenshots/01-apps.png" width="300"><br><b>应用</b><br><sub>456 个应用 · 94 个第三方 · 41 个有记录</sub></td>
+<td align="center" width="33%"><img src="docs/screenshots/02-live.png" width="300"><br><b>实时</b><br><sub>监控中 · 每 1 秒 · 双路核对 9 条 89%</sub></td>
+<td align="center" width="33%"><img src="docs/screenshots/03-permissions.png" width="300"><br><b>权限</b><br><sub>49 项 · 9,646 次调用 · 22 项敏感 · 噪音降权</sub></td>
 </tr>
 <tr>
 <td align="center"><img src="docs/screenshots/05-export.png" width="300"><br><b>导出页</b><br><sub>1000 条 · 31 个应用 · 476 次拒绝</sub></td>
 <td align="center"><img src="docs/screenshots/06-report.png" width="300"><br><b>报告内容</b><br><sub>固定列宽表格 · 可左右滑动看全部列</sub></td>
-<td align="center"><img src="docs/screenshots/04-settings.png" width="300"><br><b>设置 · 授权通道</b><br><sub>Root 常驻会话 · 用量访问 · 通知 四项检测</sub></td>
+<td align="center"><img src="docs/screenshots/04-settings.png" width="300"><br><b>设置 · 授权通道</b><br><sub>Root 已授权 · 常驻会话复用 · 监控开启</sub></td>
 </tr>
 </table>
 
@@ -201,6 +202,53 @@
 <td><b>仓库存档入口</b></td>
 <td>设置页 → GitHub 仓库</td>
 <td>卡片直接跳 <code>github.com/H-9W/PermissionLens</code>，源码、问题、历史版本都在那儿</td>
+</tr>
+</table>
+
+## 1.2.3 做了什么
+
+1.2.3 是一次「把 1.2.2 的降噪欠账结清」的小版本：实时页那条自采集过滤其实一直没生效，权限页也还没有「噪音」这个概念。这一版把两者都补上，顺带把换来的一台 Android 16 机器（1220×2712、456 个应用）当作第二个验收口。
+
+<table>
+<tr>
+<th align="left">版本</th>
+<th align="left">改了什么</th>
+<th align="left">能感觉到的地方</th>
+</tr>
+<tr>
+<td><b>1.2.3</b></td>
+<td>实时页噪音过滤修正：原判定是 <code>"查看应用使用情况".equals(事件.操作名)</code>，而卡片第二行显示的是权限中文、<code>操作名</code> 实际是 <code>GET_USAGE_STATS</code>，这个比较永远不成立。改成 <code>事件.权限名.contains("USAGE_STATS")</code>，并保留 <code>权限词典.是否噪音操作(事件.操作名)</code> 作为第二重判断</td>
+<td>实时页不再被「Android 系统 · 查看应用使用情况」这类自己查自己的记录刷屏，1.2.2 里写了但没生效的过滤这次真的生效了</td>
+</tr>
+<tr>
+<td><b>1.2.3</b></td>
+<td>权限词典补 <code>噪音权限表</code>（<code>操作()</code> 注册时若标了噪音且有权限名就登记）与 <code>是否噪音权限()</code>：先查噪音权限表，再遍历 <code>操作权限表</code> 确认该权限下所有操作都是噪音；<code>GET_USAGE_STATS</code> 的噪音位由 <code>false</code> 改 <code>true</code>；另补 <code>START_FOREGROUND</code> 这个 Android 12+ 的别名（原来只登记了旧名 <code>START_FOREGROUND_SERVICE</code>）</td>
+<td>「后台保活、发通知、查用量、放Toast」这类系统自己运转的权限终于能被识别出来，而不是一律淹没在敏感级别里</td>
+</tr>
+<tr>
+<td><b>1.2.3</b></td>
+<td>权限汇总新增 <code>系统噪音</code> 字段，<code>事件数据器.汇总()</code> 遍历时赋值，排序链在「敏感级别」之后、「次数」之前插入一级降权；权限页三种排序（按次数 / 最近使用 / 名称）都接 <code>噪音在后()</code> 作次级键</td>
+<td>权限页第一屏回到真正的敏感项，Toast Window（1034 次）、Run Any In Background（740 次）这类数字很大但无关紧要的条目不再霸榜</td>
+</tr>
+<tr>
+<td><b>1.2.3</b></td>
+<td>权限列表标题加后缀：<code>项.系统噪音 ? 中文名 + " · 系统噪音"</code>，排序可以往后放，但用户往下翻时得知道为什么它在这儿</td>
+<td>被降权的条目名字后面直接标「· 系统噪音」，不用猜</td>
+</tr>
+<tr>
+<td><b>1.2.3</b></td>
+<td>统计剔除自采集的范围扩大：<code>汇总()</code> 的「主要来源」跳过本应用，<code>权限应用用量()</code> 整包跳过本应用（原来只跳 USAGE_STATS 那一种）</td>
+<td>权限页「主要来源」不再出现「权限鉴视 ×1848」，第一项 1900 多次的小米私有权限项下面写的是电量检测系统、Android 系统这些真实来源</td>
+</tr>
+<tr>
+<td><b>1.2.3</b></td>
+<td>页面入口加纯 ASCII 键：<code>onCreate</code> 与 <code>onNewIntent</code> 在中文 <code>页序号</code> 缺失时回退读 <code>getIntExtra("page", -1)</code>，值 1 应用 / 2 实时 / 3 权限 / 4 设置</td>
+<td>新机器上 <code>adb shell am start --ei 页序号 3</code> 的键会被转坏、冷启动永远停在应用页；换成 <code>--ei page 3</code> 就稳定了，自动化截图与排障都靠它</td>
+</tr>
+<tr>
+<td><b>1.2.3</b></td>
+<td>版本推进：<code>versionCode 14</code> / <code>versionName "1.2.3"</code></td>
+<td>设置页、关于页都显示 1.2.3</td>
 </tr>
 </table>
 
@@ -591,7 +639,7 @@ flowchart TD
 <th align="left">说明</th>
 </tr>
 <tr><td>ColorOS（OPPO / 一加 / realme）</td><td align="center">✅ 实测</td><td>Root 通道，380 应用；1.2.2 的界面截图与双路校准数据取自这台（PELM00 / Android 13）</td></tr>
-<tr><td>HyperOS + Android 16 + KernelSU（小米 / Redmi）</td><td align="center">✅ 实测</td><td>Root 通道，456 应用 / 362 系统应用；1.1 的帧率数据在这台机器上跑</td></tr>
+<tr><td>HyperOS + Android 16 + KernelSU（小米 / Redmi）</td><td align="center">✅ 实测</td><td>Root 通道，456 应用 / 94 个第三方 / 41 个有记录；1.2.3 的界面截图与降噪验证取自这台（24069RA21C / Android 16 / 1220×2712）。这台系统的 <code>adb shell input tap|swipe</code> 会被 <code>INJECT_EVENTS</code> 权限挡掉，自动化切页只能用 <code>--ei page N</code></td></tr>
 <tr><td>OriginOS（vivo / iQOO）</td><td align="center">⚠️ 未验证</td><td>适配入口已内置，跳转路径可能随版本变化</td></tr>
 <tr><td>原生 Android 12–16</td><td align="center">⚠️ 未验证</td><td>无厂商改动，理论上最省事，欢迎回报结果</td></tr>
 </table>
@@ -675,16 +723,16 @@ flowchart TD
 
 ## 快速开始
 
-**① 装上应用** —— 到 [Releases](https://github.com/H-9W/PermissionLens/releases/latest) 下载 `PermissionLens-1.2.2.apk`（debug 签名，Android 8.0+）：
+**① 装上应用** —— 到 [Releases](https://github.com/H-9W/PermissionLens/releases/latest) 下载 `PermissionLens-1.2.3.apk`（debug 签名，Android 8.0+）：
 
 ```bash
-adb install -r PermissionLens-1.2.2.apk
+adb install -r PermissionLens-1.2.3.apk
 ```
 
 被系统拦截时（HyperOS 提示「安装被用户取消」）用 Root 安装：
 
 ```bash
-adb push PermissionLens-1.2.2.apk /data/local/tmp/q.apk
+adb push PermissionLens-1.2.3.apk /data/local/tmp/q.apk
 adb shell su -c "pm install -r /data/local/tmp/q.apk"
 ```
 
@@ -784,8 +832,8 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 <th align="left">数值</th>
 <th align="left">说明</th>
 </tr>
-<tr><td>APK</td><td>6,908,531 字节（6.6 MB）</td><td>debug 构建，含全部词典与图标缓存逻辑</td></tr>
-<tr><td>Java 代码</td><td>65 个文件 / 11,351 行</td><td>类名、方法名、字段名全中文</td></tr>
+<tr><td>APK</td><td>5,939,408 字节（5.7 MB）</td><td>debug 构建，含全部词典与图标缓存逻辑</td></tr>
+<tr><td>Java 代码</td><td>65 个文件 / 11,425 行</td><td>类名、方法名、字段名全中文</td></tr>
 <tr><td>资源</td><td>78 个 XML / 3,842 行</td><td>布局、主题、drawable、菜单</td></tr>
 <tr><td>列表刷新</td><td>只刷变化行</td><td>应用详情整页单列表，屏外行不参与绑定</td></tr>
 <tr><td>全量校准</td><td>6 秒 / 456 应用</td><td>HyperOS 16 + Root 实测</td></tr>
@@ -843,7 +891,7 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 │   ├── badges/            11 枚自托管 SVG 徽章
 │   ├── icons/             10 枚功能图标（24 网格描边风格）
 │   ├── diagrams/          分层架构、权限词典分布、数据模型
-│   └── screenshots/       6 张 v1.2.2 真机截图
+│   └── screenshots/       6 张 v1.2.3 真机截图（导出与报告两张沿用 1.2.2）
 ├── gradle/wrapper/        Gradle 8.14.3
 ├── CHANGELOG.md           逐版变更
 ├── 设计说明.md             架构、数据来源、界面规范、降级策略
@@ -868,7 +916,14 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 <th align="center">下载</th>
 </tr>
 <tr>
-<td><b>v1.2.2</b><br><sub>versionCode 13 · 当前</sub></td>
+<td><b>v1.2.3</b><br><sub>versionCode 14 · 当前</sub></td>
+<td><code>PermissionLens-1.2.3.apk</code></td>
+<td align="right">5,939,408</td>
+<td><code>364B9C832F118871</code></td>
+<td align="center"><a href="https://github.com/H-9W/PermissionLens/releases/download/v1.2.3/PermissionLens-1.2.3.apk">下载</a></td>
+</tr>
+<tr>
+<td><b>v1.2.2</b><br><sub>versionCode 13</sub></td>
 <td><code>PermissionLens-1.2.2.apk</code></td>
 <td align="right">6,908,531</td>
 <td><code>9FEBC7B75B9F70CF</code></td>
@@ -947,7 +1002,11 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 <th align="left">变更</th>
 </tr>
 <tr>
-<td><b>v1.2.2</b><br><sub>当前版本</sub><br><sub>versionCode 13</sub></td>
+<td><b>v1.2.3</b><br><sub>当前版本</sub><br><sub>versionCode 14</sub></td>
+<td>修掉 1.2.2 那条形同虚设的实时页过滤（原来拿中文名比操作名，条件恒假，现按 <code>USAGE_STATS</code> 权限名判）；权限词典新增噪音权限表与 <code>是否噪音权限()</code>，<code>GET_USAGE_STATS</code> 归入噪音、补 <code>START_FOREGROUND</code> 别名；权限页新增「系统噪音」降权排序与「· 系统噪音」标记（只排序不改计数）；统计里彻底跳过本应用，「主要来源」不再出现自己；页面入口补纯 ASCII 的 <code>--ei page N</code> 键；在 Android 16 / HyperOS 3 的 Redmi 机器上验收；versionCode 13 → 14。</td>
+</tr>
+<tr>
+<td><b>v1.2.2</b><br><sub>versionCode 13</sub></td>
 <td>四个页签整体重排（页头副标题与标题同行、统计数字与标签同一行三段等分、间距与分段条统一到尺寸令牌）；监控升为双路，第二路读 <code>dumpsys activity recents</code> 前台时间线，与 <code>appops</code> 逐条交叉校准并写入「一致 / 已校准 / 存疑」；导出拆成设置入口 → 导出页 → 报告内容页三级，报告表格固定列宽不再把时间拆成三行；实时页重做总览与双路核对行；Root 改常驻 su 会话，授权一次不再每秒弹窗；统计剔除本应用自采集噪音。</td>
 </tr>
 <tr>
@@ -1036,16 +1095,16 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 
 <table>
 <tr><th align="left">What</th><th align="left">How</th></tr>
-<tr><td>Version</td><td>v1.2.2 — all four tabs re-laid-out (subtitle inline with the title, stat numbers and labels on one row, spacing unified into tokens); monitoring is now dual-channel: a second pass reads the foreground timeline from <code>dumpsys activity recents</code> and cross-checks every event against <code>appops</code>, tagging each row consistent / corrected / doubtful; export split into three levels (settings entry → export page → report viewer); the Root channel now keeps one long-lived <code>su</code> shell so the manager asks for permission once instead of every second</td></tr>
+<tr><td>Version</td><td>v1.2.3 — fixes the self-collection filter on the Live tab (it compared a Chinese label against an operation name, so the condition was never true; it now matches the <code>USAGE_STATS</code> permission name); adds a noise-permission table and <code>是否噪音权限()</code>, reclassifies <code>GET_USAGE_STATS</code>, and registers the Android 12+ alias <code>START_FOREGROUND</code>; the Permissions tab now demotes system-noise permissions (sort-only, counts untouched) and appends a “· 系统噪音” suffix; the app's own package is excluded from sources and per-permission details; a pure-ASCII <code>--ei page N</code> entry point was added for adb; verified on a Redmi device running Android 16 / HyperOS 3</td></tr>
 <tr><td>UI</td><td>Material 3, edge-to-edge, custom green seed color, four tabs: Apps · Live · Permissions · Settings</td></tr>
 <tr><td>Privilege</td><td>Root (<code>uid=0</code>) or Shizuku (<code>uid=2000</code>); without either, a limited read-only mode</td></tr>
 <tr><td>Data</td><td>Parses <code>pm list packages</code>, <code>dumpsys package</code>, <code>appops get</code>, <code>dumpsys appops</code>, <code>dumpsys activity recents</code>, <code>ps -A</code> — no daemon, no network</td></tr>
 <tr><td>Storage</td><td>Four SQLite tables deduplicated by an event fingerprint; one-tap calibration re-reads everything and fixes wrong foreground / background flags</td></tr>
 <tr><td>Privacy</td><td>No <code>INTERNET</code> permission at all; everything stays in a local database</td></tr>
-<tr><td>Source</td><td>65 Java files / 11,351 lines, fully Chinese-identified classes / methods / layouts / DB columns, no Kotlin or Compose</td></tr>
+<tr><td>Source</td><td>65 Java files / 11,425 lines, fully Chinese-identified classes / methods / layouts / DB columns, no Kotlin or Compose</td></tr>
 </table>
 
-Build: AGP 8.10.0 · Gradle 8.14.3 · JDK 17 · minSdk 26 · targetSdk 35. Download the latest APK (6.6 MB, v1.2.2) from [Releases](https://github.com/H-9W/PermissionLens/releases/latest).
+Build: AGP 8.10.0 · Gradle 8.14.3 · JDK 17 · minSdk 26 · targetSdk 35. Download the latest APK (5.7 MB, v1.2.3) from [Releases](https://github.com/H-9W/PermissionLens/releases/latest).
 
 </details>
 

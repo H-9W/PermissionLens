@@ -306,31 +306,41 @@ public class 事件数据器 {
         }
 
         Map<String, String> 名称表 = 应用名称表();
+        String 自身 = 本应用包名;
         for (Map.Entry<String, 权限汇总> 项 : 汇总表.entrySet()) {
+            项.getValue().系统噪音 = 权限词典.是否噪音权限(项.getKey());
             List<应用次数> 候选 = 应用统计.get(项.getKey());
-            if (候选 == null || 候选.isEmpty()) {
-                项.getValue().头部应用 = "—";
-                continue;
+            if (候选 != null && !候选.isEmpty()) {
+                候选.sort((甲, 乙) -> Integer.compare(乙.次数, 甲.次数));
             }
-            候选.sort((甲, 乙) -> Integer.compare(乙.次数, 甲.次数));
             List<String> 名称列表 = new ArrayList<>();
-            for (应用次数 统计 : 候选) {
-                if (名称列表.size() >= 3) {
-                    break;
+            if (候选 != null) {
+                for (应用次数 统计 : 候选) {
+                    if (名称列表.size() >= 3) {
+                        break;
+                    }
+                    // 自己是观察者，出现在“主要来源”里只会显得监控在刷自己的数据
+                    if (自身 != null && 自身.equals(统计.包名)) {
+                        continue;
+                    }
+                    String 名称 = 名称表.get(统计.包名);
+                    if (名称 == null || 名称.isEmpty()) {
+                        名称 = 统计.包名;
+                    }
+                    名称列表.add(名称 + " ×" + 统计.次数);
                 }
-                String 名称 = 名称表.get(统计.包名);
-                if (名称 == null || 名称.isEmpty()) {
-                    名称 = 统计.包名;
-                }
-                名称列表.add(名称 + " ×" + 统计.次数);
             }
-            项.getValue().头部应用 = 连接(名称列表, "、");
+            项.getValue().头部应用 = 名称列表.isEmpty() ? "—" : 连接(名称列表, "、");
         }
 
         List<权限汇总> 结果 = new ArrayList<>(汇总表.values());
         结果.sort((甲, 乙) -> {
             if (甲.敏感级别 != 乙.敏感级别) {
                 return 乙.敏感级别 - 甲.敏感级别;
+            }
+            // 系统自己的运转噪音（保活、通知、查用量、放音频）次数再大也往后放，别长期霸榜
+            if (甲.系统噪音 != 乙.系统噪音) {
+                return 甲.系统噪音 ? 1 : -1;
             }
             return 乙.总次数 - 甲.总次数;
         });
@@ -351,7 +361,8 @@ public class 事件数据器 {
         try {
             while (游标.moveToNext()) {
                 String 包名 = 文本(游标, 0);
-                if (是本应用自采集(包名, 权限名)) {
+                // 监控自己不算“谁在用它”，否则明细里全是自己的采集动作
+                if (本应用包名.equals(包名) || 是本应用自采集(包名, 权限名)) {
                     continue;
                 }
                 权限应用用量 项 = new 权限应用用量();
@@ -372,11 +383,13 @@ public class 事件数据器 {
     }
 
     /** 本应用每轮采集都会查一次用量，这类记录是监控自身留下的噪音，不该算进权限统计。 */
+    private static final String 本应用包名 = "com.jianji.permissionlens";
+
     private static boolean 是本应用自采集(String 包名, String 权限名) {
         if (包名 == null || 权限名 == null) {
             return false;
         }
-        return "com.jianji.permissionlens".equals(包名) && 权限名.contains("USAGE_STATS");
+        return 本应用包名.equals(包名) && 权限名.contains("USAGE_STATS");
     }
 
     private static class 应用次数 {

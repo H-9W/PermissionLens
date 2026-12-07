@@ -85,17 +85,37 @@ public class 权限页 extends Fragment implements 轻事件总线.监听器, �
         List<权限汇总> 排序后 = new ArrayList<>(最近结果);
         排序后.sort((甲, 乙) -> {
             if (当前排序 == 1) {
-                return Long.compare(乙.最近时间, 甲.最近时间);
+                int 时间比 = Long.compare(乙.最近时间, 甲.最近时间);
+                if (时间比 != 0) {
+                    return 时间比;
+                }
+                return 噪音在后(甲, 乙);
             }
             if (当前排序 == 2) {
                 String 甲名 = 甲.中文名 == null ? "" : 甲.中文名;
                 String 乙名 = 乙.中文名 == null ? "" : 乙.中文名;
-                return 甲名.compareTo(乙名);
+                int 名称比 = 甲名.compareTo(乙名);
+                if (名称比 != 0) {
+                    return 名称比;
+                }
+                return 噪音在后(甲, 乙);
+            }
+            int 噪音比 = 噪音在后(甲, 乙);
+            if (噪音比 != 0) {
+                return 噪音比;
             }
             return Integer.compare(乙.总次数, 甲.总次数);
         });
         适配器.提交(排序后);
         空状态.setVisibility(排序后.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
+    /** 系统噪音项一律排在同档的非噪音项后面。 */
+    private int 噪音在后(权限汇总 甲, 权限汇总 乙) {
+        if (甲.系统噪音 == 乙.系统噪音) {
+            return 0;
+        }
+        return 甲.系统噪音 ? 1 : -1;
     }
 
     private void 刷新() {

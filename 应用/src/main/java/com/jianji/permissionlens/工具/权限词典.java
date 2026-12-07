@@ -20,6 +20,8 @@ public class 权限词典 {
     private static final Map<String, String> 操作权限表 = new HashMap<>();
     private static final Map<String, Integer> 操作敏感表 = new HashMap<>();
     private static final Set<String> 噪音操作表 = new HashSet<>();
+    /** 由「噪音操作」反推出来的权限名集合，用来判断某个权限本身是不是系统噪音。 */
+    private static final Set<String> 噪音权限表 = new HashSet<>();
     private static final Map<String, String> 权限操作表 = new HashMap<>();
     private static final Map<String, String> 英文词表 = new HashMap<>();
     /** 只有这些真缩写保留全大写，其他词一律首字母大写，避免出现 “RUN ANY IN Background”。 */
@@ -45,6 +47,9 @@ public class 权限词典 {
             操作权限表.put(名, 权限名);
             if (!权限操作表.containsKey(权限名)) {
                 权限操作表.put(权限名, 名);
+            }
+            if (噪音) {
+                噪音权限表.add(权限名);
             }
         }
     }
@@ -173,12 +178,14 @@ public class 权限词典 {
         操作("RUN_IN_BACKGROUND", "后台运行", null, 1, true);
         操作("RUN_ANY_IN_BACKGROUND", "任意后台运行", null, 1, true);
         操作("START_FOREGROUND_SERVICE", "启动前台服务", "android.permission.FOREGROUND_SERVICE", 1, true);
+        // Android 12 起同一个操作换了这个名字，两台机器上都能见到，别名一起登记
+        操作("START_FOREGROUND", "启动前台服务", "android.permission.FOREGROUND_SERVICE", 1, true);
         操作("WAKE_LOCK", "保持唤醒", "android.permission.WAKE_LOCK", 1, true);
         操作("VIBRATE", "使用振动", "android.permission.VIBRATE", 1, true);
         操作("READ_CLIPBOARD", "读取剪贴板", null, 3, false);
         操作("WRITE_CLIPBOARD", "写入剪贴板", null, 2, false);
         操作("GET_ACCOUNTS", "读取账户", "android.permission.GET_ACCOUNTS", 2, false);
-        操作("GET_USAGE_STATS", "查看应用使用情况", "android.permission.PACKAGE_USAGE_STATS", 2, false);
+        操作("GET_USAGE_STATS", "查看应用使用情况", "android.permission.PACKAGE_USAGE_STATS", 2, true);
         操作("USE_BIOMETRIC", "生物识别", "android.permission.USE_BIOMETRIC", 2, false);
         操作("USE_FINGERPRINT", "指纹识别", "android.permission.USE_FINGERPRINT", 2, false);
         操作("ACTIVITY_RECOGNITION", "识别身体活动", "android.permission.ACTIVITY_RECOGNITION", 2, false);
@@ -471,5 +478,32 @@ public class 权限词典 {
 
     public static boolean 是否噪音操作(String 操作名) {
         return 噪音操作表.contains(操作名);
+    }
+
+    /** 这个权限是不是「系统自己的运转噪音」——整项都由噪音操作构成时才返回 true。 */
+    public static boolean 是否噪音权限(String 权限名) {
+        if (权限名 == null || 权限名.isEmpty()) {
+            return false;
+        }
+        if (噪音权限表.contains(权限名)) {
+            return true;
+        }
+        // 没有对应系统权限的操作（TOAST_WINDOW、RUN_ANY_IN_BACKGROUND 之类），
+        // 解析时直接把操作名当权限名用，这里也要按操作名认一次
+        if (噪音操作表.contains(权限名)) {
+            return true;
+        }
+        // 同一权限下可能注册了多个操作，只有当它们全部是噪音时才算噪音权限
+        boolean 见过 = false;
+        for (Map.Entry<String, String> 项 : 操作权限表.entrySet()) {
+            if (!权限名.equals(项.getValue())) {
+                continue;
+            }
+            见过 = true;
+            if (!噪音操作表.contains(项.getKey())) {
+                return false;
+            }
+        }
+        return 见过;
     }
 }

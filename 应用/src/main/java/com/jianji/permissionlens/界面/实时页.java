@@ -250,9 +250,10 @@ public class 实时页 extends Fragment implements 轻事件总线.监听器, �
     private List<权限事件> 过滤(List<权限事件> 列表) {
         List<权限事件> 结果 = new ArrayList<>();
         for (权限事件 事件 : 列表) {
-            // “查看应用使用情况”是本应用每轮读 appops 留下的痕迹，不挡掉会把真实记录淹掉
+            // “查看应用使用情况”是本应用每轮读 appops 留下的痕迹，不挡掉会把真实记录淹掉。
+            // 注意这里必须按权限名判断：操作名是 GET_USAGE_STATS，中文名只在“权限中文”字段里。
             boolean 噪音 = 权限词典.是否噪音操作(事件.操作名)
-                    || "查看应用使用情况".equals(事件.操作名);
+                    || (事件.权限名 != null && 事件.权限名.contains("USAGE_STATS"));
             if (当前筛选 == 4) {
                 if (!噪音) {
                     continue;

@@ -33,6 +33,7 @@
             android:name="com.jianji.permissionlens.界面.主界面"
             android:exported="true"
             android:launchMode="singleTop"
+            android:screenOrientation="portrait"
             android:theme="@style/主题_权限鉴视">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -55,6 +56,7 @@
         <activity
             android:name="com.jianji.permissionlens.界面.关于页"
             android:exported="false"
+            android:screenOrientation="portrait"
             android:label="关于"
             android:theme="@style/主题_权限鉴视" />
 

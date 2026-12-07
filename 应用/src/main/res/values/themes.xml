@@ -25,6 +25,12 @@
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
         <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
+        <!-- 1.3.3：系统给导航栏自动垫高对比度底色时会在手势条后面刷一块白，
+             这块和底栏的浅玻璃叠在一起就是用户看到的“白块”，关掉它由我们自己决定颜色 -->
+        <item name="android:enforceNavigationBarContrast" tools:targetApi="q">false</item>
+        <item name="android:enforceStatusBarContrast" tools:targetApi="q">false</item>
+        <!-- 冷启动窗口直接是页面底色，不再先闪一帧白，再刷成浅灰 -->
+        <item name="android:windowSplashScreenBackground" tools:targetApi="s">@color/页面背景</item>
     </style>
 
     <!-- 页面大标题：ColorOS 那种又大又紧的字 -->

@@ -7,12 +7,15 @@ import android.graphics.Typeface;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
 
@@ -51,6 +54,9 @@ public class 主界面 extends AppCompatActivity {
             R.id.tab_perms_icon, R.id.tab_settings_icon};
     private final int[] 页签文字 = {R.id.tab_apps_text, R.id.tab_live_text,
             R.id.tab_perms_text, R.id.tab_settings_text};
+    private int 选中色值;
+    private int 普通色值;
+    private int 选中序号 = -1;
 
     /** 页面可实现该接口，在被切换显示出来时收到一次回调。 */
     public interface 可回到顶部 {
@@ -76,23 +82,35 @@ public class 主界面 extends AppCompatActivity {
             if (编号 != 当前编号) {
                 选中(编号);
                 显示页面(编号);
+            } else {
+                // 点的是当前页：回到顶部（1.3.2 起这层语义交给底栏，子 View 不再吃手势）
+                回到顶部(编号);
             }
         });
+        选中色值 = getColor(R.color.品牌色);
+        普通色值 = getColor(R.color.导航未选中);
 
-        // 导航栏浮在内容上：内容区只让出状态栏，再补一段底部留白，别让最后一行被导航压住
+        // 导航栏浮在内容上：内容区只让出状态栏，再补一段底部留白，别让最后一行被导航压住。
+        // 底栏是固定尺寸（56dp 项 + 上下各 7dp + 34dp 呼吸位），首帧前就能算出来，
+        // 留白并进 insets 回调一起设，不再在 post 里二次改 padding（那是冷启动第一下抖动的来源）
         页面容器 = findViewById(R.id.page_container);
-        界面工具.留出系统栏(页面容器, true, false, 0);
+        int 底 = 界面工具.转像素(this, 56 + 14 + 12 + 34);
+        界面工具.留出系统栏(页面容器, true, false, 底);
+        // 底栏不能用 padding 让手势条：padding 会把 wrap_content 的高度吃掉（实测只剩 43dp，
+        // 文字被裁掉一截）。这里改成加在 margin 上，底栏该多高就多高，只是整体往上抬。
         View 导航层 = findViewById(R.id.nav_layer);
-        界面工具.留出系统栏(导航层, false, true, 界面工具.转像素(this, 8));
-        页面容器.post(() -> {
-            int 底 = 底栏.getHeight() + 界面工具.转像素(this, 34);
-            if (页面容器.getPaddingBottom() < 底) {
-                页面容器.setPadding(页面容器.getPaddingLeft(),
-                        页面容器.getPaddingTop(),
-                        页面容器.getPaddingRight(),
-                        底);
+        final int 底距 = 界面工具.转像素(this, 12);
+        ViewCompat.setOnApplyWindowInsetsListener(导航层, (视图, 内建) -> {
+            ViewGroup.MarginLayoutParams 参数 =
+                    (ViewGroup.MarginLayoutParams) 视图.getLayoutParams();
+            int 手势条 = 内建.getInsets(WindowInsetsCompat.Type.systemBars()).bottom;
+            if (参数.bottomMargin != 底距 + 手势条) {
+                参数.bottomMargin = 底距 + 手势条;
+                视图.setLayoutParams(参数);
             }
+            return 内建;
         });
+        ViewCompat.requestApplyInsets(导航层);
 
         // 系统重建界面时会自动把上次的页面加回来，先接管它们，避免再建一份导致两页重叠
         接管已恢复页面();
@@ -130,8 +148,60 @@ public class 主界面 extends AppCompatActivity {
         }
         申请通知权限();
         恢复监控();
+        预热其余页面();
         启动自动检查更新(意图);
         打开直达详情(意图);
+    }
+
+    /**
+     * 首屏画完、列表落地之后再建另外三页，建好就藏起来。
+     *
+     * 以前每次切页都要 inflate 一个几百行的布局：那一帧 UI 线程被占住，
+     * 手感就是“点了半天才动”。预热放到 700ms 之后，用户第一次切页时只剩 show/hide。
+     */
+    private void 预热其余页面() {
+        View 根 = findViewById(R.id.main_root);
+        if (根 == null) {
+            return;
+        }
+        预热一个(根, 700);
+    }
+
+    /**
+     * 一次只建一页，建完隔 400ms 再建下一页。
+     * 三页塞进同一个事务（上一版就是这么干的）会在某一帧里连 inflate 三个页面，
+     * 用户正好在这半秒里点页签，就会撞上那一帧，看起来像「点了没动」。
+     */
+    private void 预热一个(View 根, long 延迟) {
+        根.postDelayed(() -> {
+            if (isFinishing() || isDestroyed()) {
+                return;
+            }
+            int 待建 = -1;
+            for (int 编号 = 页_应用; 编号 <= 页_设置; 编号++) {
+                if (!页面缓存.containsKey(编号)) {
+                    待建 = 编号;
+                    break;
+                }
+            }
+            if (待建 < 0) {
+                return;
+            }
+            Fragment 页 = 创建页面(待建);
+            页面缓存.put(待建, 页);
+            FragmentTransaction 事务 = getSupportFragmentManager().beginTransaction();
+            事务.setReorderingAllowed(true);
+            事务.add(R.id.page_container, 页, String.valueOf(待建));
+            事务.commitNowAllowingStateLoss();
+            if (页 != 当前页面) {
+                View 视图 = 页.getView();
+                if (视图 != null) {
+                    // 同一帧内就挡住，避免预热出来的页面闪一下
+                    视图.setVisibility(View.INVISIBLE);
+                }
+            }
+            预热一个(根, 400);
+        }, 延迟);
     }
 
     @Override
@@ -196,14 +266,12 @@ public class 主界面 extends AppCompatActivity {
     }
 
     private void 初始化页签() {
+        // 触摸走底栏统一处理；这里只留可点击语义给无障碍（TalkBack 触发的是 performClick）
         for (int 序号 = 0; 序号 < 页签编号.length; 序号++) {
             final int 编号 = 页签编号[序号];
             findViewById(页签容器[序号]).setOnClickListener(视图 -> {
                 if (编号 == 当前编号) {
-                    Fragment 页面 = 页面缓存.get(编号);
-                    if (页面 instanceof 可回到顶部) {
-                        ((可回到顶部) 页面).回到顶部();
-                    }
+                    回到顶部(编号);
                     return;
                 }
                 选中(编号);
@@ -212,22 +280,44 @@ public class 主界面 extends AppCompatActivity {
         }
     }
 
-    /** 只改底栏本身：选中项图标变绿、垫胶囊、文字加粗，其余恢复灰色。 */
+    private void 回到顶部(int 编号) {
+        Fragment 页面 = 页面缓存.get(编号);
+        if (页面 instanceof 可回到顶部) {
+            ((可回到顶部) 页面).回到顶部();
+        }
+    }
+
+    /**
+     * 只改底栏本身：选中项图标变绿、垫胶囊，其余恢复灰色。
+     * 1.3.3 起不再切字重——setTypeface(BOLD) 会让文字重新测量、整行重排，
+     * gfxinfo 里那 23% 的 janky 大多出在这句上；也只在旧/新两项上刷色。
+     */
     private void 选中(int 编号) {
-        int 选中色 = getColor(R.color.品牌色);
-        int 普通色 = getColor(R.color.导航未选中);
+        int 目标 = -1;
         for (int 序号 = 0; 序号 < 页签编号.length; 序号++) {
-            boolean 选中 = 页签编号[序号] == 编号;
-            ImageView 图标 = findViewById(页签图标[序号]);
-            图标.setColorFilter(选中 ? 选中色 : 普通色);
-            TextView 文字 = findViewById(页签文字[序号]);
-            文字.setTextColor(选中 ? 选中色 : 普通色);
-            文字.setTypeface(Typeface.DEFAULT, 选中 ? Typeface.BOLD : Typeface.NORMAL);
-            if (选中 && 底栏 != null) {
-                // 胶囊是一整块跟着走的，不再给每个图标单独垫底
-                底栏.设选中(序号, true);
+            if (页签编号[序号] == 编号) {
+                目标 = 序号;
+                break;
             }
         }
+        if (目标 < 0) {
+            return;
+        }
+        int 旧 = 选中序号;
+        if (旧 >= 0 && 旧 != 目标) {
+            ((ImageView) findViewById(页签图标[旧])).setColorFilter(普通色值);
+            ((TextView) findViewById(页签文字[旧])).setTextColor(普通色值);
+        }
+        if (旧 != 目标) {
+            ((ImageView) findViewById(页签图标[目标])).setColorFilter(选中色值);
+            ((TextView) findViewById(页签文字[目标])).setTextColor(选中色值);
+        }
+        if (底栏 != null) {
+            // 胶囊只有这一处发起动画：底栏自己不再动手，否则两份 animator 会互相抢位置，
+            // 看起来就是「拖动松手后又抖一下」
+            底栏.设选中(目标, true);
+        }
+        选中序号 = 目标;
     }
 
     /** 上次开着监控/悬浮窗，更新或重启后自动把服务拉回来，别让开关显示开着却什么都不动。 */
@@ -259,7 +349,8 @@ public class 主界面 extends AppCompatActivity {
                 continue;
             }
             页面缓存.put(编号, 页面);
-            if (当前编号 == 0 || 页面.isVisible()) {
+            View 视图 = 页面.getView();
+            if (当前编号 == 0 || (视图 != null && 视图.getVisibility() == View.VISIBLE)) {
                 当前编号 = 编号;
             }
         }
@@ -278,13 +369,43 @@ public class 主界面 extends AppCompatActivity {
         return new 应用页();
     }
 
+    /** 把一次切页排到下一帧：点击那一帧只留给胶囊起步，事务与测量放到下一帧做。 */
+    private int 待显示编号 = -1;
+    private boolean 已排队;
+    /** 排查用开关：true 时切页不触发查库刷新，只为量出「切页本身」的成本。 */
+    private static final boolean 临时关闭刷新 = false;
+
     private void 显示页面(int 编号) {
+        if (当前页面 == null) {
+            // 首屏没有「下一帧」可等，直接来
+            执行显示(编号);
+            return;
+        }
+        if (编号 == 当前编号 && 页面缓存.get(编号) == 当前页面) {
+            return;
+        }
+        待显示编号 = 编号;
+        if (已排队) {
+            return;
+        }
+        已排队 = true;
+        页面容器.post(() -> {
+            已排队 = false;
+            int 目标编号 = 待显示编号;
+            待显示编号 = -1;
+            if (目标编号 >= 0) {
+                执行显示(目标编号);
+            }
+        });
+    }
+
+    private void 执行显示(int 编号) {
         Fragment 目标 = 页面缓存.get(编号);
         if (目标 == null) {
             目标 = 创建页面(编号);
             页面缓存.put(编号, 目标);
         }
-        if (编号 == 当前编号 && 目标 == 当前页面 && 目标.isVisible()) {
+        if (编号 == 当前编号 && 目标 == 当前页面) {
             return;
         }
 
@@ -293,12 +414,14 @@ public class 主界面 extends AppCompatActivity {
         if (目标.getId() == View.NO_ID || 目标.getFragmentManager() == null) {
             事务.add(R.id.page_container, 目标, String.valueOf(编号));
         }
+        // 不 hide：hide 把视图设成 GONE，子视图会从布局里摘掉，切回来时整页重新测量。
+        // 四页都留在布局里，只用 INVISIBLE 挡住绘制——切页不从布局开始，只从绘制开始。
         for (Fragment 页面 : 页面缓存.values()) {
             if (页面 == 目标) {
                 continue;
             }
-            if (页面.isAdded() && !页面.isHidden()) {
-                事务.hide(页面);
+            if (页面.isAdded() && 页面.isHidden()) {
+                事务.show(页面);
             }
         }
         事务.show(目标);
@@ -310,19 +433,33 @@ public class 主界面 extends AppCompatActivity {
         当前编号 = 编号;
         统一可见性(目标);
 
-        if (首次显示 && 目标 instanceof 可刷新) {
-            ((可刷新) 目标).页面显示();
+        if (首次显示 && 目标 instanceof 可刷新 && !临时关闭刷新) {
+            // 先把画面摆出来，再查库：数据刷新放到两帧之后，别和切页抢同一帧
+            final Fragment 新页 = 目标;
+            Runnable 刷新 = () -> {
+                if (新页.isAdded() && !新页.isHidden() && 新页 == 当前页面) {
+                    ((可刷新) 新页).页面显示();
+                }
+            };
+            页面容器.postDelayed(刷新, 250);
         }
     }
 
-    /** 最后一道保险：只让目标页面的视图可见，其余全部 GONE。 */
+    /**
+     * 只让目标页面绘制；其余用 INVISIBLE 挡住。
+     * INVISIBLE 的页面仍占位、尺寸不变，父容器切页时不必重新测量整棵树；
+     * 各页判断「在不在前台」都改成看视图的 VISIBLE，不再看 Fragment 的 isVisible。
+     */
     private void 统一可见性(Fragment 目标) {
         for (Fragment 页面 : 页面缓存.values()) {
             View 视图 = 页面.getView();
             if (视图 == null) {
                 continue;
             }
-            视图.setVisibility(页面 == 目标 ? View.VISIBLE : View.GONE);
+            int 要的 = 页面 == 目标 ? View.VISIBLE : View.INVISIBLE;
+            if (视图.getVisibility() != 要的) {
+                视图.setVisibility(要的);
+            }
         }
     }
 

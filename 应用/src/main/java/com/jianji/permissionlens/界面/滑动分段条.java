@@ -9,7 +9,10 @@ import android.text.TextUtils;
 import android.util.AttributeSet;
 import android.view.Gravity;
 import android.view.MotionEvent;
+import android.view.View;
 import android.view.ViewConfiguration;
+import android.view.ViewGroup;
+import android.view.ViewParent;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -24,8 +27,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 悬浮式滑动分段条：底是透明的，选中胶囊自己画在画布上，跟着手指走，松手吸附到最近一格。
- * 替掉原来一排 ChipGroup：宽度等分铺满，不会出现排不满、对不齐。
+ * 与底部导航同款的分段条：白色胶囊 + 实心浅绿选中块，选中文字只换色不换字重。
+ *
+ * 1.3.3 起它被用在应用页筛选、实时页、权限页排序、设置页的优先通道 / 刷新间隔 / 保留天数，
+ * 与底栏是同一套手感：按下就接管、胶囊中心贴手指、松手 130ms 吸附、几何取自子项真实 bounds。
  */
 public class 滑动分段条 extends FrameLayout {
 
@@ -37,18 +42,26 @@ public class 滑动分段条 extends FrameLayout {
     private final List<TextView> 项 = new ArrayList<>();
     private 选中回调 回调;
     private int 当前;
-    private int 段宽;
     private boolean 拖动;
     private float 按下X;
     private float 按下Y;
-    private float 指示X;
-    private float 起点X;
+    /** 连续索引，拖动与动画都只改它。 */
+    private float 位置;
     private int 预览中 = -1;
     private final int 阈值;
 
+    private float[] 段左 = new float[8];
+    private float[] 段宽 = new float[8];
+    private float[] 段上 = new float[8];
+    private float[] 段下 = new float[8];
+
     private final Paint 填充 = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint 描边 = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint 玻璃 = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint 玻璃边 = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF 胶囊 = new RectF();
+    private int 内左右;
+    private int 内上下;
     private ValueAnimator 当前动画;
 
     public 滑动分段条(Context 上下文) {
@@ -61,10 +74,18 @@ public class 滑动分段条 extends FrameLayout {
         setClipToPadding(false);
         setWillNotDraw(false);
 
-        填充.setColor(0x2412A17B);
+        填充.setColor(ContextCompat.getColor(上下文, R.color.导航胶囊));
         描边.setStyle(Paint.Style.STROKE);
         描边.setStrokeWidth(界面工具.转像素(上下文, 1));
-        描边.setColor(0x3312A17B);
+        描边.setColor(0x1F12A17B);
+
+        玻璃.setColor(0xFFFFFFFF);
+        玻璃边.setStyle(Paint.Style.STROKE);
+        玻璃边.setStrokeWidth(界面工具.转像素(上下文, 1));
+        玻璃边.setColor(0x0F12A17B);
+
+        内左右 = 界面工具.转像素(上下文, 6);
+        内上下 = 界面工具.转像素(上下文, 4);
 
         条 = new LinearLayout(上下文);
         条.setOrientation(LinearLayout.HORIZONTAL);
@@ -97,17 +118,17 @@ public class 滑动分段条 extends FrameLayout {
         if (当前 >= 项.size()) {
             当前 = 0;
         }
+        预览中 = -1;
         requestLayout();
         刷新文字();
-        post(this::对齐);
+        post(this::测量);
     }
 
     public void 设选中(int 下标, boolean 动画) {
         if (项.isEmpty()) {
             return;
         }
-        int 目标 = Math.max(0, Math.min(下标, 项.size() - 1));
-        当前 = 目标;
+        当前 = Math.max(0, Math.min(下标, 项.size() - 1));
         刷新文字();
         移动指示(动画);
     }
@@ -130,43 +151,76 @@ public class 滑动分段条 extends FrameLayout {
         }
     }
 
-    private void 对齐() {
-        if (项.isEmpty() || getWidth() <= 0) {
+    private void 测量() {
+        int 数量 = 项.size();
+        if (数量 <= 0) {
             return;
         }
-        int 段 = (getWidth() - getPaddingLeft() - getPaddingRight()) / 项.size();
-        if (段 <= 0) {
-            return;
+        if (段左.length < 数量) {
+            段左 = new float[数量];
+            段宽 = new float[数量];
+            段上 = new float[数量];
+            段下 = new float[数量];
         }
-        段宽 = 段;
-        停动画();
-        指示X = 段宽 * 当前;
+        for (int i = 0; i < 数量; i++) {
+            View 子 = 项.get(i);
+            段左[i] = 条.getLeft() + 子.getLeft();
+            段宽[i] = 子.getWidth();
+            段上[i] = 条.getTop() + 子.getTop();
+            段下[i] = 条.getTop() + 子.getBottom();
+        }
+        位置 = Math.min(位置, 数量 - 1);
         invalidate();
+    }
+
+    @Override
+    protected void onLayout(boolean 变了, int 左, int 上, int 右, int 下) {
+        super.onLayout(变了, 左, 上, 右, 下);
+        测量();
+    }
+
+    private float 格宽() {
+        return Math.max(1f, 段宽[0]);
+    }
+
+    private float 左界(float p) {
+        int 小 = (int) Math.floor(p);
+        int 大 = Math.min(小 + 1, 项.size() - 1);
+        float 分 = p - 小;
+        float 基 = 段左[Math.max(0, Math.min(小, 项.size() - 1))];
+        float 末 = 段左[Math.max(0, Math.min(大, 项.size() - 1))];
+        return 基 + (末 - 基) * 分;
+    }
+
+    private void 算胶囊(float p, RectF 入) {
+        int 小 = Math.max(0, Math.min((int) Math.floor(p), 项.size() - 1));
+        float 位 = Math.max(0f, Math.min(p, 项.size() - 1));
+        入.set(左界(位) + 内左右,
+                段上[小] + 内上下,
+                左界(位) + 段宽[小] - 内左右,
+                段下[小] - 内上下);
     }
 
     private void 移动指示(boolean 动画) {
         if (项.isEmpty()) {
             return;
         }
-        if (段宽 <= 0) {
-            对齐();
+        if (段宽[0] <= 0) {
+            requestLayout();
+            post(this::测量);
             return;
         }
-        停动画();
-        float 目标X = 段宽 * 当前;
         if (动画) {
-            ValueAnimator 值 = ValueAnimator.ofFloat(指示X, 目标X);
-            值.setDuration(180);
-            值.setInterpolator(new DecelerateInterpolator());
-            值.addUpdateListener(a -> {
-                指示X = (float) a.getAnimatedValue();
-                invalidate();
-            });
+            停动画();
+            ValueAnimator 值 = ValueAnimator.ofFloat(位置, 当前);
+            值.setDuration(90);
+            值.setInterpolator(new DecelerateInterpolator(2.2f));
+            值.addUpdateListener(a -> 改位置((float) a.getAnimatedValue()));
             值.start();
             当前动画 = 值;
         } else {
-            指示X = 目标X;
-            invalidate();
+            停动画();
+            改位置(当前);
         }
     }
 
@@ -177,6 +231,24 @@ public class 滑动分段条 extends FrameLayout {
         }
     }
 
+    private void 改位置(float p) {
+        float 旧 = 位置;
+        float 新 = Math.max(0f, Math.min(p, Math.max(0, 项.size() - 1)));
+        if (旧 == 新) {
+            位置 = 新;
+            return;
+        }
+        位置 = 新;
+        RectF 旧框 = new RectF();
+        算胶囊(旧, 旧框);
+        RectF 新框 = new RectF();
+        算胶囊(新, 新框);
+        int 左 = (int) Math.min(旧框.left, 新框.left) - 2;
+        int 右 = (int) Math.max(旧框.right, 新框.right) + 2;
+        invalidate(Math.max(0, 左), 0, Math.min(getWidth(), 右), getHeight());
+    }
+
+    /** 只换颜色，不碰字重：setTypeface 会触发文字重新测量，是切选项卡顿的源头。 */
     private void 刷新文字() {
         for (int 序号 = 0; 序号 < 项.size(); 序号++) {
             刷一格(项.get(序号), 序号 == 当前);
@@ -186,35 +258,27 @@ public class 滑动分段条 extends FrameLayout {
     private void 刷一格(TextView 文字, boolean 选中) {
         文字.setTextColor(ContextCompat.getColor(getContext(),
                 选中 ? R.color.品牌色深 : R.color.文本次级));
-        文字.setTypeface(android.graphics.Typeface.DEFAULT,
-                选中 ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
-        文字.setAlpha(选中 ? 1f : 0.86f);
-    }
-
-    @Override
-    protected void onSizeChanged(int 宽, int 高, int 旧宽, int 旧高) {
-        super.onSizeChanged(宽, 高, 旧宽, 旧高);
-        对齐();
+        文字.setAlpha(选中 ? 1f : 0.82f);
     }
 
     @Override
     protected void onDraw(Canvas 画布) {
         super.onDraw(画布);
-        if (段宽 <= 0 || 项.isEmpty()) {
+        float 圆 = Math.min(getHeight() / 2f, 界面工具.转像素(getContext(), 22));
+        画布.drawRoundRect(0, 0, getWidth(), getHeight(), 圆, 圆, 玻璃);
+        画布.drawRoundRect(0.5f, 0.5f, getWidth() - 0.5f, getHeight() - 0.5f, 圆, 圆, 玻璃边);
+        if (项.isEmpty() || 段宽[0] <= 0) {
             return;
         }
-        int 间距 = 界面工具.转像素(getContext(), 3);
-        int 上 = 间距;
-        int 下 = getHeight() - 间距;
-        if (下 - 上 < 2) {
-            return;
-        }
-        int 左 = getPaddingLeft();
-        float 左X = 左 + Math.max(0, Math.min(指示X, 段宽 * (项.size() - 1)));
-        胶囊.set(左X + 间距, 上, 左X + 段宽 - 间距, 下);
-        float 半径 = 胶囊.height() / 2f;
+        算胶囊(位置, 胶囊);
+        float 半径 = Math.min(胶囊.height() / 2f, 界面工具.转像素(getContext(), 18));
         画布.drawRoundRect(胶囊, 半径, 半径, 填充);
         画布.drawRoundRect(胶囊, 半径, 半径, 描边);
+    }
+
+    private float 位置来自X(float x) {
+        float 起点 = 段左[0] + 格宽() / 2f;
+        return Math.max(0f, Math.min((x - 起点) / 格宽(), Math.max(0, 项.size() - 1)));
     }
 
     @Override
@@ -226,16 +290,17 @@ public class 滑动分段条 extends FrameLayout {
             case MotionEvent.ACTION_DOWN:
                 按下X = 事件.getX();
                 按下Y = 事件.getY();
-                起点X = 指示X;
                 拖动 = false;
+                停动画();
                 return false;
             case MotionEvent.ACTION_MOVE:
-                float 横移 = 事件.getX() - 按下X;
-                float 竖移 = 事件.getY() - 按下Y;
-                if (Math.abs(横移) > 阈值 && Math.abs(横移) > Math.abs(竖移)) {
+                // 4dp 就抢：跟底栏同一档，不再等 8dp
+                if (Math.abs(事件.getX() - 按下X) > Math.min(阈值, 界面工具.转像素(getContext(), 4))) {
                     拖动 = true;
-                    停动画();
-                    getParent().requestDisallowInterceptTouchEvent(true);
+                    ViewParent 父 = getParent();
+                    if (父 != null) {
+                        父.requestDisallowInterceptTouchEvent(true);
+                    }
                     return true;
                 }
                 return false;
@@ -246,7 +311,7 @@ public class 滑动分段条 extends FrameLayout {
 
     @Override
     public boolean onTouchEvent(MotionEvent 事件) {
-        if (项.isEmpty() || 段宽 <= 0) {
+        if (项.isEmpty() || 段宽[0] <= 0) {
             return false;
         }
         switch (事件.getActionMasked()) {
@@ -254,31 +319,34 @@ public class 滑动分段条 extends FrameLayout {
                 if (!拖动) {
                     return false;
                 }
-                float 最大 = 段宽 * (项.size() - 1);
-                指示X = Math.max(0, Math.min(起点X + (事件.getX() - 按下X), 最大));
-                invalidate();
+                改位置(位置来自X(事件.getX()));
                 预览高亮();
                 return true;
             case MotionEvent.ACTION_UP:
-            case MotionEvent.ACTION_CANCEL:
                 if (!拖动) {
                     return false;
                 }
-                int 落点 = Math.round(指示X / (float) 段宽);
                 拖动 = false;
-                选(落点, true);
+                选(最近段(), true);
+                return true;
+            case MotionEvent.ACTION_CANCEL:
+                if (拖动) {
+                    拖动 = false;
+                    选(当前, false);
+                }
                 return true;
             default:
                 return super.onTouchEvent(事件);
         }
     }
 
-    /** 拖动过程中先把文字高亮到最近的一格，松手才真正切换。 */
+    private int 最近段() {
+        return Math.max(0, Math.min((int) Math.round(位置), 项.size() - 1));
+    }
+
+    /** 拖动时先把文字高亮挪到最近一格，松手才真正切换。 */
     private void 预览高亮() {
-        if (段宽 <= 0) {
-            return;
-        }
-        int 最近 = Math.max(0, Math.min(Math.round(指示X / (float) 段宽), 项.size() - 1));
+        int 最近 = 最近段();
         if (最近 == 预览中) {
             return;
         }
@@ -288,5 +356,3 @@ public class 滑动分段条 extends FrameLayout {
         }
     }
 }
-
-

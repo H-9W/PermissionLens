@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1.3.3 的卡片：纯白、24dp 圆角、不描边。描边会让浅色页上出现一圈灰线，看着像“框” -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/卡片背景" />
+    <corners android:radius="24dp" />
+</shape>

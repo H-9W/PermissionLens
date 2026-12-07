@@ -49,5 +49,8 @@
     <color name="徽标_未申请">#F2F3F5</color>
 
     <color name="导航未选中">#8B929C</color>
+    <color name="导航胶囊">#DCF3E9</color>
+    <color name="底栏玻璃">#F2FFFFFF</color>
+    <color name="底栏描边">#FFFFFF</color>
     <color name="单选未选">#C3C9D2</color>
 </resources>

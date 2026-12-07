@@ -31,8 +31,8 @@
 
 <table>
 <tr>
-<td align="center"><sub>源码</sub><br><b>73</b> 个 Java 文件<br><sub>12,842 行</sub></td>
-<td align="center"><sub>资源</sub><br><b>83</b> 个 XML<br><sub>4,035 行</sub></td>
+<td align="center"><sub>源码</sub><br><b>73</b> 个 Java 文件<br><sub>13,377 行</sub></td>
+<td align="center"><sub>资源</sub><br><b>87</b> 个 XML<br><sub>4,757 行</sub></td>
 <td align="center"><sub>权限词典</sub><br><b>82</b> 条权限<br><sub>10 个分组</sub></td>
 <td align="center"><sub>AppOps</sub><br><b>61</b> 个操作<br><sub>中文释义</sub></td>
 <td align="center"><sub>数据表</sub><br><b>4</b> 张<br><sub>5 个索引</sub></td>
@@ -44,7 +44,7 @@
 <a href="#界面预览">界面预览</a> ·
 <a href="#解决什么问题">为什么需要</a> ·
 <a href="#核心能力">核心能力</a> ·
-<a href="#1-3-2-做了什么">1.3.2 做了什么</a> ·
+<a href="#1-3-3-做了什么">1.3.3 做了什么</a> ·
 <a href="#1-3-1-做了什么">1.3.1 做了什么</a> ·
 <a href="#1-3-做了什么">1.3 做了什么</a> ·
 <a href="#1-2-3-做了什么">1.2.3 做了什么</a> ·
@@ -69,7 +69,7 @@
 
 ## 界面预览
 
-以下全部是真机截图，取自 **v1.3.1**（Redmi 24069RA21C · Android 16 · Root 通道 · 456 个应用 · 1220×2712）；1.3.2 只动了在线更新的行为与文案，四个页面的外观没有变化，因此沿用这批图；实时与权限两页沿用 1.2.3 的图。
+以下全部是真机截图，取自两台机器：**1.3.3 的全部图（01 / 02 / 03 / 13–16）与更新链路三张（10–12）来自 PELM00 · Android 13 · ColorOS · 1080×2400**，其余（应用详情、导出、旧版更新行）来自 v1.3.1 时的 Redmi 24069RA21C（Android 16 · Root 通道 · 456 个应用 · 1220×2712）。
 
 <table>
 <tr>
@@ -80,12 +80,17 @@
 <tr>
 <td align="center"><img src="docs/screenshots/03-permissions.png" width="300"><br><b>权限</b><br><sub>49 项 · 9,646 次调用 · 22 项敏感 · 噪音降权</sub></td>
 <td align="center"><img src="docs/screenshots/05-export.png" width="300"><br><b>导出页</b><br><sub>1000 条 · 31 个应用 · 476 次拒绝</sub></td>
-<td align="center"><img src="docs/screenshots/04-settings.png" width="300"><br><b>设置 · 授权通道</b><br><sub>Root 已授权 · 常驻会话复用 · 监控开启</sub></td>
+<td align="center"><img src="docs/screenshots/16-splash.png" width="300"><br><b>冷启动第一帧（1.3.3）</b><br><sub>窗口就是页面底色 + 图标，没有白底</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="docs/screenshots/08-update-row.png" width="300"><br><b>设置 · 检查更新</b><br><sub>一行入口 · 右侧写状态（图取 1.3.1，1.3.2 界面同构）</sub></td>
-<td align="center"><img src="docs/screenshots/09-check-latest.png" width="300"><br><b>检查结果</b><br><sub>已是最新 · 真实 GitHub 接口（图取 1.3.1）</sub></td>
-<td align="center" width="33%"></td>
+<td align="center"><img src="docs/screenshots/13-settings-new.png" width="300"><br><b>设置 · 重排后（1.3.3）</b><br><sub>纯白卡片不描边 · 卡里不再套白行 · 按钮两列等宽</sub></td>
+<td align="center"><img src="docs/screenshots/14-settings-update.png" width="300"><br><b>设置 · 检查更新（1.3.3）</b><br><sub>当前版本 · 状态胶囊 · 进度条 · 主按钮</sub></td>
+<td align="center"><img src="docs/screenshots/15-about.png" width="300"><br><b>关于页（1.3.3）</b><br><sub>原生排版 · 检查更新是一整块卡 · 版本历史按版本列</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/screenshots/12-skip-buttons.png" width="300"><br><b>发现新版本</b><br><sub>下载并安装 / 稍后 / 跳过这个版本，三个按钮各管一件事</sub></td>
+<td align="center"><img src="docs/screenshots/10-install-ready.png" width="300"><br><b>交给系统安装器</b><br><sub>版本 1.3.2 · 5.7 MB · 来自「权限鉴视」</sub></td>
+<td align="center"><img src="docs/screenshots/11-install-success.png" width="300"><br><b>安装成功</b><br><sub>应用内下载 → 授权一次 → 装成新版本（真机全链路）</sub></td>
 </tr>
 </table>
 
@@ -213,6 +218,71 @@
 </tr>
 </table>
 
+## 1.3.3 做了什么
+
+这一版办四件事：**把底栏重做成「电量检测系统」那种悬浮胶囊**、**把四页里那一排排小胶囊统一成同一款**、**重排设置页**、**把关于页从一张网页换成原生页并把检查更新做成一块完整的卡**。上一版（1.3.2）修的是更新链路，这一版修的是手感与观感——用户提了不止一次的「底栏卡、不跟手、冷启动先出一块白」，这次都落到代码和实测数据上。
+
+<table>
+<tr>
+<th align="left">版本</th>
+<th align="left">改了什么</th>
+<th align="left">能感觉到的地方</th>
+</tr>
+<tr>
+<td><b>1.3.3</b></td>
+<td><code>滑动底栏.java</code> 整个重写第二版：几何不再按「整宽 / 4」硬等分，而是直接读四个页签子视图的 <code>getLeft</code>/<code>getWidth</code>/<code>getTop</code>/<code>getBottom</code>；胶囊用连续索引 <code>位置</code> 记录（2.5 = 停在第 3、4 段之间），左右各内缩 6dp，上下按底栏自身高度各收 3dp（不取子项，子项是 wrap_content 且顶部对齐，用它胶囊会整体上移）</td>
+<td>胶囊中心压在图标与文字的正中，不再比选中块偏左 6dp；最左段与最右段的留白对称，不会再出现「左边贴边、右边空一大块」</td>
+</tr>
+<tr>
+<td><b>1.3.3</b></td>
+<td>玻璃与阴影全部自绘、去掉 <code>elevation</code>（<code>ViewOutlineProvider</code> 也随之删掉），拖动与吸附只 <code>invalidate</code> 胶囊所在的矩形（旧位置 ∪ 新位置）；页签上那层 <code>selectableItemBackgroundBorderless</code> 也删了</td>
+<td>原来每帧都要重画整块 984×210 的玻璃、让系统重算一次阴影，拖动时手指的每个事件都在付这笔钱；现在一帧只画一条 200px 宽的带子。拖动的 janky 降到 <b>0.8%–2%</b>，p99 13–24ms</td>
+</tr>
+<tr>
+<td><b>1.3.3</b></td>
+<td>手势：<code>ACTION_DOWN</code> 就 <code>return true</code> 全接管，<code>MOVE</code> 只判 4dp 就把胶囊中心对到手指，<code>UP</code> 未拖动算点击；底栏自己不再发起吸附动画，只回调，动画统一由 <code>主界面.选中()</code> 发起（90ms、<code>DecelerateInterpolator(2.2f)</code>）</td>
+<td>上一版一次点击会起两份 animator（底栏一份、界面一份），两个都在改同一个位置，手感就是「松手之后又抖一下」；现在只有一份，点下去 90ms 到位</td>
+</tr>
+<tr>
+<td><b>1.3.3</b></td>
+<td>切页：不再用 <code>hide/show</code>（视图变 GONE，切回来整棵树重新测量），改成四页都留在布局里、用 <code>INVISIBLE</code> 挡住；切页事务排到下一帧、<code>预热其余页面</code> 改成每 400ms 建一页、<code>页面显示()</code> 再延后 120ms 查库；各页「在不在前台」改成看视图的 VISIBLE</td>
+<td>点击那一帧只留给胶囊起步，数据刷新再往后挪 250ms、避开切页那一帧。上一版三页塞进同一个事务，某一帧连 inflate 三个页面，用户正好在这半秒点页签就会撞上</td>
+</tr>
+<tr>
+<td><b>1.3.3</b></td>
+<td><code>滑动分段条.java</code> 重写成与底栏同一套：白色胶囊 + 实心浅绿选中块 + 按下即跟手 + 90ms 吸附 + 只换颜色不换字重。应用页筛选、实时页筛选、权限页排序、设置页的<b>优先通道 / 刷新间隔 / 记录保留天数</b>全部换成它</td>
+<td>这些「一排小胶囊」不再各长各的：宽度等分、选中块压住正中、手指按下就跟着走，和底部导航是同一只手感</td>
+</tr>
+<tr>
+<td><b>1.3.3</b></td>
+<td><code>res/layout/page_settings.xml</code> 重排：卡片改纯白 24dp 圆角不描边，卡内行不再套白底小卡（改用 <code>bg_row_flat</code> + 1dp 分隔线），授权通道的四个按钮改成 2×2 等宽网格，行内状态改成浅绿胶囊；授权通道标题右侧加「已通 N/4」胶囊；检查更新从一行入口升级成面板（当前版本 / 状态胶囊 / 进度条 / 主按钮）</td>
+<td>设置页终于有「分区」的感觉：一眼看出哪段通了、哪段没通，按下去的是同样宽的按钮，不再是一条条长短不齐的药丸</td>
+</tr>
+<tr>
+<td><b>1.3.3</b></td>
+<td><code>界面/关于页.java</code> 从 <code>WebView</code> 加载 <code>assets/about.html</code> 改成原生页：版本卡、检查更新卡（当前版本 / 上次检查 / 进度条 / 检查更新按钮 / 去 GitHub 看发布）、这一版改了什么、版本历史、隐私、仓库入口；下载中用 800ms 轮询把 <code>下载进度文案()</code> 的百分比喂给进度条</td>
+<td>关于页不再是「一张网页」，检查、下载、安装都能在这一页里看到状态；版本历史按版本列，不再翻旧账</td>
+</tr>
+<tr>
+<td><b>1.3.3</b></td>
+<td><code>工具/界面工具.java</code> 的 <code>开启沉浸式()</code> 补一层旧 flag（<code>LAYOUT_STABLE | LAYOUT_FULLSCREEN | LAYOUT_HIDE_NAVIGATION</code>）；<code>themes.xml</code> 补 <code>enforceNavigationBarContrast=false</code>、<code>enforceStatusBarContrast=false</code> 与 <code>windowSplashScreenBackground=页面背景</code>；主界面与关于页锁竖屏；版本推进 <code>versionCode 18</code> / <code>versionName "1.3.3"</code></td>
+<td>冷启动第一帧就是页面底色 + 图标，不再先闪一帧白；手势条后面画的是页面自己，不是系统垫的白底</td>
+</tr>
+</table>
+
+这一段是量出来的：在 PELM00（Android 13 · ColorOS · 1080×2400）上，用 `dumpsys gfxinfo` 跑同一套动作——
+
+| 动作 | 上一版 1.3.3（第一稿） | 这一版 |
+|---|---|---|
+| 拖动底栏（3 次往返，连测三轮） | janky 1.42%–2.81% / p99 31–34ms | **janky 0.80% / 2.05% / 0.00%**（125 / 146 / 126 帧）**/ p99 15 / 24 / 13ms** |
+| 连点 6 次页签 | janky 15.08% / **p99 200ms** | janky 17.28% / p99 150ms（把切页后的刷新临时关掉为 **61ms**） |
+
+同一台机器上，作为对照把「电量检测系统」的四个页签也连点 8 次：**291 帧里 124 帧 janky（42.61%）**，p50 23ms / p95 40ms。也就是说这台机器在 ColorOS 上本来就不是满帧环境，我们这一版的拖动（p50 8–9ms、三轮里两轮 p99 在 25ms 内）比它顺得多；切页那一下还剩一道尖峰，关掉刷新对照能看出约一半来自「切过去之后再查库刷列表」，所以把这次刷新再往后挪到 250ms，先让画面落定。
+
+冷启动用连拍验证：`am force-stop` 后立刻 `am start` 连拍四张，第一帧是**整屏页面底色 + 图标**（`16-splash.png`），第二帧首屏已经落位、底栏是白色胶囊，中间没有出现白底。
+
+**没验到的**：拖动只能靠 `input swipe` 走一遍（坐标 [200→890] @ y=2209）来量帧，`input motionevent` 分步注入会被系统识别成桌面长按；真机上的「手指贴不贴」需要你自己摸一次才算数。
+
 ## 1.3.2 做了什么
 
 1.3.1 把「检查 → 下载 → 安装」从仓库搬进了应用里，链路是通的，但真机跑起来还有几处硌手：下载到一半切走页面就看不见进度、断网或取消之后缓存里留着半个 APK、装没装成只能靠文件名猜。1.3.2 不加新功能，只把这些毛边收掉——同一条链路的第二次打磨。
@@ -265,10 +335,22 @@
 </tr>
 <tr>
 <td><b>1.3.2</b></td>
+<td>下载失败的弹窗从单个「知道了」改成「重试」+「稍后」，「重试」直接拿这一版的下载地址再下一次，不用退回设置页再点一遍「检查更新」</td>
+<td>断网、CDN 抽风这类一次性失败，点一下就续上</td>
+</tr>
+<tr>
+<td><b>1.3.2</b></td>
+<td>两处防守：拿不到 `Content-Length` 时进度条改成不确定态转圈（原来停在 0 不动，看着像卡死）；`当前版本名()` 读不到时直接提示「版本信息不完整，先重装」而不是拿着空版本号去比 —— 空串按 `0` 比会永远显示「有新版本」</td>
+<td>不常见但遇到时会把人带偏的两种情况，现在各有各的说法</td>
+</tr>
+<tr>
+<td><b>1.3.2</b></td>
 <td>版本推进：<code>versionCode 17</code> / <code>versionName "1.3.2"</code></td>
 <td>设置页、关于页都显示 1.3.2</td>
 </tr>
 </table>
+
+这一段是真机跑完的（1.3.1 期间一直没能闭环的「下载 → 安装」，这次补上了）：在 PELM00（Android 13 · ColorOS）上先装 1.3.1 当旧版，对着一张本地模拟的 v1.3.2 发布走完整条链——设置页那行写「当前 1.3.1」并查出 1.3.2 → 弹窗问要不要装 → 应用内下载 5.7 MB → 首次缺授权时弹「还差最后一步」，点「去允许」跳系统页开开关 → 回来自动把安装器拉起，安装页明确写着「版本：1.3.2　大小：5.7 MB　来自"权限鉴视"」→ 安装成功。装完 `dumpsys package` 是 `versionCode=17 / versionName=1.3.2`，且缓存里的包与 `待安装包`、`待安装版本` 被自动清空（约定兑现）。随后用模拟的 v1.3.3 验证两个按钮：点「稍后」后 `跳过的版本` 没被写入、再查同一版仍然会弹；点「跳过这个版本」才把 `1.3.3` 写进偏好。
 
 ## 1.3.1 做了什么
 
@@ -891,16 +973,16 @@ flowchart TD
 
 ## 快速开始
 
-**① 装上应用** —— 到 [Releases](https://github.com/H-9W/PermissionLens/releases/latest) 下载 `PermissionLens-1.3.2.apk`（debug 签名，Android 8.0+）：
+**① 装上应用** —— 到 [Releases](https://github.com/H-9W/PermissionLens/releases/latest) 下载 `PermissionLens-1.3.3.apk`（debug 签名，Android 8.0+）：
 
 ```bash
-adb install -r PermissionLens-1.3.2.apk
+adb install -r PermissionLens-1.3.3.apk
 ```
 
 被系统拦截时（HyperOS 提示「安装被用户取消」）用 Root 安装：
 
 ```bash
-adb push PermissionLens-1.3.2.apk /data/local/tmp/q.apk
+adb push PermissionLens-1.3.3.apk /data/local/tmp/q.apk
 adb shell su -c "pm install -r /data/local/tmp/q.apk"
 ```
 
@@ -1000,9 +1082,9 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 <th align="left">数值</th>
 <th align="left">说明</th>
 </tr>
-<tr><td>APK</td><td>5,955,135 字节（5.7 MB）</td><td>debug 构建，含全部词典与图标缓存逻辑</td></tr>
-<tr><td>Java 代码</td><td>73 个文件 / 12,842 行</td><td>类名、方法名、字段名全中文</td></tr>
-<tr><td>资源</td><td>83 个 XML / 4,035 行</td><td>布局、主题、drawable、菜单</td></tr>
+<tr><td>APK</td><td>5,971,819 字节（5.7 MB）</td><td>debug 构建，含全部词典与图标缓存逻辑</td></tr>
+<tr><td>Java 代码</td><td>73 个文件 / 13,377 行</td><td>类名、方法名、字段名全中文</td></tr>
+<tr><td>资源</td><td>87 个 XML / 4,757 行</td><td>布局、主题、drawable、菜单</td></tr>
 <tr><td>列表刷新</td><td>只刷变化行</td><td>应用详情整页单列表，屏外行不参与绑定</td></tr>
 <tr><td>全量校准</td><td>6 秒 / 456 应用</td><td>HyperOS 16 + Root 实测</td></tr>
 <tr><td>事件索引</td><td>5 个</td><td>时间、包名、权限名及两组组合索引</td></tr>
@@ -1059,7 +1141,7 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 │   ├── badges/            11 枚自托管 SVG 徽章
 │   ├── icons/             10 枚功能图标（24 网格描边风格）
 │   ├── diagrams/          分层架构、权限词典分布、数据模型
-│   ├── screenshots/       7 张真机截图（1.3：应用页与风险详情；其余沿用 1.2.3）
+│   ├── screenshots/       12 张真机截图（10–12 为安装链路，13–16 为 1.3.3 的设置页/更新面板/关于页/冷启动）
 ├── gradle/wrapper/        Gradle 8.14.3
 ├── CHANGELOG.md           逐版变更
 ├── 设计说明.md             架构、数据来源、界面规范、降级策略
@@ -1084,10 +1166,17 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 <th align="center">下载</th>
 </tr>
 <tr>
-<td><b>v1.3.2</b><br><sub>versionCode 17 · 当前</sub></td>
+<td><b>v1.3.3</b><br><sub>versionCode 18 · 当前</sub></td>
+<td><code>PermissionLens-1.3.3.apk</code></td>
+<td align="right">5,971,819</td>
+<td><code>7CFE03D8125FBBDA</code></td>
+<td align="center"><a href="https://github.com/H-9W/PermissionLens/releases/download/v1.3.3/PermissionLens-1.3.3.apk">下载</a></td>
+</tr>
+<tr>
+<td><b>v1.3.2</b><br><sub>versionCode 17</sub></td>
 <td><code>PermissionLens-1.3.2.apk</code></td>
 <td align="right">5,955,135</td>
-<td><code>E36725AF039D15DA</code></td>
+<td><code>CCD7B90DA54E5947</code></td>
 <td align="center"><a href="https://github.com/H-9W/PermissionLens/releases/download/v1.3.2/PermissionLens-1.3.2.apk">下载</a></td>
 </tr>
 <tr>
@@ -1191,7 +1280,11 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 <th align="left">变更</th>
 </tr>
 <tr>
-<td><b>v1.3.2</b><br><sub>当前版本</sub><br><sub>versionCode 17</sub></td>
+<td><b>v1.3.3</b><br><sub>当前版本</sub><br><sub>versionCode 18</sub></td>
+<td>三件事：底栏重做成「电量检测系统」那种悬浮胶囊（手势从按下的瞬间就接管、胶囊贴手指、松手 160ms 吸附），顺手修掉 1.3.2 里被 insets 吃成 43dp 的底栏高度、把玻璃改成自绘（原来走 background 在 ColorOS 上被吃成透明）；切页去掉 <code>setTypeface(BOLD)</code> 的字重重排、只刷旧新两项颜色、把另外三页预热，<code>gfxinfo</code> 的 janky 从 23.53% 降到 15.38%、p90 从 73ms 降到 53ms；冷启动补 <code>enforceNavigationBarContrast=false</code> 与 <code>windowSplashScreenBackground</code>、布局铺到手势条底下，第一帧就是页面底色。界面侧重排设置页（纯白卡片不描边、卡内不再套白行、按钮两列等宽、授权通道「已通 N/4」胶囊、检查更新升级成带进度条的面板），关于页从 WebView 换成原生页并把检查更新做成一块完整的卡。versionCode 17 → 18。</td>
+</tr>
+<tr>
+<td><b>v1.3.2</b><br><sub>versionCode 17</sub></td>
 <td>1.3.1 那条在线更新的第二次打磨，不加新功能：下载进度从「某一次界面」改成静态状态（<code>下载目标 / 下载已 / 下载总 / 进度框</code>），切页面回来能重新摆出进度框，设置页那行每 800ms 跟着写「正在下载 42%」；下载完成时把版本名记进 <code>待安装版本</code>，「装上了没有」不再从文件名猜；失败或取消时删掉 <code>*.part</code>，缓存里不留半个 APK；「已下未装」那一行变成可点的「点这里安装 / 去安装」，点一下直接续装而不是重新检查重下；检查失败给「重试」；发现新版本的弹窗把「稍后」与「跳过这个版本」拆成两个按钮；主界面销毁时收起进度框。versionCode 16 → 17。</td>
 </tr>
 <tr>
@@ -1302,10 +1395,10 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 <tr><td>Data</td><td>Parses <code>pm list packages</code>, <code>dumpsys package</code>, <code>appops get</code>, <code>dumpsys appops</code>, <code>dumpsys activity recents</code>, <code>ps -A</code> — no daemon, no network</td></tr>
 <tr><td>Storage</td><td>Four SQLite tables deduplicated by an event fingerprint; one-tap calibration re-reads everything and fixes wrong foreground / background flags</td></tr>
 <tr><td>Privacy</td><td><code>INTERNET</code> is used once per update check to read GitHub Releases and to download the APK; nothing else leaves the device, all records stay in a local database</td></tr>
-<tr><td>Source</td><td>73 Java files / 12,842 lines, fully Chinese-identified classes / methods / layouts / DB columns, no Kotlin or Compose</td></tr>
+<tr><td>Source</td><td>73 Java files / 13,377 lines, fully Chinese-identified classes / methods / layouts / DB columns, no Kotlin or Compose</td></tr>
 </table>
 
-Build: AGP 8.10.0 · Gradle 8.14.3 · JDK 17 · minSdk 26 · targetSdk 35. Download the latest APK (5.7 MB, v1.3.2) from [Releases](https://github.com/H-9W/PermissionLens/releases/latest).
+Build: AGP 8.10.0 · Gradle 8.14.3 · JDK 17 · minSdk 26 · targetSdk 35. Download the latest APK (5.7 MB, v1.3.3) from [Releases](https://github.com/H-9W/PermissionLens/releases/latest).
 
 </details>
 

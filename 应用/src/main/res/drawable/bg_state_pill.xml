@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 状态胶囊：浅绿底、深绿字，用来替掉那堆“检测中 / 已开启”的裸文字 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/品牌色雾" />
+    <corners android:radius="100dp" />
+</shape>

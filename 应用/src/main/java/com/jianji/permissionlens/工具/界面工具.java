@@ -31,6 +31,16 @@ public class 界面工具 {
         }
         Window 窗口 = 界面.getWindow();
         WindowCompat.setDecorFitsSystemWindows(窗口, false);
+        // ColorOS 上只靠 setDecorFitsSystemWindows 有时窗口还是被手势条截掉一截，
+        // 那一条会被系统自己刷成浅白，看着就是“进应用先出来一块白”。
+        // 这里再用旧 flag 把布局强制铺到导航栏底下，手势条区域画的就是页面底色。
+        try {
+            窗口.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                    | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                    | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+        } catch (Throwable 忽略) {
+            // 个别系统不认，忽略
+        }
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 窗口.setStatusBarContrastEnforced(false);

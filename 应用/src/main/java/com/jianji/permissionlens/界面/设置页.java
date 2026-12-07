@@ -54,6 +54,8 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
     private TextView 数据文本;
     private TextView 更新状态文本;
     private TextView 更新说明文本;
+    private android.widget.ProgressBar 更新进度;
+    private MaterialButton 更新按钮;
     /** 下载中让那行副标题跟着进度走；下载一结束就停。 */
     private final Runnable 进度轮询 = new Runnable() {
         @Override
@@ -535,13 +537,54 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
     private void 初始化更新(View 视图) {
         更新说明文本 = 视图.findViewById(R.id.set_update_hint);
         更新状态文本 = 视图.findViewById(R.id.set_update_state);
+        更新进度 = 视图.findViewById(R.id.set_update_progress);
+        更新按钮 = 视图.findViewById(R.id.set_update_action);
+        TextView 版本元 = 视图.findViewById(R.id.set_update_meta);
+        if (版本元 != null) {
+            版本元.setText("当前 " + 更新提示.当前版本名(requireContext())
+                    + " · 安装包来自 GitHub Release");
+        }
         if (更新说明文本 != null) {
-            更新说明文本.setText("当前 " + 更新提示.当前版本名(requireContext())
-                    + " · 点一下取最新发布，有新版在这里下好再装");
+            更新说明文本.setText("点一下取最新发布，有新版在这里下好再装");
         }
         View 卡片 = 视图.findViewById(R.id.set_update_card);
         if (卡片 != null) {
             卡片.setOnClickListener(对象 -> 执行检查更新());
+        }
+        if (更新按钮 != null) {
+            更新按钮.setOnClickListener(对象 -> 执行检查更新());
+        }
+        TextView 页脚 = 视图.findViewById(R.id.set_footer);
+        if (页脚 != null) {
+            页脚.setText("权限鉴视 " + 更新提示.当前版本名(requireContext()) + " · 数据只留在本机");
+        }
+    }
+
+    /** 进度条只在下的时候出现；文案里的百分比抠出来喂给它。 */
+    private void 同步进度(String 文案) {
+        if (更新进度 == null) {
+            return;
+        }
+        if (文案 == null || !文案.contains("下载")) {
+            更新进度.setVisibility(View.GONE);
+            return;
+        }
+        int 百分 = -1;
+        try {
+            java.util.regex.Matcher 匹配 = java.util.regex.Pattern
+                    .compile("(\\d+)\\s*%").matcher(文案);
+            if (匹配.find()) {
+                百分 = Integer.parseInt(匹配.group(1));
+            }
+        } catch (Throwable 忽略) {
+            百分 = -1;
+        }
+        更新进度.setVisibility(View.VISIBLE);
+        if (百分 >= 0) {
+            更新进度.setIndeterminate(false);
+            更新进度.setProgress(Math.min(100, 百分));
+        } else {
+            更新进度.setIndeterminate(true);
         }
     }
 
@@ -583,6 +626,10 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
             更新状态文本.setTextColor(androidx.core.content.ContextCompat.getColor(
                     requireContext(), 有新版 ? R.color.强调色 : R.color.文本弱));
         }
+        if (更新按钮 != null) {
+            更新按钮.setText(有新版 ? "下载并安装" : "检查更新");
+        }
+        同步进度(文案);
     }
 
     /** 从「安装未知应用」页回来时，把已经下好的包接着装上。 */
@@ -597,6 +644,10 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
             if (更新状态文本 != null) {
                 更新状态文本.setText("下载中");
             }
+            if (更新按钮 != null) {
+                更新按钮.setText("查看下载进度");
+            }
+            同步进度(文案);
             更新提示.恢复下载界面(requireActivity());
             // 边下边长：每 800ms 把百分比刷到那一行上
             主线程.removeCallbacks(进度轮询);
@@ -608,13 +659,16 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
         if (偏好.待安装包().isEmpty()) {
             // 没有待装包就回到「去检查」的初始文案，别一直停在旧状态
             if (更新说明文本 != null && !更新提示.正在检查()) {
-                更新说明文本.setText("当前 " + 更新提示.当前版本名(requireContext())
-                        + " · 点一下取最新发布，有新版在这里下好再装");
+                更新说明文本.setText("点一下取最新发布，有新版在这里下好再装");
                 if (更新状态文本 != null) {
                     更新状态文本.setText("去检查");
                     更新状态文本.setTextColor(androidx.core.content.ContextCompat.getColor(
                             requireContext(), R.color.文本弱));
                 }
+                if (更新按钮 != null) {
+                    更新按钮.setText("检查更新");
+                }
+                同步进度("");
             }
             return;
         }
@@ -623,6 +677,9 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
             写更新状态("新版本已下载，点这里安装", true);
             if (更新状态文本 != null) {
                 更新状态文本.setText("去安装");
+            }
+            if (更新按钮 != null) {
+                更新按钮.setText("立即安装");
             }
             return;
         }
@@ -737,6 +794,18 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
             主线程.post(() -> {
                 if (通道文本 != null) {
                     通道文本.setText(结果);
+                }
+                // 标题右侧的状态胶囊：四项里通了几项，一眼就知道还差什么
+                View 徽标 = getView() == null ? null : getView().findViewById(R.id.set_channel_badge);
+                if (徽标 instanceof TextView) {
+                    int 通 = (根结果 ? 1 : 0) + (舒结果 ? 1 : 0) + (用量结果 ? 1 : 0) + (通知结果 ? 1 : 0);
+                    TextView 胶囊 = (TextView) 徽标;
+                    胶囊.setText(通 >= 4 ? "全部就绪" : ("已通 " + 通 + "/4"));
+                    android.content.Context 上下文 = getContext();
+                    if (上下文 != null) {
+                        胶囊.setTextColor(androidx.core.content.ContextCompat.getColor(上下文,
+                                通 > 0 ? R.color.品牌色深 : R.color.文本次级));
+                    }
                 }
                 更新自检(R.id.check_dot_root, R.id.check_state_root, 根结果,
                         "已授权", "未授权");
@@ -956,7 +1025,7 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
     public void onResume() {
         super.onResume();
         // 被切走的页面不做后台刷新，等真正显示出来再算（页面显示会再调一次）
-        if (!isVisible() || getView() == null) {
+        if (getView() == null || getView().getVisibility() != android.view.View.VISIBLE) {
             return;
         }
         同步开关();

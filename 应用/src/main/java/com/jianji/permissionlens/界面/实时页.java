@@ -406,6 +406,11 @@ public class 实时页 extends Fragment implements 轻事件总线.监听器, �
 
     @Override
     public void 收到(String 主题, Object 数据) {
+        // 主界面用 INVISIBLE 挡页面：不可见就别刷新列表，切回来时「页面显示」会补齐
+        View 视图 = getView();
+        if (视图 == null || 视图.getVisibility() != View.VISIBLE) {
+            return;
+        }
         if (轻事件总线.通道状态变化.equals(主题)) {
             刷新状态();
             return;

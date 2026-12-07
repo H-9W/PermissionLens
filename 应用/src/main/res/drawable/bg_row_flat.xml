@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 卡里的列表行：不要白底，只有一层很淡的按压水波，卡片本身才是那个“白” -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="#0F12A17B">
+    <item android:id="@android:id/mask">
+        <shape>
+            <solid android:color="#FFFFFF" />
+            <corners android:radius="16dp" />
+        </shape>
+    </item>
+</ripple>

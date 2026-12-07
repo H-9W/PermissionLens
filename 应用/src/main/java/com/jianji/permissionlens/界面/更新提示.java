@@ -171,6 +171,21 @@ public class 更新提示 {
         final boolean 自动模式 = 自动;
         final 状态监听 回调 = 监听;
         final String 当前 = 当前版本名(界面);
+        if (当前.isEmpty()) {
+            // 版本信息读不到时去比较，只会永远显示「有新版本」，把人往坑里带
+            检查中 = false;
+            if (监听 != null) {
+                监听.状态("读不到本机版本号", false);
+            }
+            if (!自动) {
+                new MaterialAlertDialogBuilder(界面, R.style.主题_对话框)
+                        .setTitle("读不到本机版本号")
+                        .setMessage("本应用的版本信息不完整，先重装一次当前版本，再点「检查更新」。")
+                        .setPositiveButton("知道了", null)
+                        .show();
+            }
+            return;
+        }
         后台.execute(() -> {
             更新信息 读到 = null;
             String 错误 = null;
@@ -323,8 +338,9 @@ public class 更新提示 {
                         new MaterialAlertDialogBuilder(界面, R.style.主题_对话框)
                                 .setTitle("下载没有完成")
                                 .setMessage("原因：" + (失败 == null ? "未知" : 失败)
-                                        + "\n可以等网络稳定后再点一次「检查更新」。")
-                                .setPositiveButton("知道了", null)
+                                        + "\n包还没有下完，可以直接重试；下了一半的文件已经清掉了。")
+                                .setNegativeButton("稍后", null)
+                                .setPositiveButton("重试", (对话, 序号) -> 开始下载(界面, 信息))
                                 .show();
                     }
                     return;
@@ -361,8 +377,8 @@ public class 更新提示 {
         if (对话框 == null || 界面 == null || 界面.isDestroyed() || !对话框.isShowing()) {
             return;
         }
-        View 视图 = 对话框.getWindow() == null ? null : 对话框.findViewById(R.id.dlg_update_bar);
-        if (视图 == null) {
+        ProgressBar 条 = 对话框.findViewById(R.id.dlg_update_bar);
+        if (条 == null) {
             return;
         }
         TextView 百分比 = 对话框.findViewById(R.id.dlg_update_percent);
@@ -370,18 +386,26 @@ public class 更新提示 {
         long 总 = 下载总;
         long 已 = 下载已;
         if (总 > 0) {
+            // 长度已知就画确定进度；未知时退回「转圈」，至少让人看出还在动
+            if (条.isIndeterminate()) {
+                条.setIndeterminate(false);
+            }
             int 值 = (int) Math.min(100, 已 * 100 / 总);
-            ((ProgressBar) 视图).setProgress(值);
+            条.setProgress(值);
             百分比.setText(值 + "%");
             体积.setText(体积文案(已) + " / " + 体积文案(总));
         } else {
-            ((ProgressBar) 视图).setProgress(0);
+            条.setProgress(0);
+            if (!条.isIndeterminate()) {
+                条.setIndeterminate(true);
+            }
             百分比.setText("下载中…");
             体积.setText(体积文案(已));
         }
     }
 
-    private static void 关闭进度框() {        try {
+    private static void 关闭进度框() {
+        try {
             AlertDialog 对话框 = 进度框;
             if (对话框 != null && 对话框.isShowing()) {
                 对话框.dismiss();

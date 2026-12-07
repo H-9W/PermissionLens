@@ -124,8 +124,14 @@ public class 应用页 extends Fragment implements 轻事件总线.监听器, �
         组.设选中(0, false);
     }
 
+    /** 主界面现在用 INVISIBLE 挡页面，Fragment 的 isVisible() 恒为 true，得自己看视图。 */
+    private boolean 在前台() {
+        View 视图 = getView();
+        return 视图 != null && 视图.getVisibility() == View.VISIBLE;
+    }
+
     private void 刷新() {
-        if (!isAdded() || !isVisible() || 正在加载) {
+        if (!isAdded() || !在前台() || 正在加载) {
             return;
         }
         正在加载 = true;
@@ -256,7 +262,7 @@ public class 应用页 extends Fragment implements 轻事件总线.监听器, �
 
     private void 安排刷新() {
         // 页面没显示就不刷，省下的 CPU 留给采集和正在看的页面
-        if (待刷新 || !isVisible()) {
+        if (待刷新 || !在前台()) {
             return;
         }
         待刷新 = true;

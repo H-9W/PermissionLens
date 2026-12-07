@@ -25,8 +25,10 @@ import com.jianji.permissionlens.采集.应用扫描器;
 import com.jianji.permissionlens.壳层.通道网关;
 import com.jianji.permissionlens.工具.轻事件总线;
 import com.jianji.permissionlens.模型.应用信息;
+import com.jianji.permissionlens.模型.风险画像;
 import com.jianji.permissionlens.存储.应用数据器;
 import com.jianji.permissionlens.存储.权限数据器;
+import com.jianji.permissionlens.存储.风险数据器;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -112,7 +114,7 @@ public class 应用页 extends Fragment implements 轻事件总线.监听器, �
     }
 
     private void 初始化筛选(滑动分段条 组) {
-        String[] 名称 = {"全部", "第三方", "系统", "敏感", "有记录"};
+        String[] 名称 = {"全部", "第三方", "系统", "高风险", "敏感", "有记录"};
         组.设置项(名称);
         组.设置回调(索引 -> {
             当前筛选 = 索引;
@@ -144,11 +146,23 @@ public class 应用页 extends Fragment implements 轻事件总线.监听器, �
                 }
                 敏感 = 权限数据器.敏感包名集合();
                 有记录 = 应用数据器.有使用记录包名集合();
+                风险数据器.算出并挂上(应用列表);
             } catch (Throwable 异常) {
                 应用列表 = new ArrayList<>();
                 敏感 = new HashSet<>();
                 有记录 = new HashSet<>();
             }
+            // 风险分高的排前面，同分按名称；没有风险数据的（无权限无记录）自然沉底
+            应用列表.sort((甲, 乙) -> {
+                int 甲分 = 甲.风险 == null ? -1 : 甲.风险.分数;
+                int 乙分 = 乙.风险 == null ? -1 : 乙.风险.分数;
+                if (甲分 != 乙分) {
+                    return 乙分 - 甲分;
+                }
+                String 甲名 = 甲.名称 == null ? "" : 甲.名称;
+                String 乙名 = 乙.名称 == null ? "" : 乙.名称;
+                return 甲名.compareToIgnoreCase(乙名);
+            });
             final List<应用信息> 结果 = 应用列表;
             final Set<String> 敏感结果 = 敏感;
             final Set<String> 有记录结果 = 有记录;
@@ -165,9 +179,13 @@ public class 应用页 extends Fragment implements 轻事件总线.监听器, �
                 有记录包名.clear();
                 有记录包名.addAll(有记录结果);
                 int 系统数 = 0;
+                int 高风险数 = 0;
                 for (应用信息 应用 : 全部数据) {
                     if (应用.系统应用) {
                         系统数++;
+                    }
+                    if (应用.风险 != null && 应用.风险.需要关注()) {
+                        高风险数++;
                     }
                 }
                 String 状态 = 通道网关.状态文本();
@@ -184,7 +202,7 @@ public class 应用页 extends Fragment implements 轻事件总线.监听器, �
                     三方数.setText(String.valueOf(全部数据.size() - 系统数));
                 }
                 if (记录数 != null) {
-                    记录数.setText(String.valueOf(有记录包名.size()));
+                    记录数.setText(String.valueOf(高风险数));
                 }
                 应用过滤();
             });
@@ -211,10 +229,13 @@ public class 应用页 extends Fragment implements 轻事件总线.监听器, �
             if (当前筛选 == 2 && !应用.系统应用) {
                 continue;
             }
-            if (当前筛选 == 3 && !敏感包名.contains(应用.包名)) {
+            if (当前筛选 == 3 && (应用.风险 == null || !应用.风险.需要关注())) {
                 continue;
             }
-            if (当前筛选 == 4 && !有记录包名.contains(应用.包名)) {
+            if (当前筛选 == 4 && !敏感包名.contains(应用.包名)) {
+                continue;
+            }
+            if (当前筛选 == 5 && !有记录包名.contains(应用.包名)) {
                 continue;
             }
             结果.add(应用);

@@ -130,6 +130,30 @@ public class 主界面 extends AppCompatActivity {
         }
         申请通知权限();
         恢复监控();
+        打开直达详情(意图);
+    }
+
+    /**
+     * 排障与自动化验收用：--es open 包名 直接进某个应用的详情页。
+     * 详情页本身是 exported=false，外部的 am start 起不来，只能由主界面转一手。
+     */
+    private void 打开直达详情(Intent 意图) {
+        if (意图 == null) {
+            return;
+        }
+        String 包名 = 意图.getStringExtra("open");
+        if (包名 == null || 包名.isEmpty()) {
+            return;
+        }
+        View 根 = findViewById(R.id.main_root);
+        if (根 == null) {
+            return;
+        }
+        根.postDelayed(() -> {
+            Intent 目标 = new Intent(主界面.this, 应用详情页.class);
+            目标.putExtra("包名", 包名);
+            startActivity(目标);
+        }, 900);
     }
 
     private void 初始化页签() {

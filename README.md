@@ -31,8 +31,8 @@
 
 <table>
 <tr>
-<td align="center"><sub>源码</sub><br><b>65</b> 个 Java 文件<br><sub>11,425 行</sub></td>
-<td align="center"><sub>资源</sub><br><b>78</b> 个 XML<br><sub>3,842 行</sub></td>
+<td align="center"><sub>源码</sub><br><b>68</b> 个 Java 文件<br><sub>11,803 行</sub></td>
+<td align="center"><sub>资源</sub><br><b>79</b> 个 XML<br><sub>3,896 行</sub></td>
 <td align="center"><sub>权限词典</sub><br><b>82</b> 条权限<br><sub>10 个分组</sub></td>
 <td align="center"><sub>AppOps</sub><br><b>61</b> 个操作<br><sub>中文释义</sub></td>
 <td align="center"><sub>数据表</sub><br><b>4</b> 张<br><sub>5 个索引</sub></td>
@@ -44,6 +44,7 @@
 <a href="#界面预览">界面预览</a> ·
 <a href="#解决什么问题">为什么需要</a> ·
 <a href="#核心能力">核心能力</a> ·
+<a href="#1-3-做了什么">1.3 做了什么</a> ·
 <a href="#1-2-3-做了什么">1.2.3 做了什么</a> ·
 <a href="#1-2-2-做了什么">1.2.2 做了什么</a> ·
 <a href="#1-2-1-做了什么">1.2.1 做了什么</a> ·
@@ -66,17 +67,17 @@
 
 ## 界面预览
 
-以下全部是真机截图，取自当前版本 **v1.2.3**（Redmi 24069RA21C · Android 16 · Root 通道 · 456 个应用 · 1220×2712）；导出页与报告页这一版没有改动，沿用 1.2.2 的图。
+以下全部是真机截图，取自当前版本 **v1.3**（Redmi 24069RA21C · Android 16 · Root 通道 · 456 个应用 · 1220×2712）；实时、权限、设置三页这一版没有改动，沿用 1.2.3 的图。
 
 <table>
 <tr>
-<td align="center" width="33%"><img src="docs/screenshots/01-apps.png" width="300"><br><b>应用</b><br><sub>456 个应用 · 94 个第三方 · 41 个有记录</sub></td>
+<td align="center" width="33%"><img src="docs/screenshots/01-apps.png" width="300"><br><b>应用</b><br><sub>按风险排序 · 456 个应用 · 16 个高风险</sub></td>
+<td align="center" width="33%"><img src="docs/screenshots/07-detail-risk.png" width="300"><br><b>应用详情</b><br><sub>风险 62 · 极高 · 三条依据逐条列出</sub></td>
 <td align="center" width="33%"><img src="docs/screenshots/02-live.png" width="300"><br><b>实时</b><br><sub>监控中 · 每 1 秒 · 双路核对 9 条 89%</sub></td>
-<td align="center" width="33%"><img src="docs/screenshots/03-permissions.png" width="300"><br><b>权限</b><br><sub>49 项 · 9,646 次调用 · 22 项敏感 · 噪音降权</sub></td>
 </tr>
 <tr>
+<td align="center"><img src="docs/screenshots/03-permissions.png" width="300"><br><b>权限</b><br><sub>49 项 · 9,646 次调用 · 22 项敏感 · 噪音降权</sub></td>
 <td align="center"><img src="docs/screenshots/05-export.png" width="300"><br><b>导出页</b><br><sub>1000 条 · 31 个应用 · 476 次拒绝</sub></td>
-<td align="center"><img src="docs/screenshots/06-report.png" width="300"><br><b>报告内容</b><br><sub>固定列宽表格 · 可左右滑动看全部列</sub></td>
 <td align="center"><img src="docs/screenshots/04-settings.png" width="300"><br><b>设置 · 授权通道</b><br><sub>Root 已授权 · 常驻会话复用 · 监控开启</sub></td>
 </tr>
 </table>
@@ -202,6 +203,50 @@
 <td><b>仓库存档入口</b></td>
 <td>设置页 → GitHub 仓库</td>
 <td>卡片直接跳 <code>github.com/H-9W/PermissionLens</code>，源码、问题、历史版本都在那儿</td>
+</tr>
+</table>
+
+## 1.3 做了什么
+
+1.2.x 解决的是「记录看不清」和「系统噪音霸榜」。但一千多条记录摊进列表之后，真正没解决的问题变成了：**先看谁**。1.3 换了一个更直接的问题——给每个应用算一个 0–100 的风险分，规则写死在代码里、理由逐条摆在界面上，列表按分数从高往低排。
+
+这个分数刻意不做成黑箱，也不假装是安全结论：它只回答「这个应用拿着多少高危权限、最近多久在后台动一次、被拦了还试不试」，四条规则、四句话，你对不上账就可以不看。
+
+<table>
+<tr>
+<th align="left">版本</th>
+<th align="left">改了什么</th>
+<th align="left">能感觉到的地方</th>
+</tr>
+<tr>
+<td><b>1.3</b></td>
+<td>新增 <code>工具/风险评分器.java</code> 与 <code>模型/风险画像.java</code>：0–100 分，由四类证据加权 —— 已授予的 3 级权限每项 +10（上限 40）、后台调用占比 ≥60% 且后台 ≥20 次 +20（≥30% 且 ≥10 次 +12，≥5 次 +6）、近 7 天被系统拒绝 ≥10 次 +12（≥3 次 +6）、72 小时没进前台但最近 24 小时仍有 ≥10 次调用 +12；系统应用整体按 55% 折算</td>
+<td>分数有出处：每个加分的理由都会以一句中文列出来，界面上能逐条对账</td>
+</tr>
+<tr>
+<td><b>1.3</b></td>
+<td>新增 <code>存储/风险数据器.java</code>：两次全表聚合（<code>权限表</code> 里已授予的 3 级权限、<code>事件表</code> 近 7 天的总数 / 后台 / 拒绝 / 近 24 小时数），在后台线程算完直接挂到 <code>应用信息.风险</code>，不额外建表、不写库</td>
+<td>456 个应用一次算完，列表打开就是带分数的，不需要等第二次加载</td>
+</tr>
+<tr>
+<td><b>1.3</b></td>
+<td>应用页改成按风险降序（同分按名称），筛选从五档变六档，多一档「<b>高风险</b>」；顶部第三格统计从「有记录」换成「<b>高风险 N</b>」；行内只在「高 / 极高」时显示分数，中低风险不占屏幕</td>
+<td>打开列表第一位就是最该看的那个；这台机器 456 个应用里 16 个进了高风险档</td>
+</tr>
+<tr>
+<td><b>1.3</b></td>
+<td>应用详情页头部新增「风险 62 · 极高」胶囊与一段浅暖底说明：<code>为什么是 62 分：已授予 3 项高危权限（读取图片、麦克风、相机）；近 7 天 54 次调用里有 54 次在后台；近 7 天被系统拒绝 14 次仍在尝试</code>，并在末尾写明这是排序的尺子、不是「这个应用在偷数据」的结论</td>
+<td>点进去不用猜：分怎么来的、为什么被标红，全写在名字下面</td>
+</tr>
+<tr>
+<td><b>1.3</b></td>
+<td>新增排障入口 <code>--es open 包名</code>：主界面收到后延时进入该应用的详情页（详情页本身 <code>exported=false</code>，外部 <code>am start</code> 起不来）</td>
+<td>自动化验收与排障可以直接落到某个应用的详情页，不用点列表</td>
+</tr>
+<tr>
+<td><b>1.3</b></td>
+<td>版本推进：<code>versionCode 15</code> / <code>versionName "1.3"</code></td>
+<td>设置页、关于页都显示 1.3</td>
 </tr>
 </table>
 
@@ -723,16 +768,16 @@ flowchart TD
 
 ## 快速开始
 
-**① 装上应用** —— 到 [Releases](https://github.com/H-9W/PermissionLens/releases/latest) 下载 `PermissionLens-1.2.3.apk`（debug 签名，Android 8.0+）：
+**① 装上应用** —— 到 [Releases](https://github.com/H-9W/PermissionLens/releases/latest) 下载 `PermissionLens-1.3.apk`（debug 签名，Android 8.0+）：
 
 ```bash
-adb install -r PermissionLens-1.2.3.apk
+adb install -r PermissionLens-1.3.apk
 ```
 
 被系统拦截时（HyperOS 提示「安装被用户取消」）用 Root 安装：
 
 ```bash
-adb push PermissionLens-1.2.3.apk /data/local/tmp/q.apk
+adb push PermissionLens-1.3.apk /data/local/tmp/q.apk
 adb shell su -c "pm install -r /data/local/tmp/q.apk"
 ```
 
@@ -832,9 +877,9 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 <th align="left">数值</th>
 <th align="left">说明</th>
 </tr>
-<tr><td>APK</td><td>5,939,408 字节（5.7 MB）</td><td>debug 构建，含全部词典与图标缓存逻辑</td></tr>
-<tr><td>Java 代码</td><td>65 个文件 / 11,425 行</td><td>类名、方法名、字段名全中文</td></tr>
-<tr><td>资源</td><td>78 个 XML / 3,842 行</td><td>布局、主题、drawable、菜单</td></tr>
+<tr><td>APK</td><td>6,994,002 字节（6.7 MB）</td><td>debug 构建，含全部词典与图标缓存逻辑</td></tr>
+<tr><td>Java 代码</td><td>68 个文件 / 11,803 行</td><td>类名、方法名、字段名全中文</td></tr>
+<tr><td>资源</td><td>79 个 XML / 3,896 行</td><td>布局、主题、drawable、菜单</td></tr>
 <tr><td>列表刷新</td><td>只刷变化行</td><td>应用详情整页单列表，屏外行不参与绑定</td></tr>
 <tr><td>全量校准</td><td>6 秒 / 456 应用</td><td>HyperOS 16 + Root 实测</td></tr>
 <tr><td>事件索引</td><td>5 个</td><td>时间、包名、权限名及两组组合索引</td></tr>
@@ -891,7 +936,7 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 │   ├── badges/            11 枚自托管 SVG 徽章
 │   ├── icons/             10 枚功能图标（24 网格描边风格）
 │   ├── diagrams/          分层架构、权限词典分布、数据模型
-│   └── screenshots/       6 张 v1.2.3 真机截图（导出与报告两张沿用 1.2.2）
+│   ├── screenshots/       7 张真机截图（1.3：应用页与风险详情；其余沿用 1.2.3）
 ├── gradle/wrapper/        Gradle 8.14.3
 ├── CHANGELOG.md           逐版变更
 ├── 设计说明.md             架构、数据来源、界面规范、降级策略
@@ -916,7 +961,14 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 <th align="center">下载</th>
 </tr>
 <tr>
-<td><b>v1.2.3</b><br><sub>versionCode 14 · 当前</sub></td>
+<td><b>v1.3</b><br><sub>versionCode 15 · 当前</sub></td>
+<td><code>PermissionLens-1.3.apk</code></td>
+<td align="right">6,994,002</td>
+<td><code>B45CFE0BEDB12539</code></td>
+<td align="center"><a href="https://github.com/H-9W/PermissionLens/releases/download/v1.3/PermissionLens-1.3.apk">下载</a></td>
+</tr>
+<tr>
+<td><b>v1.2.3</b><br><sub>versionCode 14</sub></td>
 <td><code>PermissionLens-1.2.3.apk</code></td>
 <td align="right">5,939,408</td>
 <td><code>364B9C832F118871</code></td>
@@ -1002,7 +1054,11 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 <th align="left">变更</th>
 </tr>
 <tr>
-<td><b>v1.2.3</b><br><sub>当前版本</sub><br><sub>versionCode 14</sub></td>
+<td><b>v1.3</b><br><sub>当前版本</sub><br><sub>versionCode 15</sub></td>
+<td>给每个应用算一个 0–100 的风险分（高危权限、后台占比、被拒重试、影子活跃四类证据，系统应用 55% 折算），规则写在 <code>风险评分器</code> 里、理由逐条显示；应用页改为按风险降序、筛选新增「高风险」档、第三格统计换成「高风险 N」，行内只在高低两档显示分数；详情页加风险胶囊与依据说明；新增 <code>--es open 包名</code> 排障入口；versionCode 14 → 15。</td>
+</tr>
+<tr>
+<td><b>v1.2.3</b><br><sub>versionCode 14</sub></td>
 <td>修掉 1.2.2 那条形同虚设的实时页过滤（原来拿中文名比操作名，条件恒假，现按 <code>USAGE_STATS</code> 权限名判）；权限词典新增噪音权限表与 <code>是否噪音权限()</code>，<code>GET_USAGE_STATS</code> 归入噪音、补 <code>START_FOREGROUND</code> 别名；权限页新增「系统噪音」降权排序与「· 系统噪音」标记（只排序不改计数）；统计里彻底跳过本应用，「主要来源」不再出现自己；页面入口补纯 ASCII 的 <code>--ei page N</code> 键；在 Android 16 / HyperOS 3 的 Redmi 机器上验收；versionCode 13 → 14。</td>
 </tr>
 <tr>
@@ -1095,19 +1151,18 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 
 <table>
 <tr><th align="left">What</th><th align="left">How</th></tr>
-<tr><td>Version</td><td>v1.2.3 — fixes the self-collection filter on the Live tab (it compared a Chinese label against an operation name, so the condition was never true; it now matches the <code>USAGE_STATS</code> permission name); adds a noise-permission table and <code>是否噪音权限()</code>, reclassifies <code>GET_USAGE_STATS</code>, and registers the Android 12+ alias <code>START_FOREGROUND</code>; the Permissions tab now demotes system-noise permissions (sort-only, counts untouched) and appends a “· 系统噪音” suffix; the app's own package is excluded from sources and per-permission details; a pure-ASCII <code>--ei page N</code> entry point was added for adb; verified on a Redmi device running Android 16 / HyperOS 3</td></tr>
+<tr><td>Version</td><td>v1.3 — every app now gets a 0–100 risk score built from four transparent rules: granted level-3 permissions (+10 each, capped at 40), the share of calls made in the background (up to +20), retries after being denied (up to +12), and staying active in the background after 72h without a foreground visit (+12); system apps are scaled to 55%. The Apps tab sorts by score, adds a “高风险” filter and shows the score only for the high / very-high tiers; the detail header shows the score plus a per-rule breakdown, explicitly labelled as a ranking aid rather than a security verdict; a new <code>--es open &lt;pkg&gt;</code> entry point jumps straight to an app detail page for automated checks</td></tr>
 <tr><td>UI</td><td>Material 3, edge-to-edge, custom green seed color, four tabs: Apps · Live · Permissions · Settings</td></tr>
 <tr><td>Privilege</td><td>Root (<code>uid=0</code>) or Shizuku (<code>uid=2000</code>); without either, a limited read-only mode</td></tr>
 <tr><td>Data</td><td>Parses <code>pm list packages</code>, <code>dumpsys package</code>, <code>appops get</code>, <code>dumpsys appops</code>, <code>dumpsys activity recents</code>, <code>ps -A</code> — no daemon, no network</td></tr>
 <tr><td>Storage</td><td>Four SQLite tables deduplicated by an event fingerprint; one-tap calibration re-reads everything and fixes wrong foreground / background flags</td></tr>
 <tr><td>Privacy</td><td>No <code>INTERNET</code> permission at all; everything stays in a local database</td></tr>
-<tr><td>Source</td><td>65 Java files / 11,425 lines, fully Chinese-identified classes / methods / layouts / DB columns, no Kotlin or Compose</td></tr>
+<tr><td>Source</td><td>68 Java files / 11,803 lines, fully Chinese-identified classes / methods / layouts / DB columns, no Kotlin or Compose</td></tr>
 </table>
 
-Build: AGP 8.10.0 · Gradle 8.14.3 · JDK 17 · minSdk 26 · targetSdk 35. Download the latest APK (5.7 MB, v1.2.3) from [Releases](https://github.com/H-9W/PermissionLens/releases/latest).
+Build: AGP 8.10.0 · Gradle 8.14.3 · JDK 17 · minSdk 26 · targetSdk 35. Download the latest APK (6.7 MB, v1.3) from [Releases](https://github.com/H-9W/PermissionLens/releases/latest).
 
 </details>
-
 
 
 

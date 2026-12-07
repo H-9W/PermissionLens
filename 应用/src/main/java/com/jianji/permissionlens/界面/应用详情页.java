@@ -24,6 +24,7 @@ import com.jianji.permissionlens.模型.应用信息;
 import com.jianji.permissionlens.存储.应用数据器;
 import com.jianji.permissionlens.存储.事件数据器;
 import com.jianji.permissionlens.存储.权限数据器;
+import com.jianji.permissionlens.存储.风险数据器;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -177,6 +178,13 @@ public class 应用详情页 extends AppCompatActivity implements 管控底部�
                 事件 = 事件数据器.查询应用(包名, 20);
             } catch (Throwable 忽略) {
                 // 无记录时留空
+            }
+            try {
+                if (当前应用 != null) {
+                    当前应用.风险 = 风险数据器.单个(当前应用);
+                }
+            } catch (Throwable 忽略) {
+                // 算不出来就不显示风险胶囊，其余照常
             }
             final 应用信息 结果应用 = 当前应用;
             final List<权限条目> 结果权限 = 排序(权限);

@@ -24,6 +24,8 @@ public class 应用信息 {
     public String 最近使用摘要 = "";
     public Drawable 图标;
     public List<权限条目> 权限清单 = new ArrayList<>();
+    /** 加载后由 风险数据器 填进来；没算过时为空。 */
+    public 风险画像 风险;
 
     public String 身份文案() {
         return 系统应用 ? "系统应用" : "第三方应用";

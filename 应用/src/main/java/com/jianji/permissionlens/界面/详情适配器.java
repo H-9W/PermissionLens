@@ -18,6 +18,7 @@ import com.jianji.permissionlens.工具.时间格式;
 import com.jianji.permissionlens.模型.权限事件;
 import com.jianji.permissionlens.模型.权限条目;
 import com.jianji.permissionlens.模型.应用信息;
+import com.jianji.permissionlens.模型.风险画像;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -212,6 +213,26 @@ public class 详情适配器 extends RecyclerView.Adapter<RecyclerView.ViewHolde
             信息.append("本地暂无扫描记录，权限清单来自系统实时读取");
         }
         行.元信息.setText(信息.toString());
+
+        风险画像 风险 = 应用 == null ? null : 应用.风险;
+        if (风险 != null && 风险.有数据() && 风险.需要关注()) {
+            行.风险徽标.setVisibility(View.VISIBLE);
+            行.风险徽标.setText("风险 " + 风险.分数 + " · " + 风险.档位名());
+            行.风险徽标.setTextColor(应用适配器.档位颜色(行.风险徽标.getContext(), 风险.档位));
+            StringBuilder 理由 = new StringBuilder("为什么是 " + 风险.分数 + " 分：");
+            for (int 索引 = 0; 索引 < 风险.理由.size(); 索引++) {
+                if (索引 > 0) {
+                    理由.append("；");
+                }
+                理由.append(风险.理由.get(索引));
+            }
+            理由.append("\n这是排序用的尺子，不是“这个应用在偷数据”的结论。");
+            行.风险理由.setVisibility(View.VISIBLE);
+            行.风险理由.setText(理由.toString());
+        } else {
+            行.风险徽标.setVisibility(View.GONE);
+            行.风险理由.setVisibility(View.GONE);
+        }
     }
 
     private void 绑定权限(权限持有 行, 权限条目 条目) {
@@ -382,6 +403,8 @@ public class 详情适配器 extends RecyclerView.Adapter<RecyclerView.ViewHolde
         final TextView 包名;
         final TextView 类型徽标;
         final TextView 权限徽标;
+        final TextView 风险徽标;
+        final TextView 风险理由;
         final TextView 元信息;
 
         头部持有(View 视图) {
@@ -391,6 +414,8 @@ public class 详情适配器 extends RecyclerView.Adapter<RecyclerView.ViewHolde
             包名 = 视图.findViewById(R.id.detail_pkg);
             类型徽标 = 视图.findViewById(R.id.detail_badge_type);
             权限徽标 = 视图.findViewById(R.id.detail_badge_perm);
+            风险徽标 = 视图.findViewById(R.id.detail_badge_risk);
+            风险理由 = 视图.findViewById(R.id.detail_risk_reason);
             元信息 = 视图.findViewById(R.id.detail_meta);
         }
     }

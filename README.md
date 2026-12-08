@@ -31,8 +31,8 @@
 
 <table>
 <tr>
-<td align="center"><sub>源码</sub><br><b>73</b> 个 Java 文件<br><sub>13,377 行</sub></td>
-<td align="center"><sub>资源</sub><br><b>87</b> 个 XML<br><sub>4,757 行</sub></td>
+<td align="center"><sub>源码</sub><br><b>73</b> 个 Java 文件<br><sub>13,373 行</sub></td>
+<td align="center"><sub>资源</sub><br><b>87</b> 个 XML<br><sub>4,706 行</sub></td>
 <td align="center"><sub>权限词典</sub><br><b>82</b> 条权限<br><sub>10 个分组</sub></td>
 <td align="center"><sub>AppOps</sub><br><b>61</b> 个操作<br><sub>中文释义</sub></td>
 <td align="center"><sub>数据表</sub><br><b>4</b> 张<br><sub>5 个索引</sub></td>
@@ -44,7 +44,7 @@
 <a href="#界面预览">界面预览</a> ·
 <a href="#解决什么问题">为什么需要</a> ·
 <a href="#核心能力">核心能力</a> ·
-<a href="#1-3-3-做了什么">1.3.3 做了什么</a> ·
+<a href="#1-3-4-做了什么">1.3.4 做了什么</a> · <a href="#1-3-3-做了什么">1.3.3 做了什么</a> ·
 <a href="#1-3-1-做了什么">1.3.1 做了什么</a> ·
 <a href="#1-3-做了什么">1.3 做了什么</a> ·
 <a href="#1-2-3-做了什么">1.2.3 做了什么</a> ·
@@ -69,7 +69,7 @@
 
 ## 界面预览
 
-以下全部是真机截图，取自两台机器：**1.3.3 的全部图（01 / 02 / 03 / 13–16）与更新链路三张（10–12）来自 PELM00 · Android 13 · ColorOS · 1080×2400**，其余（应用详情、导出、旧版更新行）来自 v1.3.1 时的 Redmi 24069RA21C（Android 16 · Root 通道 · 456 个应用 · 1220×2712）。
+以下全部是真机截图，取自两台机器：**1.3.4（界面与 1.3.3 相同）的全部图（01 / 02 / 03 / 13–16）与更新链路三张（10–12）来自 PELM00 · Android 13 · ColorOS · 1080×2400**，其余（应用详情、导出、旧版更新行）来自 v1.3.1 时的 Redmi 24069RA21C（Android 16 · Root 通道 · 456 个应用 · 1220×2712）。
 
 <table>
 <tr>
@@ -217,6 +217,42 @@
 <td>卡片直接跳 <code>github.com/H-9W/PermissionLens</code>，源码、问题、历史版本都在那儿</td>
 </tr>
 </table>
+
+## 1.3.4 做了什么
+
+1.3.3 把底栏修到能摸、把手感做到满帧，剩下的是**点页签切过去那一帧**：真机上最慢的 5% 还有 150ms，看着就是「点下去了，画面过一会儿才跟上」。这一版只动这一件事，界面一个像素没改。
+
+<table>
+<tr>
+<th align="left">版本</th>
+<th align="left">改了什么</th>
+<th align="left">能感觉到的地方</th>
+</tr>
+<tr>
+<td><b>1.3.4</b></td>
+<td><code>界面/主界面.java</code> 的 <code>执行显示()</code> 不再每次切页都 <code>beginTransaction</code> / <code>show</code> / <code>commitNowAllowingStateLoss</code>：四个页面都在同一个容器里，切页只改视图的 <code>VISIBLE / INVISIBLE</code>；只有某一页第一次出现时才提交一次 <code>add</code></td>
+<td>点页签不再「先算一遍再看」：那一帧只剩「换谁可见」加「胶囊起步」。事务不进 <code>FragmentManager</code>，<code>onHiddenChanged</code> 与整容器的重新布局也就不再跟着每次点击跑一遍</td>
+</tr>
+<tr>
+<td><b>1.3.4</b></td>
+<td>切页后的数据刷新再往后挪：<code>页面容器.postDelayed(刷新, 250)</code>；判断改成看视图 <code>VISIBLE</code>（不再用 <code>Fragment.isHidden()</code>），页面已经切走就不刷</td>
+<td>「切过去之后列表再跳一下」被推到画面落定之后；快速来回点不会给后台多压一次查库</td>
+</tr>
+<tr>
+<td><b>1.3.4</b></td>
+<td>保留排查开关 <code>临时关闭刷新</code>（当前 <code>false</code>）：关掉它能单独量出「切页本身」的成本，以后要再调不用临时改代码</td>
+<td>对照实验随时能做：1.3.3 上关掉刷新，切页 p99 从 150ms 掉到 61ms，才定下这次改动方向</td>
+</tr>
+<tr>
+<td><b>1.3.4</b></td>
+<td>版本推进：<code>versionCode 19</code> / <code>versionName "1.3.4"</code>；关于页「这一版改了什么」与版本历史换成 1.3.4 条目</td>
+<td>设置页、关于页、页脚都显示 1.3.4</td>
+</tr>
+</table>
+
+这一版没动界面，所以下面 `## 界面预览` 里的图仍是 1.3.3 那一批。
+
+**这一版没在真机上复测帧数**：打包时手机掉线（`adb devices` 为空）。改动方向来自 1.3.3 上的对照实验（关掉切页后的刷新，p99 从 150ms 掉到 61ms）；`临时关闭刷新` 开关留着，设备接上就能补这组数。
 
 ## 1.3.3 做了什么
 
@@ -973,16 +1009,16 @@ flowchart TD
 
 ## 快速开始
 
-**① 装上应用** —— 到 [Releases](https://github.com/H-9W/PermissionLens/releases/latest) 下载 `PermissionLens-1.3.3.apk`（debug 签名，Android 8.0+）：
+**① 装上应用** —— 到 [Releases](https://github.com/H-9W/PermissionLens/releases/latest) 下载 `PermissionLens-1.3.4.apk`（debug 签名，Android 8.0+）：
 
 ```bash
-adb install -r PermissionLens-1.3.3.apk
+adb install -r PermissionLens-1.3.4.apk
 ```
 
 被系统拦截时（HyperOS 提示「安装被用户取消」）用 Root 安装：
 
 ```bash
-adb push PermissionLens-1.3.3.apk /data/local/tmp/q.apk
+adb push PermissionLens-1.3.4.apk /data/local/tmp/q.apk
 adb shell su -c "pm install -r /data/local/tmp/q.apk"
 ```
 
@@ -1082,9 +1118,9 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 <th align="left">数值</th>
 <th align="left">说明</th>
 </tr>
-<tr><td>APK</td><td>5,971,819 字节（5.7 MB）</td><td>debug 构建，含全部词典与图标缓存逻辑</td></tr>
-<tr><td>Java 代码</td><td>73 个文件 / 13,377 行</td><td>类名、方法名、字段名全中文</td></tr>
-<tr><td>资源</td><td>87 个 XML / 4,757 行</td><td>布局、主题、drawable、菜单</td></tr>
+<tr><td>APK</td><td>5,967,723 字节（5.7 MB）</td><td>debug 构建，含全部词典与图标缓存逻辑</td></tr>
+<tr><td>Java 代码</td><td>73 个文件 / 13,373 行</td><td>类名、方法名、字段名全中文</td></tr>
+<tr><td>资源</td><td>87 个 XML / 4,706 行</td><td>布局、主题、drawable、菜单</td></tr>
 <tr><td>列表刷新</td><td>只刷变化行</td><td>应用详情整页单列表，屏外行不参与绑定</td></tr>
 <tr><td>全量校准</td><td>6 秒 / 456 应用</td><td>HyperOS 16 + Root 实测</td></tr>
 <tr><td>事件索引</td><td>5 个</td><td>时间、包名、权限名及两组组合索引</td></tr>
@@ -1141,7 +1177,7 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 │   ├── badges/            11 枚自托管 SVG 徽章
 │   ├── icons/             10 枚功能图标（24 网格描边风格）
 │   ├── diagrams/          分层架构、权限词典分布、数据模型
-│   ├── screenshots/       12 张真机截图（10–12 为安装链路，13–16 为 1.3.3 的设置页/更新面板/关于页/冷启动）
+│   ├── screenshots/       12 张真机截图（10–12 为安装链路，13–16 为 1.3.3 的设置页/更新面板/关于页/冷启动，1.3.4 未改界面）
 ├── gradle/wrapper/        Gradle 8.14.3
 ├── CHANGELOG.md           逐版变更
 ├── 设计说明.md             架构、数据来源、界面规范、降级策略
@@ -1166,7 +1202,14 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 <th align="center">下载</th>
 </tr>
 <tr>
-<td><b>v1.3.3</b><br><sub>versionCode 18 · 当前</sub></td>
+<td><b>v1.3.4</b><br><sub>versionCode 19 · 当前</sub></td>
+<td><code>PermissionLens-1.3.4.apk</code></td>
+<td align="right">5,967,723</td>
+<td><code>55EC42B98A3E729E</code></td>
+<td align="center"><a href="https://github.com/H-9W/PermissionLens/releases/download/v1.3.4/PermissionLens-1.3.4.apk">下载</a></td>
+</tr>
+<tr>
+<td><b>v1.3.3</b><br><sub>versionCode 18</sub></td>
 <td><code>PermissionLens-1.3.3.apk</code></td>
 <td align="right">5,971,819</td>
 <td><code>7CFE03D8125FBBDA</code></td>
@@ -1280,7 +1323,11 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 <th align="left">变更</th>
 </tr>
 <tr>
-<td><b>v1.3.3</b><br><sub>当前版本</sub><br><sub>versionCode 18</sub></td>
+<td><b>v1.3.4</b><br><sub>当前版本</sub><br><sub>versionCode 19</sub></td>
+<td>只修「点页签切过去那一帧」：切页不再每次走 <code>FragmentManager</code>（原来是 <code>beginTransaction</code> + <code>show</code> + <code>commitNowAllowingStateLoss</code>，<code>onHiddenChanged</code> 与整容器重新布局都跟着点击跑一遍）；四个页面本来就都在容器里，改成切页只改 <code>VISIBLE / INVISIBLE</code>，只有某页第一次出现才 <code>add</code> 一次。切页后的查库刷新再延到 250ms 之后，判断从 <code>Fragment.isHidden()</code> 改成看视图 <code>VISIBLE</code>，切走就不刷。保留 <code>临时关闭刷新</code> 开关做对照：1.3.3 上关掉它，切页 p99 从 150ms 掉到 61ms，这次改动方向就是这么定下来的。界面未改，versionCode 18 → 19。</td>
+</tr>
+<tr>
+<td><b>v1.3.3</b><br><sub>versionCode 18</sub></td>
 <td>三件事：底栏重做成「电量检测系统」那种悬浮胶囊（手势从按下的瞬间就接管、胶囊贴手指、松手 160ms 吸附），顺手修掉 1.3.2 里被 insets 吃成 43dp 的底栏高度、把玻璃改成自绘（原来走 background 在 ColorOS 上被吃成透明）；切页去掉 <code>setTypeface(BOLD)</code> 的字重重排、只刷旧新两项颜色、把另外三页预热，<code>gfxinfo</code> 的 janky 从 23.53% 降到 15.38%、p90 从 73ms 降到 53ms；冷启动补 <code>enforceNavigationBarContrast=false</code> 与 <code>windowSplashScreenBackground</code>、布局铺到手势条底下，第一帧就是页面底色。界面侧重排设置页（纯白卡片不描边、卡内不再套白行、按钮两列等宽、授权通道「已通 N/4」胶囊、检查更新升级成带进度条的面板），关于页从 WebView 换成原生页并把检查更新做成一块完整的卡。versionCode 17 → 18。</td>
 </tr>
 <tr>
@@ -1395,7 +1442,7 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 <tr><td>Data</td><td>Parses <code>pm list packages</code>, <code>dumpsys package</code>, <code>appops get</code>, <code>dumpsys appops</code>, <code>dumpsys activity recents</code>, <code>ps -A</code> — no daemon, no network</td></tr>
 <tr><td>Storage</td><td>Four SQLite tables deduplicated by an event fingerprint; one-tap calibration re-reads everything and fixes wrong foreground / background flags</td></tr>
 <tr><td>Privacy</td><td><code>INTERNET</code> is used once per update check to read GitHub Releases and to download the APK; nothing else leaves the device, all records stay in a local database</td></tr>
-<tr><td>Source</td><td>73 Java files / 13,377 lines, fully Chinese-identified classes / methods / layouts / DB columns, no Kotlin or Compose</td></tr>
+<tr><td>Source</td><td>73 Java files / 13,373 lines, fully Chinese-identified classes / methods / layouts / DB columns, no Kotlin or Compose</td></tr>
 </table>
 
 Build: AGP 8.10.0 · Gradle 8.14.3 · JDK 17 · minSdk 26 · targetSdk 35. Download the latest APK (5.7 MB, v1.3.3) from [Releases](https://github.com/H-9W/PermissionLens/releases/latest).

@@ -409,24 +409,19 @@ public class 主界面 extends AppCompatActivity {
             return;
         }
 
-        FragmentTransaction 事务 = getSupportFragmentManager().beginTransaction();
-        事务.setReorderingAllowed(true);
+        // 切页不再进 FragmentManager：四页都已经 add 在同一个容器里，切页只是「谁可见」。
+        // 只有这一页是刚创建的，才提交一次事务；commitNow 会走一遍生命周期 + 整容器重新布局，
+        // 放在每次点击里就是那 150ms 的尖峰来源。
         if (目标.getId() == View.NO_ID || 目标.getFragmentManager() == null) {
+            FragmentTransaction 事务 = getSupportFragmentManager().beginTransaction();
+            事务.setReorderingAllowed(true);
             事务.add(R.id.page_container, 目标, String.valueOf(编号));
-        }
-        // 不 hide：hide 把视图设成 GONE，子视图会从布局里摘掉，切回来时整页重新测量。
-        // 四页都留在布局里，只用 INVISIBLE 挡住绘制——切页不从布局开始，只从绘制开始。
-        for (Fragment 页面 : 页面缓存.values()) {
-            if (页面 == 目标) {
-                continue;
-            }
-            if (页面.isAdded() && 页面.isHidden()) {
-                事务.show(页面);
+            事务.commitNowAllowingStateLoss();
+            View 新视图 = 目标.getView();
+            if (新视图 != null) {
+                新视图.setVisibility(View.INVISIBLE);
             }
         }
-        事务.show(目标);
-        // 同步提交：不允许事务排队，杜绝“两个页面同时可见”的中间状态
-        事务.commitNowAllowingStateLoss();
 
         boolean 首次显示 = 当前页面 != 目标;
         当前页面 = 目标;
@@ -434,10 +429,11 @@ public class 主界面 extends AppCompatActivity {
         统一可见性(目标);
 
         if (首次显示 && 目标 instanceof 可刷新 && !临时关闭刷新) {
-            // 先把画面摆出来，再查库：数据刷新放到两帧之后，别和切页抢同一帧
+            // 先把画面摆出来，再查库：数据刷新放到 250ms 之后，别和切页抢同一帧
             final Fragment 新页 = 目标;
             Runnable 刷新 = () -> {
-                if (新页.isAdded() && !新页.isHidden() && 新页 == 当前页面) {
+                View 视图 = 新页.getView();
+                if (新页.isAdded() && 视图 != null && 视图.getVisibility() == View.VISIBLE && 新页 == 当前页面) {
                     ((可刷新) 新页).页面显示();
                 }
             };

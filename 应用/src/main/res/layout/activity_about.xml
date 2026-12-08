@@ -129,7 +129,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:includeFontPadding="false"
-                android:text="当前版本 v1.3.3"
+                    android:text="当前版本 v1.3.4"
                 android:textColor="@color/文本主"
                 android:textSize="13sp" />
 
@@ -213,7 +213,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:includeFontPadding="false"
-                android:text="1.3.3 · 只动看得见、摸得着的地方"
+                android:text="1.3.4 · 只修切页那一帧"
                 android:textColor="@color/文本弱"
                 android:textSize="11sp" />
 
@@ -237,7 +237,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:lineSpacingExtra="3dp"
-                    android:text="底部导航整条重做：手指一按下就接管，胶囊贴着手指走、松手 90ms 吸到最近一页；位置改成量每个页签自己的边界来算，四格都居中、左右留白相等，不会再偏、也不会越界。"
+                    android:text="切页不再重建整页：四个页面一直留在容器里，切页只决定谁可见；只有第一次打开某一页才需要把它加进来，不再每次点击都走一遍页面事务。"
                     android:textColor="@color/文本主"
                     android:textSize="12.5sp" />
             </LinearLayout>
@@ -262,109 +262,13 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:lineSpacingExtra="3dp"
-                    android:text="切页不再顿一下：去掉选中项切字重的重排，只刷旧、新两项的颜色；四个页面一开始就在布局里，切页只换谁可见，不再整页重新测量。"
-                    android:textColor="@color/文本主"
-                    android:textSize="12.5sp" />
-            </LinearLayout>
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="9dp"
-                android:gravity="top"
-                android:orientation="horizontal">
-
-                <View
-                    android:layout_width="6dp"
-                    android:layout_height="6dp"
-                    android:layout_marginTop="7dp"
-                    android:layout_marginEnd="10dp"
-                    android:background="@drawable/bg_overlay_dot"
-                    android:backgroundTint="@color/品牌色" />
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:lineSpacingExtra="3dp"
-                    android:text="四页的小胶囊统一：应用筛选、实时筛选、权限排序，设置里的优先通道 / 刷新间隔 / 记录保留天数，都换成底栏同款白胶囊，按住跟着手指走。"
+                    android:text="切过去之后才查库：列表数据在切页 250ms 之后才刷新，切页那一帧只做画面，不和查库抢同一帧。"
                     android:textColor="@color/文本主"
                     android:textSize="12.5sp" />
             </LinearLayout>
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="9dp"
-                android:gravity="top"
-                android:orientation="horizontal">
 
-                <View
-                    android:layout_width="6dp"
-                    android:layout_height="6dp"
-                    android:layout_marginTop="7dp"
-                    android:layout_marginEnd="10dp"
-                    android:background="@drawable/bg_overlay_dot"
-                    android:backgroundTint="@color/品牌色" />
 
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:lineSpacingExtra="3dp"
-                    android:text="冷启动不再先闪一块白：关掉系统给导航栏垫的对比度底，布局一直铺到手势条底下，启动窗口就是页面本身。"
-                    android:textColor="@color/文本主"
-                    android:textSize="12.5sp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="9dp"
-                android:gravity="top"
-                android:orientation="horizontal">
-
-                <View
-                    android:layout_width="6dp"
-                    android:layout_height="6dp"
-                    android:layout_marginTop="7dp"
-                    android:layout_marginEnd="10dp"
-                    android:background="@drawable/bg_overlay_dot"
-                    android:backgroundTint="@color/品牌色" />
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:lineSpacingExtra="3dp"
-                    android:text="设置页重排：卡片改纯白无描边，卡里不再套一排白底小卡，按钮统一成两列等宽；授权通道加「已通 N/4」胶囊。"
-                    android:textColor="@color/文本主"
-                    android:textSize="12.5sp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="9dp"
-                android:gravity="top"
-                android:orientation="horizontal">
-
-                <View
-                    android:layout_width="6dp"
-                    android:layout_height="6dp"
-                    android:layout_marginTop="7dp"
-                    android:layout_marginEnd="10dp"
-                    android:background="@drawable/bg_overlay_dot"
-                    android:backgroundTint="@color/品牌色" />
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:lineSpacingExtra="3dp"
-                    android:text="关于页与检查更新：不再是一张网页，检查、下载、进度、安装都在这张卡里完成。"
-                    android:textColor="@color/文本主"
-                    android:textSize="12.5sp" />
-            </LinearLayout>
         </LinearLayout>
 
         <!-- 版本历史 -->
@@ -386,7 +290,7 @@
                 android:layout_height="wrap_content"
                 android:text="版本历史" />
 
-            <!-- 1.3.3 -->
+            <!-- 1.3.4 -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -398,7 +302,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:includeFontPadding="false"
-                    android:text="1.3.3"
+                    android:text="1.3.4"
                     android:textColor="@color/文本主"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -422,6 +326,47 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:gravity="end"
+                    android:text="2026-12-08"
+                    android:textColor="@color/文本弱"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:lineSpacingExtra="3dp"
+                android:text="切页不再重建整页 · 只改可见性 · 列表刷新挪到切过去之后"
+                android:textColor="@color/文本次级"
+                android:textSize="11.5sp" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/divider_line" />
+            <!-- 1.3.3 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
+                    android:text="1.3.3"
+                    android:textColor="@color/文本主"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="end"
                     android:text="2026-12-07"
                     android:textColor="@color/文本弱"
                     android:textSize="11sp" />
@@ -441,7 +386,6 @@
                 android:layout_height="1dp"
                 android:layout_marginTop="12dp"
                 android:background="@drawable/divider_line" />
-
             <!-- 1.3.2 -->
             <LinearLayout
                 android:layout_width="match_parent"

@@ -66,7 +66,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
                     android:includeFontPadding="false"
-                    android:text="v1.3.3 · 2026-12-07"
+                    android:text="v1.4 · 2026-12-12"
                     android:textColor="@color/文本次级"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -129,7 +129,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:includeFontPadding="false"
-                    android:text="当前版本 v1.3.4"
+                    android:text="当前版本 v1.4"
                 android:textColor="@color/文本主"
                 android:textSize="13sp" />
 
@@ -213,7 +213,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:includeFontPadding="false"
-                android:text="1.3.4 · 只修切页那一帧"
+                android:text="1.4 · 改过的都留痕"
                 android:textColor="@color/文本弱"
                 android:textSize="11sp" />
 
@@ -237,7 +237,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:lineSpacingExtra="3dp"
-                    android:text="切页不再重建整页：四个页面一直留在容器里，切页只决定谁可见；只有第一次打开某一页才需要把它加进来，不再每次点击都走一遍页面事务。"
+                    android:text="管控历史：每次改权限都记一条——谁、哪项、改成什么、成没成。设置页「数据」卡里点进去，失败的那条能看系统原话。"
                     android:textColor="@color/文本主"
                     android:textSize="12.5sp" />
             </LinearLayout>
@@ -262,7 +262,32 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:lineSpacingExtra="3dp"
-                    android:text="切过去之后才查库：列表数据在切页 250ms 之后才刷新，切页那一帧只做画面，不和查库抢同一帧。"
+                    android:text="批量管控：详情页右上角「更多」里，可以一次把能改的权限全改成仅前台或全改成拒绝；逐条写入、显示进度，结束给成功与失败的条数。"
+                    android:textColor="@color/文本主"
+                    android:textSize="12.5sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="9dp"
+                android:gravity="top"
+                android:orientation="horizontal">
+
+                <View
+                    android:layout_width="6dp"
+                    android:layout_height="6dp"
+                    android:layout_marginTop="7dp"
+                    android:layout_marginEnd="10dp"
+                    android:background="@drawable/bg_overlay_dot"
+                    android:backgroundTint="@color/品牌色" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:lineSpacingExtra="3dp"
+                    android:text="「清空全部记录」真的会连管控日志一起清掉。之前弹窗一直这么写，代码只删了使用记录，管控记录留着没动。"
                     android:textColor="@color/文本主"
                     android:textSize="12.5sp" />
             </LinearLayout>
@@ -290,7 +315,7 @@
                 android:layout_height="wrap_content"
                 android:text="版本历史" />
 
-            <!-- 1.3.4 -->
+            <!-- 1.4 -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -302,7 +327,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:includeFontPadding="false"
-                    android:text="1.3.4"
+                    android:text="1.4"
                     android:textColor="@color/文本主"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -320,6 +345,48 @@
                     android:text="当前"
                     android:textColor="@color/品牌色深"
                     android:textSize="10sp" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="end"
+                    android:text="2026-12-12"
+                    android:textColor="@color/文本弱"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:lineSpacingExtra="3dp"
+                android:text="管控历史成页 · 详情页批量管控 · 清空记录连审计一起清"
+                android:textColor="@color/文本次级"
+                android:textSize="11.5sp" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/divider_line" />
+
+            <!-- 1.3.4 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
+                    android:text="1.3.4"
+                    android:textColor="@color/文本主"
+                    android:textSize="13.5sp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="0dp"

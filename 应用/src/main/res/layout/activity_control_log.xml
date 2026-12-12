@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/页面背景"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/log_toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/页面背景"
+        android:minHeight="?attr/actionBarSize"
+        app:navigationIcon="@drawable/ic_back"
+        app:title="管控历史"
+        app:titleTextColor="@color/文本主" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/页边距"
+        android:paddingEnd="@dimen/页边距">
+
+        <TextView
+            android:id="@+id/log_summary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:letterSpacing="-0.02"
+            android:text="共 0 次"
+            android:textColor="@color/文本主"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/log_note"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:lineSpacingExtra="3dp"
+            android:text="每次改权限都会留一条：谁、哪项、改成什么、成没成。记录只存在本机。"
+            android:textColor="@color/文本次级"
+            android:textSize="11.5sp" />
+
+        <com.jianji.permissionlens.界面.滑动分段条
+            android:id="@+id/log_filter"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/分段条高"
+            android:layout_marginTop="12dp" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/log_list"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingStart="@dimen/页边距"
+            android:paddingTop="8dp"
+            android:paddingEnd="@dimen/页边距"
+            android:paddingBottom="24dp"
+            android:scrollbars="none" />
+
+        <TextView
+            android:id="@+id/log_empty"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:lineSpacingExtra="4dp"
+            android:paddingStart="40dp"
+            android:paddingEnd="40dp"
+            android:text="还没有管控记录。\n在应用详情里把某项权限改成「仅前台」或「拒绝」，这里就会记账。"
+            android:textColor="@color/文本弱"
+            android:textSize="12.5sp"
+            android:visibility="gone" />
+    </FrameLayout>
+</LinearLayout>

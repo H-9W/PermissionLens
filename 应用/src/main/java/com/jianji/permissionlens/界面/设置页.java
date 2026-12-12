@@ -199,6 +199,13 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
                     startActivity(new Intent(requireContext(), 导出页.class)));
         }
 
+        // 1.4：管控日志以前只写不读，这里给它一个入口
+        View 管控入口 = 视图.findViewById(R.id.set_log_entry);
+        if (管控入口 != null) {
+            管控入口.setOnClickListener(按钮 ->
+                    startActivity(new Intent(requireContext(), 管控历史页.class)));
+        }
+
         MaterialButton 清空 = 视图.findViewById(R.id.set_clear);
         if (清空 != null) {
             清空.setOnClickListener(按钮 -> 确认清空());
@@ -861,19 +868,35 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
         }
         后台.execute(() -> {
             String 摘要;
+            String 管控提示;
             try {
+                int 管控次数 = 管控日志数据器.计数();
+                int 失败次数 = 管控日志数据器.失败计数();
                 摘要 = "应用 " + 应用数据器.计数() + " 个 · 已授予权限 " + 应用数据器.已授予总数()
-                        + " 项 · 使用记录 " + 事件数据器.计数() + " 条 · 管控 " + 管控日志数据器.计数() + " 次";
+                        + " 项 · 使用记录 " + 事件数据器.计数() + " 条 · 管控 " + 管控次数 + " 次";
+                if (管控次数 == 0) {
+                    管控提示 = "每次改权限都留一条：谁、哪项、成没成";
+                } else if (失败次数 == 0) {
+                    管控提示 = "已记 " + 管控次数 + " 次，全都写进去了 · 点开看每一次";
+                } else {
+                    管控提示 = "已记 " + 管控次数 + " 次，其中 " + 失败次数 + " 次没成 · 点开看原因";
+                }
             } catch (Throwable 异常) {
                 摘要 = "数据统计失败：" + 异常.getMessage();
+                管控提示 = "每次改权限都留一条：谁、哪项、成没成";
             }
             final String 结果 = 摘要;
+            final String 提示 = 管控提示;
             if (!isAdded()) {
                 return;
             }
             主线程.post(() -> {
                 if (数据文本 != null) {
                     数据文本.setText(结果);
+                }
+                TextView 管控行 = getView() == null ? null : getView().findViewById(R.id.set_log_hint);
+                if (管控行 != null) {
+                    管控行.setText(提示);
                 }
                 刷新导出提示();
             });
@@ -971,6 +994,8 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
                 .setNegativeButton("取消", null)
                 .setPositiveButton("清空", (对话框, 位置) -> {
                     事件数据器.清空();
+                    // 1.4 修：文案一直写着「与管控日志」，代码之前只删了使用记录
+                    管控日志数据器.清空();
                     刷新数据摘要();
                     界面工具.提示(requireContext(), "已清空全部记录");
                 })

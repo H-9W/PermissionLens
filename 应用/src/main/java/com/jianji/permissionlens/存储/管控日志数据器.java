@@ -60,6 +60,25 @@ public class 管控日志数据器 {
         return 0;
     }
 
+    /** 设置页「清空全部记录」要连审计一起清：文案写着删管控日志，就得真删。 */
+    public static void 清空() {
+        数据库助手.取().getWritableDatabase().delete("管控日志表", null, null);
+    }
+
+    /** 失败条数：设置页那一行要能直接说「其中有几次没成」。 */
+    public static int 失败计数() {
+        Cursor 游标 = 数据库助手.取().getReadableDatabase()
+                .rawQuery("SELECT COUNT(*) FROM 管控日志表 WHERE 结果 = 0", null);
+        try {
+            if (游标.moveToFirst()) {
+                return 游标.getInt(0);
+            }
+        } finally {
+            游标.close();
+        }
+        return 0;
+    }
+
     private static String 文本(Cursor 游标, int 列) {
         String 值 = 游标.getString(列);
         return 值 == null ? "" : 值;

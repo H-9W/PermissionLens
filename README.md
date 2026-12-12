@@ -31,8 +31,8 @@
 
 <table>
 <tr>
-<td align="center"><sub>源码</sub><br><b>73</b> 个 Java 文件<br><sub>13,373 行</sub></td>
-<td align="center"><sub>资源</sub><br><b>87</b> 个 XML<br><sub>4,706 行</sub></td>
+<td align="center"><sub>源码</sub><br><b>76</b> 个 Java 文件<br><sub>15,337 行</sub></td>
+<td align="center"><sub>资源</sub><br><b>89</b> 个 XML<br><sub>5,405 行</sub></td>
 <td align="center"><sub>权限词典</sub><br><b>82</b> 条权限<br><sub>10 个分组</sub></td>
 <td align="center"><sub>AppOps</sub><br><b>61</b> 个操作<br><sub>中文释义</sub></td>
 <td align="center"><sub>数据表</sub><br><b>4</b> 张<br><sub>5 个索引</sub></td>
@@ -44,7 +44,7 @@
 <a href="#界面预览">界面预览</a> ·
 <a href="#解决什么问题">为什么需要</a> ·
 <a href="#核心能力">核心能力</a> ·
-<a href="#1-3-4-做了什么">1.3.4 做了什么</a> · <a href="#1-3-3-做了什么">1.3.3 做了什么</a> ·
+<a href="#1-4-做了什么">1.4 做了什么</a> · <a href="#1-3-4-做了什么">1.3.4 做了什么</a> · <a href="#1-3-3-做了什么">1.3.3 做了什么</a> ·
 <a href="#1-3-1-做了什么">1.3.1 做了什么</a> ·
 <a href="#1-3-做了什么">1.3 做了什么</a> ·
 <a href="#1-2-3-做了什么">1.2.3 做了什么</a> ·
@@ -69,7 +69,9 @@
 
 ## 界面预览
 
-以下全部是真机截图，取自两台机器：**1.3.4（界面与 1.3.3 相同）的全部图（01 / 02 / 03 / 13–16）与更新链路三张（10–12）来自 PELM00 · Android 13 · ColorOS · 1080×2400**，其余（应用详情、导出、旧版更新行）来自 v1.3.1 时的 Redmi 24069RA21C（Android 16 · Root 通道 · 456 个应用 · 1220×2712）。
+以下全部是真机截图，取自两台机器：**1.3.3 第二版界面的全部图（01 / 02 / 03 / 13–16）与更新链路三张（10–12）来自 PELM00 · Android 13 · ColorOS · 1080×2400**，其余（应用详情、导出、旧版更新行）来自 v1.3.1 时的 Redmi 24069RA21C（Android 16 · Root 通道 · 456 个应用 · 1220×2712）。
+
+> **1.4 还没有截图**：1.3.4 与 1.4 打包时设备都不在（`adb devices` 为空），所以下面仍是 1.3.3 的界面；其中 15「关于页」上的版本文案也是 1.3.3 的，应用里已经换成 1.4。1.4 新增的「管控历史」页同样没有图。
 
 <table>
 <tr>
@@ -163,6 +165,18 @@
 <td>允许 / 仅前台允许 / 拒绝 / 恢复系统默认，四档写入并记录管控日志</td>
 </tr>
 <tr>
+<td align="center"><img src="docs/icons/control.svg" width="22"></td>
+<td><b>批量管控</b></td>
+<td>应用详情 →「更多」</td>
+<td>一次把能改的权限全改成仅前台或全改成拒绝，逐条写入、显示进度，结束给成功与失败条数</td>
+</tr>
+<tr>
+<td align="center"><img src="docs/icons/summary.svg" width="22"></td>
+<td><b>管控历史</b></td>
+<td>设置页 → 数据 →「管控历史」</td>
+<td>每一次改动都留一条：时间、应用、权限、改成什么、成没成；失败的那条点开能看系统原话</td>
+</tr>
+<tr>
 <td align="center"><img src="docs/icons/summary.svg" width="22"></td>
 <td><b>权限维度汇总与排序</b></td>
 <td>权限页</td>
@@ -217,6 +231,44 @@
 <td>卡片直接跳 <code>github.com/H-9W/PermissionLens</code>，源码、问题、历史版本都在那儿</td>
 </tr>
 </table>
+
+## 1.4 做了什么
+
+1.3.x 一直在修「看得见的手感」，这一版补的是另一条线：**改完之后的回执**。
+
+「一键管控」一直写得进系统，但结果只有一句 Toast：成没成、改的是哪一项、失败时系统到底回了什么，关掉弹窗就散了。设置页那句「管控 N 次」甚至点不动——日志一直在写，没有人能读。这一版把这段路接通，顺带把「一条一条点」变成「一次改一批」。
+
+<table>
+<tr>
+<th align="left">版本</th>
+<th align="left">改了什么</th>
+<th align="left">能感觉到的地方</th>
+</tr>
+<tr>
+<td><b>1.4</b></td>
+<td>新增「管控历史」页（<code>界面/管控历史页.java</code> + <code>activity_control_log.xml</code>）：读 <code>管控日志表</code>，一行一条，可按全部 / 成功 / 失败筛</td>
+<td>每一行是时间、应用、哪项权限、改成什么、成功还是失败；点开是完整底细——成功后留的是真正执行的那条命令，失败后留的是系统原话</td>
+</tr>
+<tr>
+<td><b>1.4</b></td>
+<td>设置页「数据」卡里加了入口：摘要下面一行「管控历史」，副标题随时说「已记 N 次，其中 M 次没成」</td>
+<td>以前只知道改过 N 次，现在知道哪几次没成、为什么没成</td>
+</tr>
+<tr>
+<td><b>1.4</b></td>
+<td>应用详情页右上角「更多」：<b>全部改为仅前台</b> / <b>全部改为拒绝</b>。只挑「能管控、状态还不对、当前系统真能执行」的项，逐条写入并显示 <code>i / N · 成功 X</code></td>
+<td>几十项权限不用再一项项点；结束弹成功与失败条数，失败的给第一条原因，其余去管控历史看。系统应用批量拒绝会先警示「可能让拨号、短信、输入法不能用」</td>
+</tr>
+<tr>
+<td><b>1.4</b></td>
+<td>命令只在一处拼：新增 <code>工具/管控命令</code>，单条弹窗与批量共用；<code>管控日志数据器</code> 补 <code>失败计数()</code> 与 <code>清空()</code></td>
+<td>两条路径不会写出不一样的命令；「清空全部记录」终于真的连管控日志一起清（弹窗一直这么写，1.3.x 的代码只删了使用记录）</td>
+</tr>
+</table>
+
+这一版**没有动界面骨架**：底栏、四个页签、已有的卡片刻度都没变；新增的只有一个二级页和设置页卡里的一行。
+
+**没验到的**：这一版和 1.3.4 一样没能在真机上跑——打包时手机不在（`adb devices` 为空，重连无效）。编译、`apksigner verify`、`aapt2` 核对都过了，但「批量写四十项要多久」「管控历史长列表滑起来跟不跟手」还没有真机数字。设备接上就补这一组。
 
 ## 1.3.4 做了什么
 
@@ -1009,16 +1061,16 @@ flowchart TD
 
 ## 快速开始
 
-**① 装上应用** —— 到 [Releases](https://github.com/H-9W/PermissionLens/releases/latest) 下载 `PermissionLens-1.3.4.apk`（debug 签名，Android 8.0+）：
+**① 装上应用** —— 到 [Releases](https://github.com/H-9W/PermissionLens/releases/latest) 下载 `PermissionLens-1.4.apk`（debug 签名，Android 8.0+）：
 
 ```bash
-adb install -r PermissionLens-1.3.4.apk
+adb install -r PermissionLens-1.4.apk
 ```
 
 被系统拦截时（HyperOS 提示「安装被用户取消」）用 Root 安装：
 
 ```bash
-adb push PermissionLens-1.3.4.apk /data/local/tmp/q.apk
+adb push PermissionLens-1.4.apk /data/local/tmp/q.apk
 adb shell su -c "pm install -r /data/local/tmp/q.apk"
 ```
 
@@ -1118,9 +1170,9 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 <th align="left">数值</th>
 <th align="left">说明</th>
 </tr>
-<tr><td>APK</td><td>5,967,723 字节（5.7 MB）</td><td>debug 构建，含全部词典与图标缓存逻辑</td></tr>
-<tr><td>Java 代码</td><td>73 个文件 / 13,373 行</td><td>类名、方法名、字段名全中文</td></tr>
-<tr><td>资源</td><td>87 个 XML / 4,706 行</td><td>布局、主题、drawable、菜单</td></tr>
+<tr><td>APK</td><td>5,984,339 字节（5.7 MB）</td><td>debug 构建，含全部词典与图标缓存逻辑</td></tr>
+<tr><td>Java 代码</td><td>76 个文件 / 15,337 行</td><td>类名、方法名、字段名全中文</td></tr>
+<tr><td>资源</td><td>89 个 XML / 5,405 行</td><td>布局、主题、drawable、菜单</td></tr>
 <tr><td>列表刷新</td><td>只刷变化行</td><td>应用详情整页单列表，屏外行不参与绑定</td></tr>
 <tr><td>全量校准</td><td>6 秒 / 456 应用</td><td>HyperOS 16 + Root 实测</td></tr>
 <tr><td>事件索引</td><td>5 个</td><td>时间、包名、权限名及两组组合索引</td></tr>
@@ -1160,7 +1212,7 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 ├── 应用/
 │   ├── src/main/
 │   │   ├── java/com/jianji/permissionlens/
-│   │   │   ├── 界面/      主界面、四个页签、出口页（导出/报告）、应用详情、权限详情、后台运行页、适配器、管控底部弹窗
+│   │   │   ├── 界面/      主界面、四个页签、出口页（导出/报告）、应用详情、权限详情、管控历史、后台运行页、适配器、管控底部弹窗
 │   │   │   ├── 服务/      前台监控服务、通知工厂、悬浮窗管理器、开机接收器
 │   │   │   ├── 采集/      应用扫描器、权限状态读取器、权限操作读取器、历史解析器、
 │   │   │   │               前台追踪器、前台时间线读取器、快照采集器、双重校准器、后台运行读取器、校准器
@@ -1177,7 +1229,7 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 │   ├── badges/            11 枚自托管 SVG 徽章
 │   ├── icons/             10 枚功能图标（24 网格描边风格）
 │   ├── diagrams/          分层架构、权限词典分布、数据模型
-│   ├── screenshots/       12 张真机截图（10–12 为安装链路，13–16 为 1.3.3 的设置页/更新面板/关于页/冷启动，1.3.4 未改界面）
+│   ├── screenshots/       12 张真机截图（10–12 为安装链路，13–16 为 1.3.3 的设置页/更新面板/关于页/冷启动；1.4 新增的管控历史页与关于页新文案还没有真机截图）
 ├── gradle/wrapper/        Gradle 8.14.3
 ├── CHANGELOG.md           逐版变更
 ├── 设计说明.md             架构、数据来源、界面规范、降级策略
@@ -1202,7 +1254,14 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 <th align="center">下载</th>
 </tr>
 <tr>
-<td><b>v1.3.4</b><br><sub>versionCode 19 · 当前</sub></td>
+<td><b>v1.4</b><br><sub>versionCode 20 · 当前</sub></td>
+<td><code>PermissionLens-1.4.apk</code></td>
+<td align="right">5,984,339</td>
+<td><code>3FE791CF36C0FC63</code></td>
+<td align="center"><a href="https://github.com/H-9W/PermissionLens/releases/download/v1.4/PermissionLens-1.4.apk">下载</a></td>
+</tr>
+<tr>
+<td><b>v1.3.4</b><br><sub>versionCode 19</sub></td>
 <td><code>PermissionLens-1.3.4.apk</code></td>
 <td align="right">5,967,723</td>
 <td><code>55EC42B98A3E729E</code></td>
@@ -1323,7 +1382,11 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 <th align="left">变更</th>
 </tr>
 <tr>
-<td><b>v1.3.4</b><br><sub>当前版本</sub><br><sub>versionCode 19</sub></td>
+<td><b>v1.4</b><br><sub>当前版本</sub><br><sub>versionCode 20</sub></td>
+<td>把「当场改掉」补成闭环。<b>管控历史</b>成页：读 <code>管控日志表</code>，一行一条（时间、应用、哪项权限、改成什么、成没成），可按全部 / 成功 / 失败筛，点开看系统原话——成功了留的是真正执行的那条命令，失败了留的是系统返回的摘要；设置页「数据」卡里加入口，副标题随时说「已记 N 次，其中 M 次没成」。<b>批量管控</b>：应用详情右上角「更多」里「全部改为仅前台 / 全部改为拒绝」，只挑能管控、状态还不对、当前系统真能执行的项，逐条写入并显示 <code>i / N · 成功 X</code>，结束弹成功与失败条数；系统应用批量拒绝先警示可能影响拨号、短信、输入法。命令统一收到新的 <code>工具/管控命令</code>，单条弹窗与批量不再各拼一套。顺手修：「清空全部记录」此前只删使用记录，弹窗却写着连管控日志一起删；这次补上 <code>管控日志数据器.清空()</code>。界面骨架未动。versionCode 19 → 20。</td>
+</tr>
+<tr>
+<td><b>v1.3.4</b><br><sub>versionCode 19</sub></td>
 <td>只修「点页签切过去那一帧」：切页不再每次走 <code>FragmentManager</code>（原来是 <code>beginTransaction</code> + <code>show</code> + <code>commitNowAllowingStateLoss</code>，<code>onHiddenChanged</code> 与整容器重新布局都跟着点击跑一遍）；四个页面本来就都在容器里，改成切页只改 <code>VISIBLE / INVISIBLE</code>，只有某页第一次出现才 <code>add</code> 一次。切页后的查库刷新再延到 250ms 之后，判断从 <code>Fragment.isHidden()</code> 改成看视图 <code>VISIBLE</code>，切走就不刷。保留 <code>临时关闭刷新</code> 开关做对照：1.3.3 上关掉它，切页 p99 从 150ms 掉到 61ms，这次改动方向就是这么定下来的。界面未改，versionCode 18 → 19。</td>
 </tr>
 <tr>
@@ -1442,7 +1505,7 @@ adb shell su -c "pm install -r /data/local/tmp/q.apk"
 <tr><td>Data</td><td>Parses <code>pm list packages</code>, <code>dumpsys package</code>, <code>appops get</code>, <code>dumpsys appops</code>, <code>dumpsys activity recents</code>, <code>ps -A</code> — no daemon, no network</td></tr>
 <tr><td>Storage</td><td>Four SQLite tables deduplicated by an event fingerprint; one-tap calibration re-reads everything and fixes wrong foreground / background flags</td></tr>
 <tr><td>Privacy</td><td><code>INTERNET</code> is used once per update check to read GitHub Releases and to download the APK; nothing else leaves the device, all records stay in a local database</td></tr>
-<tr><td>Source</td><td>73 Java files / 13,373 lines, fully Chinese-identified classes / methods / layouts / DB columns, no Kotlin or Compose</td></tr>
+<tr><td>Source</td><td>76 Java files / 15,337 lines, fully Chinese-identified classes / methods / layouts / DB columns, no Kotlin or Compose</td></tr>
 </table>
 
 Build: AGP 8.10.0 · Gradle 8.14.3 · JDK 17 · minSdk 26 · targetSdk 35. Download the latest APK (5.7 MB, v1.3.3) from [Releases](https://github.com/H-9W/PermissionLens/releases/latest).

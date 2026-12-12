@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 详情页右上角的「更多」：批量管控与管控历史。不占版面，也不改列表结构 -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/menu_batch_foreground"
+        android:title="全部改为仅前台"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/menu_batch_deny"
+        android:title="全部改为拒绝"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/menu_control_log"
+        android:title="管控历史"
+        app:showAsAction="never" />
+</menu>

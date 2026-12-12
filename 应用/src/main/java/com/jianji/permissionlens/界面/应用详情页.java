@@ -1,10 +1,13 @@
 package com.jianji.permissionlens.界面;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.view.MenuItem;
 import android.view.View;
 
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -17,7 +20,10 @@ import com.jianji.permissionlens.采集.权限操作读取器;
 import com.jianji.permissionlens.采集.权限状态读取器;
 import com.jianji.permissionlens.工具.界面工具;
 import com.jianji.permissionlens.工具.权限词典;
+import com.jianji.permissionlens.工具.管控命令;
 import com.jianji.permissionlens.工具.时间格式;
+import com.jianji.permissionlens.壳层.执行结果;
+import com.jianji.permissionlens.壳层.通道网关;
 import com.jianji.permissionlens.模型.权限事件;
 import com.jianji.permissionlens.模型.权限条目;
 import com.jianji.permissionlens.模型.应用信息;
@@ -25,6 +31,7 @@ import com.jianji.permissionlens.存储.应用数据器;
 import com.jianji.permissionlens.存储.事件数据器;
 import com.jianji.permissionlens.存储.权限数据器;
 import com.jianji.permissionlens.存储.风险数据器;
+import com.jianji.permissionlens.存储.管控日志数据器;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -40,6 +47,9 @@ import java.util.concurrent.Executors;
  * 1.1 把原来「ScrollView 里套 RecyclerView」的结构换成一条 RecyclerView：
  * 头部、分节、权限行、记录行都是列表条目，只测量屏幕内的行，
  * 打开和滚动不再因为几百行同时候选而卡住。
+ *
+ * 1.4 在右上角「更多」里补了批量管控（全部仅前台 / 全部拒绝）与管控历史入口：
+ * 一条条点太慢，但批量写系统是有代价的动作，所以只放在菜单里，不摆在列表上。
  */
 public class 应用详情页 extends AppCompatActivity implements 管控底部弹窗.回调 {
 
@@ -56,6 +66,7 @@ public class 应用详情页 extends AppCompatActivity implements 管控底部�
     private RecyclerView 列表;
     private ExecutorService 后台;
     private boolean 正在刷新;
+    private boolean 批量中;
     private boolean 已展开全部权限;
     private long 上次刷新时间;
     private static final int 首屏权限数 = 60;
@@ -87,6 +98,9 @@ public class 应用详情页 extends AppCompatActivity implements 管控底部�
         Toolbar 工具栏 = findViewById(R.id.detail_toolbar);
         工具栏.setNavigationOnClickListener(视图 -> finish());
         界面工具.留出系统栏(工具栏, true, false, 界面工具.转像素(this, 4));
+        // 这一页没有 setSupportActionBar（标题交给 Toolbar 自己），菜单得直接挂在 Toolbar 上
+        工具栏.inflateMenu(R.menu.app_detail_menu);
+        工具栏.setOnMenuItemClickListener(this::处理菜单);
 
         列表 = findViewById(R.id.detail_list);
         列表.setLayoutManager(new LinearLayoutManager(this));
@@ -306,6 +320,167 @@ public class 应用详情页 extends AppCompatActivity implements 管控底部�
                 应用 == null || TextUtils.isEmpty(应用.名称) ? 包名 : 应用.名称, 包名, 条目);
         弹窗.设置回调(this);
         弹窗.show(getSupportFragmentManager(), "权限管控");
+    }
+
+    /** 1.4：批量管控与管控历史都收在右上角，列表结构一点没动。 */
+    private boolean 处理菜单(MenuItem 项) {
+        int 编号 = 项.getItemId();
+        if (编号 == R.id.menu_batch_foreground) {
+            确认批量(管控命令.仅前台);
+            return true;
+        }
+        if (编号 == R.id.menu_batch_deny) {
+            确认批量(管控命令.拒绝);
+            return true;
+        }
+        if (编号 == R.id.menu_control_log) {
+            startActivity(new Intent(this, 管控历史页.class));
+            return true;
+        }
+        return false;
+    }
+
+    /** 候选：能管控、状态还不对、并且这一档在当前系统上真能执行。 */
+    private List<权限条目> 批量候选(String 键) {
+        List<权限条目> 候选 = new ArrayList<>();
+        for (权限条目 条目 : 权限列表) {
+            if (条目 == null || !条目.可管控()) {
+                continue;
+            }
+            int 状态 = 条目.状态码();
+            if (管控命令.仅前台.equals(键) && 状态 == 权限条目.状态_仅前台) {
+                continue;
+            }
+            if (管控命令.拒绝.equals(键) && 状态 == 权限条目.状态_已拒绝) {
+                continue;
+            }
+            if (!管控命令.可行(包名, 条目.权限名, 条目.操作名, 键, 条目.允许管控)) {
+                continue;
+            }
+            候选.add(条目);
+        }
+        return 候选;
+    }
+
+    private void 确认批量(String 键) {
+        if (批量中) {
+            界面工具.提示(this, "上一批还在写入，等它跑完");
+            return;
+        }
+        if (!通道网关.可用()) {
+            界面工具.提示(this, "请先授予 Root 或 Shizuku 权限");
+            return;
+        }
+        final List<权限条目> 候选 = 批量候选(键);
+        if (候选.isEmpty()) {
+            界面工具.提示(this, "没有需要改的权限");
+            return;
+        }
+        String 动作 = 管控命令.动作文案(键);
+        StringBuilder 正文 = new StringBuilder();
+        if (应用 != null && 应用.系统应用 && 管控命令.拒绝.equals(键)) {
+            // 对系统应用批量拒绝是真的会让手机缺功能（拨号、短信、输入法），先把话说在前面
+            正文.append("这是系统应用。批量拒绝可能让拨号、短信、输入法这类系统功能直接不能用，"
+                    + "出问题只能逐条改回来。\n\n");
+        }
+        正文.append("逐条通过 Root / Shizuku 写进系统，可能需要几十秒，期间请别退出这一页。\n\n");
+        正文.append("批量改动不能一键撤回；想反悔只能逐条改回来。每一次（成功或失败）都会记进「管控历史」。");
+        new MaterialAlertDialogBuilder(this, R.style.主题_对话框)
+                .setTitle("把 " + 候选.size() + " 项权限" + 动作 + "？")
+                .setMessage(正文.toString())
+                .setNegativeButton("取消", null)
+                .setPositiveButton(应用 != null && 应用.系统应用 ? "我知道，继续" : "开始",
+                        (对话框, 位置) -> 执行批量(键, 候选))
+                .show();
+    }
+
+    private void 执行批量(final String 键, final List<权限条目> 候选) {
+        批量中 = true;
+        final int 总数 = 候选.size();
+        final AlertDialog 进度 = new MaterialAlertDialogBuilder(this, R.style.主题_对话框)
+                .setTitle("正在逐条写入")
+                .setMessage("0 / " + 总数)
+                .setCancelable(false)
+                .create();
+        进度.show();
+
+        后台.execute(() -> {
+            int 成功数 = 0;
+            String 首个失败 = "";
+            for (int 序号 = 0; 序号 < 总数; 序号++) {
+                if (isFinishing() || isDestroyed()) {
+                    break;
+                }
+                权限条目 条目 = 候选.get(序号);
+                String 命令 = 管控命令.组装(包名, 条目.权限名, 条目.操作名, 键, 条目.允许管控);
+                boolean 成功 = false;
+                String 说明;
+                if (命令.isEmpty()) {
+                    说明 = "该权限在当前系统上无法批量修改";
+                } else {
+                    执行结果 结果 = 通道网关.执行(命令, 12000);
+                    成功 = 结果.成功();
+                    说明 = 成功 ? ("批量 · 已执行：" + 命令) : 结果.摘要();
+                }
+                if (成功) {
+                    成功数++;
+                } else if (首个失败.isEmpty()) {
+                    String 名称 = TextUtils.isEmpty(条目.中文名) ? 条目.权限名 : 条目.中文名;
+                    首个失败 = 名称 + " — " + 说明;
+                }
+                try {
+                    管控日志数据器.记录(包名, 条目.权限名, 键, 成功, 说明);
+                } catch (Throwable 忽略) {
+                    // 审计写不进去不影响已经写入系统的结果
+                }
+                final String 文案 = (序号 + 1) + " / " + 总数 + " · 成功 " + 成功数;
+                runOnUiThread(() -> {
+                    if (进度.isShowing()) {
+                        进度.setMessage(文案);
+                    }
+                });
+            }
+
+            // 批量写完，旧状态一次性作废：不清的话详情页会拿缓存里的旧清单顶上
+            权限状态读取器.清除缓存();
+            权限操作读取器.清除缓存();
+            synchronized (权限缓存) {
+                权限缓存.remove(包名);
+            }
+
+            final int 最终成功 = 成功数;
+            final String 失败原因 = 首个失败;
+            runOnUiThread(() -> {
+                批量中 = false;
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                if (进度.isShowing()) {
+                    进度.dismiss();
+                }
+                刷新();
+                汇总批量(总数, 最终成功, 失败原因);
+            });
+        });
+    }
+
+    private void 汇总批量(int 总数, int 成功, String 首个失败原因) {
+        int 失败 = 总数 - 成功;
+        StringBuilder 正文 = new StringBuilder();
+        正文.append("成功 ").append(成功).append(" 项，失败 ").append(失败).append(" 项。");
+        if (失败 > 0) {
+            正文.append("\n\n第一条失败：").append(首个失败原因);
+            正文.append("\n\n每一条的原因都在「管控历史」里，点开可以看系统原话。");
+        } else {
+            正文.append("\n\n每一次都写进了「管控历史」，随时能回头核对。");
+        }
+        new MaterialAlertDialogBuilder(this, R.style.主题_对话框)
+                .setTitle(失败 == 0 ? "改完了" : "改完了，但有失败")
+                .setMessage(正文.toString())
+                .setNegativeButton("关闭", null)
+                .setPositiveButton("看管控历史", (对话框, 位置) ->
+                        startActivity(new Intent(this, 管控历史页.class)))
+                .show();
     }
 
     @Override

@@ -54,6 +54,12 @@
             android:theme="@style/主题_权限鉴视" />
 
         <activity
+            android:name="com.jianji.permissionlens.界面.管控历史页"
+            android:exported="false"
+            android:label="管控历史"
+            android:theme="@style/主题_权限鉴视" />
+
+        <activity
             android:name="com.jianji.permissionlens.界面.关于页"
             android:exported="false"
             android:screenOrientation="portrait"

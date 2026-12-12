@@ -19,8 +19,8 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.button.MaterialButton;
 import com.jianji.permissionlens.R;
 import com.jianji.permissionlens.工具.界面工具;
+import com.jianji.permissionlens.工具.管控命令;
 import com.jianji.permissionlens.壳层.执行结果;
-import com.jianji.permissionlens.壳层.命令守卫;
 import com.jianji.permissionlens.壳层.通道网关;
 import com.jianji.permissionlens.模型.权限条目;
 import com.jianji.permissionlens.存储.管控日志数据器;
@@ -39,10 +39,11 @@ public class 管控底部弹窗 extends BottomSheetDialogFragment {
     private static final String 参数_当前 = "当前状态";
     private static final String 参数_可管控 = "可管控";
 
-    private static final String 键_允许 = "允许";
-    private static final String 键_仅前台 = "仅前台";
-    private static final String 键_拒绝 = "拒绝";
-    private static final String 键_默认 = "默认";
+    // 键值统一取自 工具/管控命令：批量管控与这里写的是同一套命令
+    private static final String 键_允许 = 管控命令.允许;
+    private static final String 键_仅前台 = 管控命令.仅前台;
+    private static final String 键_拒绝 = 管控命令.拒绝;
+    private static final String 键_默认 = 管控命令.默认;
 
     /** 修改完成回调。 */
     public interface 回调 {
@@ -200,28 +201,7 @@ public class 管控底部弹窗 extends BottomSheetDialogFragment {
     }
 
     private String 组装命令(String 键) {
-        if (!命令守卫.合法包名(包名) || !命令守卫.合法权限(权限名)) {
-            return "";
-        }
-        String 前缀 = "appops set " + 包名 + " " + 操作名;
-        boolean 有操作 = 命令守卫.合法操作(操作名);
-        if (键_允许.equals(键) && 允许管控) {
-            return 有操作
-                    ? "pm grant " + 包名 + " " + 权限名 + "; " + 前缀 + " allow"
-                    : "pm grant " + 包名 + " " + 权限名;
-        }
-        if (键_拒绝.equals(键) && 允许管控) {
-            return 有操作
-                    ? "pm revoke " + 包名 + " " + 权限名 + "; " + 前缀 + " ignore"
-                    : "pm revoke " + 包名 + " " + 权限名;
-        }
-        if (键_仅前台.equals(键) && 有操作) {
-            return 前缀 + " foreground";
-        }
-        if (键_默认.equals(键) && 有操作) {
-            return 前缀 + " default";
-        }
-        return "";
+        return 管控命令.组装(包名, 权限名, 操作名, 键, 允许管控);
     }
 
     private void 执行修改(String 键) {

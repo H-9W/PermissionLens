@@ -67,6 +67,8 @@ public class 应用详情页 extends AppCompatActivity implements 管控底部�
     private ExecutorService 后台;
     private boolean 正在刷新;
     private boolean 批量中;
+    /** 1.4.1：批量跑到一半按「停止」，后台循环靠它收尾。 */
+    private volatile boolean 请求停止;
     private boolean 已展开全部权限;
     private long 上次刷新时间;
     private static final int 首屏权限数 = 60;
@@ -334,10 +336,20 @@ public class 应用详情页 extends AppCompatActivity implements 管控底部�
             return true;
         }
         if (编号 == R.id.menu_control_log) {
-            startActivity(new Intent(this, 管控历史页.class));
+            打开管控历史();
             return true;
         }
         return false;
+    }
+
+    /** 1.4.1：从这一页进去的「管控历史」只看这个应用，不要塞给他全机记录。 */
+    private void 打开管控历史() {
+        Intent 意图 = new Intent(this, 管控历史页.class);
+        意图.putExtra(管控历史页.参数_包名, 包名);
+        if (应用 != null && !TextUtils.isEmpty(应用.名称)) {
+            意图.putExtra(管控历史页.参数_名称, 应用.名称);
+        }
+        startActivity(意图);
     }
 
     /** 候选：能管控、状态还不对、并且这一档在当前系统上真能执行。 */
@@ -383,7 +395,8 @@ public class 应用详情页 extends AppCompatActivity implements 管控底部�
             正文.append("这是系统应用。批量拒绝可能让拨号、短信、输入法这类系统功能直接不能用，"
                     + "出问题只能逐条改回来。\n\n");
         }
-        正文.append("逐条通过 Root / Shizuku 写进系统，可能需要几十秒，期间请别退出这一页。\n\n");
+        正文.append("逐条通过 Root / Shizuku 写进系统，可能需要几十秒，期间请别退出这一页；"
+                + "真跑久了可以按「停止」，已经写进去的会保留。\n\n");
         正文.append("批量改动不能一键撤回；想反悔只能逐条改回来。每一次（成功或失败）都会记进「管控历史」。");
         new MaterialAlertDialogBuilder(this, R.style.主题_对话框)
                 .setTitle("把 " + 候选.size() + " 项权限" + 动作 + "？")
@@ -396,19 +409,33 @@ public class 应用详情页 extends AppCompatActivity implements 管控底部�
 
     private void 执行批量(final String 键, final List<权限条目> 候选) {
         批量中 = true;
+        请求停止 = false;
         final int 总数 = 候选.size();
         final AlertDialog 进度 = new MaterialAlertDialogBuilder(this, R.style.主题_对话框)
                 .setTitle("正在逐条写入")
                 .setMessage("0 / " + 总数)
                 .setCancelable(false)
+                .setNegativeButton("停止", null)
                 .create();
+        进度.setOnShowListener(忽略 -> {
+            // 1.4.1：40 项最坏能跑上几分钟，中间总得有个刹车——
+            // 已经写进去的照样留痕，没轮到的原样不动。
+            if (进度.getButton(AlertDialog.BUTTON_NEGATIVE) != null) {
+                进度.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener(视图 -> {
+                    请求停止 = true;
+                    视图.setEnabled(false);
+                    进度.setMessage("正在停下…已经写进去的会保留");
+                });
+            }
+        });
         进度.show();
 
         后台.execute(() -> {
             int 成功数 = 0;
+            int 已处理 = 0;
             String 首个失败 = "";
             for (int 序号 = 0; 序号 < 总数; 序号++) {
-                if (isFinishing() || isDestroyed()) {
+                if (isFinishing() || isDestroyed() || 请求停止) {
                     break;
                 }
                 权限条目 条目 = 候选.get(序号);
@@ -422,6 +449,7 @@ public class 应用详情页 extends AppCompatActivity implements 管控底部�
                     成功 = 结果.成功();
                     说明 = 成功 ? ("批量 · 已执行：" + 命令) : 结果.摘要();
                 }
+                已处理++;
                 if (成功) {
                     成功数++;
                 } else if (首个失败.isEmpty()) {
@@ -433,13 +461,16 @@ public class 应用详情页 extends AppCompatActivity implements 管控底部�
                 } catch (Throwable 忽略) {
                     // 审计写不进去不影响已经写入系统的结果
                 }
-                final String 文案 = (序号 + 1) + " / " + 总数 + " · 成功 " + 成功数;
+                final String 文案 = 已处理 + " / " + 总数 + " · 成功 " + 成功数;
                 runOnUiThread(() -> {
-                    if (进度.isShowing()) {
+                    if (!请求停止 && 进度.isShowing()) {
                         进度.setMessage(文案);
                     }
                 });
             }
+
+            final boolean 停止过 = 请求停止;
+            final int 最终处理 = 已处理;
 
             // 批量写完，旧状态一次性作废：不清的话详情页会拿缓存里的旧清单顶上
             权限状态读取器.清除缓存();
@@ -459,27 +490,39 @@ public class 应用详情页 extends AppCompatActivity implements 管控底部�
                     进度.dismiss();
                 }
                 刷新();
-                汇总批量(总数, 最终成功, 失败原因);
+                汇总批量(最终处理, 总数, 最终成功, 失败原因, 停止过);
             });
         });
     }
 
-    private void 汇总批量(int 总数, int 成功, String 首个失败原因) {
-        int 失败 = 总数 - 成功;
+    private void 汇总批量(int 已处理, int 总数, int 成功, String 首个失败原因, boolean 停止过) {
+        int 失败 = 已处理 - 成功;
+        int 没动 = 总数 - 已处理;
         StringBuilder 正文 = new StringBuilder();
-        正文.append("成功 ").append(成功).append(" 项，失败 ").append(失败).append(" 项。");
+        if (停止过) {
+            正文.append("已处理 ").append(已处理).append(" / ").append(总数).append(" 项：成功 ")
+                    .append(成功).append("，失败 ").append(失败).append("。");
+            正文.append("\n\n剩下的 ").append(没动).append(" 项没动，权限保持原样。");
+        } else {
+            正文.append("成功 ").append(成功).append(" 项，失败 ").append(失败).append(" 项。");
+        }
         if (失败 > 0) {
             正文.append("\n\n第一条失败：").append(首个失败原因);
             正文.append("\n\n每一条的原因都在「管控历史」里，点开可以看系统原话。");
-        } else {
+        } else if (!停止过) {
             正文.append("\n\n每一次都写进了「管控历史」，随时能回头核对。");
         }
+        String 标题;
+        if (停止过) {
+            标题 = 失败 == 0 ? "已停止，改了 " + 成功 + " 项" : "已停止，有失败";
+        } else {
+            标题 = 失败 == 0 ? "改完了" : "改完了，但有失败";
+        }
         new MaterialAlertDialogBuilder(this, R.style.主题_对话框)
-                .setTitle(失败 == 0 ? "改完了" : "改完了，但有失败")
+                .setTitle(标题)
                 .setMessage(正文.toString())
                 .setNegativeButton("关闭", null)
-                .setPositiveButton("看管控历史", (对话框, 位置) ->
-                        startActivity(new Intent(this, 管控历史页.class)))
+                .setPositiveButton("看管控历史", (对话框, 位置) -> 打开管控历史())
                 .show();
     }
 

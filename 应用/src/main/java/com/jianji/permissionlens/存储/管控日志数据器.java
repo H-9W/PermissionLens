@@ -27,10 +27,21 @@ public class 管控日志数据器 {
     }
 
     public static List<管控记录> 查询最新(int 限制) {
+        return 查询最新("", 限制);
+    }
+
+    /**
+     * 1.4.1：按包名查要在 SQL 里筛，不能先取 500 条再在内存里挑——
+     * 否则全机记录一多，老应用的审计会被挤出窗口，看着像「一次都没管过」。
+     */
+    public static List<管控记录> 查询最新(String 包名, int 限制) {
         List<管控记录> 列表 = new ArrayList<>();
+        boolean 只看一个 = 包名 != null && !包名.isEmpty();
         SQLiteDatabase 库 = 数据库助手.取().getReadableDatabase();
-        Cursor 游标 = 库.rawQuery("SELECT 时间,包名,目标,动作,结果,说明 FROM 管控日志表 "
-                + "ORDER BY 编号 DESC LIMIT " + Math.max(1, 限制), null);
+        Cursor 游标 = 库.rawQuery("SELECT 时间,包名,目标,动作,结果,说明 FROM 管控日志表"
+                + (只看一个 ? " WHERE 包名=?" : "")
+                + " ORDER BY 编号 DESC LIMIT " + Math.max(1, 限制),
+                只看一个 ? new String[]{包名} : null);
         try {
             while (游标.moveToNext()) {
                 管控记录 记录 = new 管控记录();
@@ -63,6 +74,15 @@ public class 管控日志数据器 {
     /** 设置页「清空全部记录」要连审计一起清：文案写着删管控日志，就得真删。 */
     public static void 清空() {
         数据库助手.取().getWritableDatabase().delete("管控日志表", null, null);
+    }
+
+    /**
+     * 与使用记录同一套保留天数。
+     * 1.4.1 之前这里谁都不清：批量管控一次能写几十条，日志只涨不落，最后把「管控历史」撑成一片。
+     */
+    public static int 清理(long 早于毫秒) {
+        return 数据库助手.取().getWritableDatabase()
+                .delete("管控日志表", "时间<?", new String[]{String.valueOf(早于毫秒)});
     }
 
     /** 失败条数：设置页那一行要能直接说「其中有几次没成」。 */

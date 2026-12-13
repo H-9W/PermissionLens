@@ -66,7 +66,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
                     android:includeFontPadding="false"
-                    android:text="v1.4 · 2026-12-12"
+                    android:text="v1.4.1 · 2026-12-13"
                     android:textColor="@color/文本次级"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -129,7 +129,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:includeFontPadding="false"
-                    android:text="当前版本 v1.4"
+                    android:text="当前版本 v1.4.1"
                 android:textColor="@color/文本主"
                 android:textSize="13sp" />
 
@@ -213,7 +213,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:includeFontPadding="false"
-                android:text="1.4 · 改过的都留痕"
+                android:text="1.4.1 · 把回执再收一遍"
                 android:textColor="@color/文本弱"
                 android:textSize="11sp" />
 
@@ -237,7 +237,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:lineSpacingExtra="3dp"
-                    android:text="管控历史：每次改权限都记一条——谁、哪项、改成什么、成没成。设置页「数据」卡里点进去，失败的那条能看系统原话。"
+                    android:text="管控历史跟着保留期一起清：批量管控一次能写几十条，之前这张表只涨不落，设了「7 天」也管不到它。"
                     android:textColor="@color/文本主"
                     android:textSize="12.5sp" />
             </LinearLayout>
@@ -262,7 +262,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:lineSpacingExtra="3dp"
-                    android:text="批量管控：详情页右上角「更多」里，可以一次把能改的权限全改成仅前台或全改成拒绝；逐条写入、显示进度，结束给成功与失败的条数。"
+                    android:text="从应用详情右上角进「管控历史」，现在只看这个应用；点顶部那一行「只看」就切回全机记录。"
                     android:textColor="@color/文本主"
                     android:textSize="12.5sp" />
             </LinearLayout>
@@ -287,7 +287,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:lineSpacingExtra="3dp"
-                    android:text="「清空全部记录」真的会连管控日志一起清掉。之前弹窗一直这么写，代码只删了使用记录，管控记录留着没动。"
+                    android:text="批量管控跑到一半能按「停止」：已经写进去的保留，没轮到的一项不动，收尾会告诉你处理了几项、还剩几项。"
                     android:textColor="@color/文本主"
                     android:textSize="12.5sp" />
             </LinearLayout>
@@ -327,7 +327,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:includeFontPadding="false"
-                    android:text="1.4"
+                    android:text="1.4.1"
                     android:textColor="@color/文本主"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -345,6 +345,48 @@
                     android:text="当前"
                     android:textColor="@color/品牌色深"
                     android:textSize="10sp" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="end"
+                    android:text="2026-12-13"
+                    android:textColor="@color/文本弱"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:lineSpacingExtra="3dp"
+                android:text="管控日志随保留期清理 · 历史只看当前应用 · 批量可中途停止"
+                android:textColor="@color/文本次级"
+                android:textSize="11.5sp" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/divider_line" />
+
+            <!-- 1.4 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
+                    android:text="1.4"
+                    android:textColor="@color/文本主"
+                    android:textSize="13.5sp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="0dp"

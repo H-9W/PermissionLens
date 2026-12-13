@@ -29,6 +29,7 @@ import com.jianji.permissionlens.壳层.执行结果;
 import com.jianji.permissionlens.壳层.通道网关;
 import com.jianji.permissionlens.存储.应用数据器;
 import com.jianji.permissionlens.存储.事件数据器;
+import com.jianji.permissionlens.存储.管控日志数据器;
 import com.jianji.permissionlens.存储.权限数据器;
 
 import java.text.SimpleDateFormat;
@@ -525,7 +526,10 @@ public class 监控服务 extends Service {
         }
         上次清理时间 = 现在;
         int 天数 = Math.max(1, 偏好.保留天数());
-        事件数据器.清理(现在 - 天数 * 86_400_000L);
+        long 最早 = 现在 - 天数 * 86_400_000L;
+        事件数据器.清理(最早);
+        // 1.4.1：审计日志跟着同一套保留期走，否则批量管控会让它无限长
+        管控日志数据器.清理(最早);
     }
 
     private void 刷新通知(String 内容) {

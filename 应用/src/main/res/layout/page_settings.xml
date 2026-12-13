@@ -1013,7 +1013,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:includeFontPadding="false"
-                android:text="当前 1.4"
+                android:text="当前 1.4.1"
                 android:textColor="@color/文本主"
                 android:textSize="13sp" />
 
@@ -1140,7 +1140,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:includeFontPadding="false"
-                    android:text="权限鉴视 1.4"
+                    android:text="权限鉴视 1.4.1"
                     android:textColor="@color/文本主"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -1169,7 +1169,7 @@
             android:layout_marginTop="22dp"
             android:gravity="center"
             android:includeFontPadding="false"
-            android:text="权限鉴视 1.4 · 数据只留在本机"
+            android:text="权限鉴视 1.4.1 · 数据只留在本机"
             android:textColor="@color/文本弱"
             android:textSize="11sp" />
 

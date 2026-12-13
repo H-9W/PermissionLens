@@ -534,7 +534,9 @@ public class 设置页 extends Fragment implements 轻事件总线.监听器, �
         保留组.设置回调(索引 -> {
             int 项 = 选项[索引];
             偏好.设保留天数(项);
-            事件数据器.清理(System.currentTimeMillis() - (long) 项 * 86_400_000L);
+            long 最早 = System.currentTimeMillis() - (long) 项 * 86_400_000L;
+            事件数据器.清理(最早);
+            管控日志数据器.清理(最早);
             刷新数据摘要();
             界面工具.提示(requireContext(), "保留期已设为 " + 项 + " 天，过期记录已清理");
         });

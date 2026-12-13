@@ -10,6 +10,7 @@ import com.jianji.permissionlens.模型.应用信息;
 import com.jianji.permissionlens.存储.应用数据器;
 import com.jianji.permissionlens.存储.数据库助手;
 import com.jianji.permissionlens.存储.事件数据器;
+import com.jianji.permissionlens.存储.管控日志数据器;
 import com.jianji.permissionlens.存储.权限数据器;
 
 import java.util.List;
@@ -205,7 +206,9 @@ public class 校准器 {
     private static void 趋向保留期清理(结果 结果) {
         try {
             int 保留天数 = Math.max(1, 偏好.保留天数());
-            事件数据器.清理(System.currentTimeMillis() - (long) 保留天数 * 86_400_000L);
+            long 最早 = System.currentTimeMillis() - (long) 保留天数 * 86_400_000L;
+            事件数据器.清理(最早);
+            管控日志数据器.清理(最早);
             结果.校准后记录数 = 事件数据器.计数();
         } catch (Throwable 忽略) {
             // 清理失败不影响校准结果

@@ -36,16 +36,25 @@ import java.util.concurrent.Executors;
  */
 public class 管控历史页 extends AppCompatActivity {
 
+    /** 从应用详情页的「管控历史」进来时带上包名，这一页就只看这个应用。 */
+    public static final String 参数_包名 = "只看包名";
+    public static final String 参数_名称 = "只看名称";
+
     private static final int 最多读取 = 500;
 
     private 管控历史适配器 适配器;
     private 滑动分段条 筛选条;
     private TextView 汇总文本;
     private TextView 空文本;
+    private View 作用域行;
+    private TextView 作用域文本;
 
     private final List<管控记录> 全部 = new ArrayList<>();
     private final Map<String, String> 名称表 = new HashMap<>();
     private final ExecutorService 后台 = Executors.newSingleThreadExecutor();
+
+    private String 作用域包名 = "";
+    private String 作用域名称 = "";
 
     private int 当前筛选 = 0; // 0 全部 · 1 成功 · 2 失败
     private boolean 正在加载;
@@ -57,12 +66,24 @@ public class 管控历史页 extends AppCompatActivity {
         界面工具.开启沉浸式(this);
         setContentView(R.layout.activity_control_log);
 
+        作用域包名 = 取文本(getIntent(), 参数_包名);
+        作用域名称 = 取文本(getIntent(), 参数_名称);
+
         Toolbar 工具栏 = findViewById(R.id.log_toolbar);
         工具栏.setNavigationOnClickListener(视图 -> finish());
         界面工具.留出系统栏(工具栏, true, false, 界面工具.转像素(this, 4));
 
         汇总文本 = findViewById(R.id.log_summary);
         空文本 = findViewById(R.id.log_empty);
+        作用域行 = findViewById(R.id.log_scope);
+        作用域文本 = findViewById(R.id.log_scope_text);
+        作用域行.setOnClickListener(视图 -> {
+            作用域包名 = "";
+            作用域名称 = "";
+            刷新作用域();
+            加载();
+        });
+        刷新作用域();
 
         RecyclerView 列表 = findViewById(R.id.log_list);
         列表.setLayoutManager(new LinearLayoutManager(this));
@@ -104,7 +125,8 @@ public class 管控历史页 extends AppCompatActivity {
         后台.execute(() -> {
             List<管控记录> 记录列表;
             try {
-                记录列表 = 管控日志数据器.查询最新(最多读取);
+                // 1.4.1：从应用详情点「管控历史」，看到的却是全机记录——这里按包名直接查
+                记录列表 = 管控日志数据器.查询最新(作用域包名, 最多读取);
             } catch (Throwable 异常) {
                 记录列表 = new ArrayList<>();
             }
@@ -174,13 +196,46 @@ public class 管控历史页 extends AppCompatActivity {
         空文本.setVisibility(空 ? View.VISIBLE : View.GONE);
         if (空) {
             if (全部.isEmpty()) {
-                空文本.setText("还没有管控记录。\n在应用详情里把某项权限改成「仅前台」或「拒绝」，这里就会记账。");
+                if (TextUtils.isEmpty(作用域包名)) {
+                    空文本.setText("还没有管控记录。\n在应用详情里把某项权限改成「仅前台」或「拒绝」，这里就会记账。");
+                } else {
+                    空文本.setText("「" + 当前应用名() + "」还没有管控记录。\n在它的详情页右上角 ⋮ 里可以一次改一类权限。");
+                }
             } else if (当前筛选 == 1) {
                 空文本.setText("这 " + 全部.size() + " 次管控全部没成功。\n切到「失败」看看系统回了什么。");
             } else {
                 空文本.setText("没有失败的记录。\n这是好事：写进系统的每一次都生效了。");
             }
         }
+    }
+
+    private void 刷新作用域() {
+        boolean 有 = !TextUtils.isEmpty(作用域包名);
+        作用域行.setVisibility(有 ? View.VISIBLE : View.GONE);
+        if (有) {
+            作用域文本.setText("只看「" + 当前应用名() + "」");
+            汇总文本.setTextSize(20f);
+            ((TextView) findViewById(R.id.log_note)).setText("这个应用改过的每一项都在这；点上面一行可以看全机记录。");
+        } else {
+            汇总文本.setTextSize(24f);
+            ((TextView) findViewById(R.id.log_note)).setText("每次改权限都会留一条：谁、哪项、改成什么、成没成。记录只存在本机。");
+        }
+    }
+
+    private String 当前应用名() {
+        if (!TextUtils.isEmpty(作用域名称)) {
+            return 作用域名称;
+        }
+        String 查到的 = 查名称(作用域包名);
+        return TextUtils.isEmpty(查到的) ? 作用域包名 : 查到的;
+    }
+
+    private static String 取文本(Intent 意图, String 键) {
+        if (意图 == null) {
+            return "";
+        }
+        String 值 = 意图.getStringExtra(键);
+        return 值 == null ? "" : 值;
     }
 
     private void 打开详情(管控记录 记录) {

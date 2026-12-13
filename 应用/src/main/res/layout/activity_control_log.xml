@@ -16,6 +16,43 @@
         app:title="管控历史"
         app:titleTextColor="@color/文本主" />
 
+    <!-- 1.4.1：从应用详情进来时只看这个应用；点一下回到全机 -->
+    <LinearLayout
+        android:id="@+id/log_scope"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/页边距"
+        android:paddingTop="6dp"
+        android:paddingEnd="@dimen/页边距"
+        android:paddingBottom="2dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/log_scope_text"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:singleLine="true"
+            android:text="只看"
+            android:textColor="@color/品牌色深"
+            android:textSize="12sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:text="查看全部 ›"
+            android:textColor="@color/文本次级"
+            android:textSize="12sp" />
+    </LinearLayout>
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
